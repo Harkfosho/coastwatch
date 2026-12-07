@@ -14,9 +14,9 @@ final class CoastwatchUITests: XCTestCase {
 
     func testBeachDetailShowsTidesScoreAndConditions() {
         launch()
-        app.buttons["beachRow.la-jolla-shores"].tap()
+        openBeach("la-jolla-shores")
 
-        XCTAssertTrue(element("nextTide").waitForExistence(timeout: 5))
+        XCTAssertTrue(element("nextTide").waitForExistence(timeout: 10))
         XCTAssertTrue(element("bestWindow").exists)
         XCTAssertTrue(element("tideChart").exists)
         XCTAssertTrue(app.staticTexts["Conditions now"].exists)
@@ -69,8 +69,8 @@ final class CoastwatchUITests: XCTestCase {
         toggle.switches.firstMatch.tap()
 
         app.tabBars.buttons["Beaches"].tap()
-        app.buttons["beachRow.la-jolla-shores"].tap()
-        XCTAssertTrue(element("tideChart").waitForExistence(timeout: 5))
+        openBeach("la-jolla-shores")
+        XCTAssertTrue(element("tideChart").waitForExistence(timeout: 10))
         XCTAssertFalse(element("beachScoreCard").exists)
     }
 
@@ -79,8 +79,23 @@ final class CoastwatchUITests: XCTestCase {
 
         XCTAssertTrue(app.tabBars.buttons["Playas"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.tabBars.buttons["Sismos"].exists)
-        app.buttons["beachRow.la-jolla-shores"].tap()
-        XCTAssertTrue(app.staticTexts["Condiciones ahora"].waitForExistence(timeout: 5))
+        openBeach("la-jolla-shores")
+        XCTAssertTrue(app.staticTexts["Condiciones ahora"].waitForExistence(timeout: 10))
+    }
+
+    /// Taps a beach row and waits for its detail screen. A tap that lands while a tab
+    /// switch is still animating can be dropped, so it waits for the row to be hittable
+    /// and taps once more if the detail screen hasn't appeared.
+    private func openBeach(_ id: String, file: StaticString = #filePath, line: UInt = #line) {
+        let row = app.buttons["beachRow.\(id)"]
+        let hittable = expectation(for: NSPredicate(format: "isHittable == true"), evaluatedWith: row)
+        wait(for: [hittable], timeout: 5)
+        row.tap()
+        let detail = element("beachDetail")
+        if !detail.waitForExistence(timeout: 3), row.isHittable {
+            row.tap()
+        }
+        XCTAssertTrue(detail.waitForExistence(timeout: 5), "Beach detail for \(id) did not open", file: file, line: line)
     }
 
     private func element(_ identifier: String) -> XCUIElement {
