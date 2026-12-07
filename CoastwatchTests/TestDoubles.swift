@@ -1,0 +1,90 @@
+@testable import Coastwatch
+import CoastwatchCore
+import CoastwatchFixtures
+import Foundation
+import Synchronization
+
+/// Every request fails as if the device were offline.
+struct OfflineHTTPClient: HTTPClient {
+    func data(for request: URLRequest) async throws -> Data {
+        throw URLError(.notConnectedToInternet)
+    }
+}
+
+/// Serves fixtures and counts requests.
+final class CountingFixtureClient: HTTPClient {
+    private let count = Mutex(0)
+    var requestCount: Int { count.withLock { $0 } }
+
+    func data(for request: URLRequest) async throws -> Data {
+        count.withLock { $0 += 1 }
+        return try Fixtures.data(named: FixtureHTTPClient.fixtureName(for: request.url!))
+    }
+}
+
+final class StubQuakeRepository: QuakeRepository {
+    private let result: Mutex<Result<[Quake], URLError>>
+    private let calls = Mutex<[RefreshPolicy]>([])
+
+    init(_ quakes: [Quake], fetchedAt: Date = Fixtures.referenceDate) {
+        result = Mutex(.success(quakes))
+    }
+
+    var policies: [RefreshPolicy] { calls.withLock { $0 } }
+
+    func fail(with code: URLError.Code) { result.withLock { $0 = .failure(URLError(code)) } }
+
+    func quakes(matching query: QuakeQuery, policy: RefreshPolicy) async throws -> Cached<[Quake]> {
+        calls.withLock { $0.append(policy) }
+        let quakes = try result.withLock { try $0.get() }
+        return Cached(value: quakes, fetchedAt: Fixtures.referenceDate, origin: .network)
+    }
+}
+
+final class RecordingNotifications: NotificationPosting {
+    private let granted: Bool
+    private let posted = Mutex<[String]>([])
+    var postedIDs: [String] { posted.withLock { $0 } }
+
+    init(granted: Bool = true) { self.granted = granted }
+
+    func requestAuthorization() async -> Bool { granted }
+    func post(identifier: String, title: String, body: String) async throws {
+        posted.withLock { $0.append(identifier) }
+    }
+}
+
+final class RecordingScheduler: BackgroundScheduling {
+    private let requests = Mutex<[Date]>([])
+    var scheduled: [Date] { requests.withLock { $0 } }
+    func scheduleAppRefresh(identifier: String, earliestBegin: Date) throws {
+        requests.withLock { $0.append(earliestBegin) }
+    }
+}
+
+struct DeniedLocationProvider: LocationProviding {
+    func currentCoordinate() async throws -> Coordinate { throw LocationError.denied }
+}
+
+func freshDefaults() -> UserDefaults {
+    let name = "coastwatch.tests.\(UUID().uuidString)"
+    return UserDefaults(suiteName: name)!
+}
+
+@MainActor
+func makeFlags(_ values: [FeatureFlag: Bool] = [:], defaults: UserDefaults = freshDefaults()) -> FeatureFlagStore {
+    FeatureFlagStore(resolver: FeatureFlagResolver(source: StaticFeatureFlagSource(values), defaults: defaults))
+}
+
+func quake(_ id: String, magnitude: Double, hoursAgo: Double, kilometersNorth: Double = 10) -> Quake {
+    Quake(
+        id: id, magnitude: magnitude, place: "Test \(id)",
+        time: Fixtures.referenceDate.addingTimeInterval(-hoursAgo * 3_600),
+        coordinate: Coordinate(latitude: Coordinate.sanDiego.latitude + kilometersNorth / 111.2, longitude: Coordinate.sanDiego.longitude),
+        depthKilometers: 8, detailURL: nil
+    )
+}
+
+func pacific(_ text: String) -> Date {
+    PacificTime.parseLocalTimestamp(text)!
+}
