@@ -74,6 +74,15 @@ final class CoastwatchUITests: XCTestCase {
         XCTAssertFalse(element("beachScoreCard").exists)
     }
 
+    func testSpanishLocalization() {
+        launch(["-AppleLanguages", "(es)", "-AppleLocale", "es_MX"])
+
+        XCTAssertTrue(app.tabBars.buttons["Playas"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.tabBars.buttons["Sismos"].exists)
+        app.buttons["beachRow.la-jolla-shores"].tap()
+        XCTAssertTrue(app.staticTexts["Condiciones ahora"].waitForExistence(timeout: 5))
+    }
+
     private func element(_ identifier: String) -> XCUIElement {
         app.descendants(matching: .any)[identifier]
     }

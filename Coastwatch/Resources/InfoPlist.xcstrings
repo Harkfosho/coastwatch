@@ -1,0 +1,18 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "CFBundleDisplayName" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Coastwatch" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Coastwatch" } }
+      }
+    },
+    "NSLocationWhenInUseUsageDescription" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Coastwatch uses your location to sort beaches by distance. It never leaves your device." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Coastwatch usa tu ubicación para ordenar las playas por distancia. Nunca sale de tu dispositivo." } }
+      }
+    }
+  },
+  "version" : "1.0"
+}
