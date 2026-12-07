@@ -58,21 +58,21 @@ public struct Beach: Codable, Hashable, Identifiable, Sendable {
 /// The beaches the app knows about, north to south. Each maps to its nearest harmonic tide station.
 public enum BeachCatalog {
     public static let all: [Beach] = [
-        Beach(id: "torrey-pines", name: "Torrey Pines", neighborhood: "Torrey Pines",
+        Beach(id: "torrey-pines", name: "Torrey Pines", neighborhood: "Near Del Mar",
               coordinate: Coordinate(latitude: 32.9330, longitude: -117.2600), tideStation: .laJolla),
         Beach(id: "la-jolla-shores", name: "La Jolla Shores", neighborhood: "La Jolla",
               coordinate: Coordinate(latitude: 32.8572, longitude: -117.2570), tideStation: .laJolla),
         Beach(id: "windansea", name: "Windansea", neighborhood: "La Jolla",
               coordinate: Coordinate(latitude: 32.8302, longitude: -117.2810), tideStation: .laJolla),
-        Beach(id: "pacific-beach", name: "Pacific Beach", neighborhood: "Pacific Beach",
+        Beach(id: "pacific-beach", name: "Pacific Beach", neighborhood: "Crystal Pier",
               coordinate: Coordinate(latitude: 32.7963, longitude: -117.2577), tideStation: .missionBay),
-        Beach(id: "mission-beach", name: "Mission Beach", neighborhood: "Mission Beach",
+        Beach(id: "mission-beach", name: "Mission Beach", neighborhood: "Belmont Park",
               coordinate: Coordinate(latitude: 32.7708, longitude: -117.2522), tideStation: .missionBay),
-        Beach(id: "ocean-beach", name: "Ocean Beach", neighborhood: "Ocean Beach",
+        Beach(id: "ocean-beach", name: "Ocean Beach", neighborhood: "OB Pier",
               coordinate: Coordinate(latitude: 32.7495, longitude: -117.2525), tideStation: .missionBay),
-        Beach(id: "coronado", name: "Coronado", neighborhood: "Coronado",
+        Beach(id: "coronado", name: "Coronado", neighborhood: "Hotel del Coronado",
               coordinate: Coordinate(latitude: 32.6823, longitude: -117.1890), tideStation: .sanDiegoBay),
-        Beach(id: "imperial-beach", name: "Imperial Beach", neighborhood: "Imperial Beach",
+        Beach(id: "imperial-beach", name: "Imperial Beach", neighborhood: "South Bay",
               coordinate: Coordinate(latitude: 32.5795, longitude: -117.1335), tideStation: .sanDiegoBay),
     ]
 

@@ -111,7 +111,7 @@ struct QuakeRow: View {
                 Text(quake.place)
                     .font(.body)
                     .lineLimit(2)
-                Text("\(Format.distance(kilometers: distanceKilometers)) away · \(quake.time.formatted(.relative(presentation: .named, unitsStyle: .abbreviated).locale(.current)))")
+                Text("\(Format.distance(kilometers: distanceKilometers)) away · \(Format.relative(quake.time, to: now))")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }

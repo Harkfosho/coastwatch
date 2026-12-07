@@ -58,6 +58,14 @@ enum Format {
         return date.formatted(style)
     }
 
+    /// "2 hr. ago", measured from the injected clock rather than the wall clock.
+    static func relative(_ date: Date, to now: Date) -> String {
+        let formatter = RelativeDateTimeFormatter()
+        formatter.unitsStyle = .short
+        formatter.dateTimeStyle = .named
+        return formatter.localizedString(for: date, relativeTo: now)
+    }
+
     static func magnitude(_ value: Double) -> String {
         value.formatted(.number.precision(.fractionLength(1)))
     }

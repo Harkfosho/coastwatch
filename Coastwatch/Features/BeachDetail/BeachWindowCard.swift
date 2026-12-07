@@ -30,7 +30,14 @@ struct BeachWindowCard: View {
 
     @ViewBuilder
     private var gauge: some View {
-        if let currentScore {
+        if let currentScore, currentScore.factors.contains(.dark) {
+            Image(systemName: "moon.stars.fill")
+                .font(.title)
+                .foregroundStyle(.indigo)
+                .frame(width: 64, height: 64)
+                .background(Color.indigo.opacity(0.12), in: Circle())
+                .accessibilityHidden(true)
+        } else if let currentScore {
             let rating = ScoreRating(currentScore.value)
             Gauge(value: Double(currentScore.value), in: 0...100) {
                 Text("Score")
@@ -64,7 +71,7 @@ struct BeachWindowCard: View {
                     .font(.body.weight(.medium))
                     .accessibilityIdentifier("bestWindow")
                 if !bestWindow.highlights.isEmpty {
-                    Text(bestWindow.highlights.map { String(localized: $0.label) }.formatted(.list(type: .and)))
+                    Text(bestWindow.highlights.map { String(localized: $0.label) }.joined(separator: " · "))
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }

@@ -37,11 +37,11 @@ struct TideCard: View {
         }
     }
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     private var extremesList: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 8) { extremeChips }
-            VStack(alignment: .leading, spacing: 8) { extremeChips }
-        }
+        let columns = Array(repeating: GridItem(.flexible(), spacing: 8), count: dynamicTypeSize.isAccessibilitySize ? 1 : 2)
+        return LazyVGrid(columns: columns, spacing: 8) { extremeChips }
     }
 
     @ViewBuilder
@@ -51,10 +51,14 @@ struct TideCard: View {
                 Text(extreme.kind.label)
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                Text(Format.time(extreme.time))
-                    .font(.subheadline.weight(.semibold))
-                Text(Format.height(extreme.heightMeters))
-                    .font(.caption)
+                HStack(alignment: .firstTextBaseline) {
+                    Text(Format.time(extreme.time))
+                        .font(.subheadline.weight(.semibold))
+                    Spacer(minLength: 4)
+                    Text(Format.height(extreme.heightMeters))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
             }
             .padding(8)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -77,6 +81,14 @@ struct TideChartView: View {
     let selectedHeight: Double?
 
     private var dayStart: Date { PacificTime.calendar.startOfDay(for: now) }
+
+    /// Fit the curve with room above and below for the high/low labels.
+    private var heightDomain: ClosedRange<Double> {
+        let heights = points.map { Format.displayHeight($0.heightMeters) }
+        guard let low = heights.min(), let high = heights.max() else { return 0...1 }
+        let padding = max((high - low) * 0.25, 0.3)
+        return (low - padding)...(high + padding)
+    }
     private var dayEnd: Date { PacificTime.calendar.date(byAdding: .day, value: 1, to: dayStart) ?? now }
 
     var body: some View {
@@ -132,6 +144,7 @@ struct TideChartView: View {
             }
         }
         .chartXScale(domain: dayStart...dayEnd)
+        .chartYScale(domain: heightDomain)
         .chartXSelection(value: $selectedTime)
         .chartXAxis {
             AxisMarks(values: .stride(by: .hour, count: 6)) { _ in
@@ -140,7 +153,7 @@ struct TideChartView: View {
             }
         }
         .chartYAxis {
-            AxisMarks(position: .leading) { value in
+            AxisMarks(position: .leading, values: .automatic(desiredCount: 4)) { value in
                 AxisGridLine()
                 AxisValueLabel {
                     if let height = value.as(Double.self) {
