@@ -1,0 +1,137 @@
+import Foundation
+import Observation
+import os
+
+public enum FeatureFlag: String, CaseIterable, Codable, Sendable {
+    /// The 0–100 beach-window score and best-time highlight.
+    case beachWindowScore
+    /// The whole Quakes tab and the quake Siri shortcut.
+    case quakesTab
+    /// Background checks that notify about nearby earthquakes.
+    case quakeAlerts
+    /// "Nearest beach" sorting using the device location.
+    case nearestBeach
+
+    /// Used when the flag source does not mention the flag.
+    public var fallbackValue: Bool { true }
+
+    /// The UserDefaults key for a local override. Also settable as a launch argument,
+    /// for example `-flag.quakesTab NO`.
+    public var overrideKey: String { "flag.\(rawValue)" }
+}
+
+/// Where default flag values come from. A remote-config service would be another conformer.
+public protocol FeatureFlagSource: Sendable {
+    func defaultValues() -> [FeatureFlag: Bool]
+}
+
+/// Reads defaults from a JSON object such as `{ "quakesTab": true }` bundled with the app.
+public struct BundledFeatureFlagSource: FeatureFlagSource {
+    private let values: [FeatureFlag: Bool]
+    private static let logger = Logger(subsystem: "dev.harkirat.coastwatch", category: "flags")
+
+    public init(url: URL?) {
+        guard let url else {
+            Self.logger.error("Feature flag file missing; using fallback values")
+            self.values = [:]
+            return
+        }
+        do {
+            let raw = try JSONDecoder().decode([String: Bool].self, from: Data(contentsOf: url))
+            var values: [FeatureFlag: Bool] = [:]
+            for (key, value) in raw {
+                guard let flag = FeatureFlag(rawValue: key) else {
+                    Self.logger.notice("Ignoring unknown feature flag \(key, privacy: .public)")
+                    continue
+                }
+                values[flag] = value
+            }
+            self.values = values
+        } catch {
+            Self.logger.error("Feature flag file unreadable: \(error.localizedDescription, privacy: .public)")
+            self.values = [:]
+        }
+    }
+
+    public func defaultValues() -> [FeatureFlag: Bool] { values }
+}
+
+public struct StaticFeatureFlagSource: FeatureFlagSource {
+    private let values: [FeatureFlag: Bool]
+    public init(_ values: [FeatureFlag: Bool]) { self.values = values }
+    public func defaultValues() -> [FeatureFlag: Bool] { values }
+}
+
+/// Resolves a flag: local override (UserDefaults or launch argument) wins over the source default.
+/// A plain value type so the widget and background tasks can read flags off the main actor.
+public struct FeatureFlagResolver: Sendable {
+    private let source: any FeatureFlagSource
+    // UserDefaults is documented as thread-safe but not marked Sendable.
+    nonisolated(unsafe) private let defaults: UserDefaults
+
+    public init(source: any FeatureFlagSource, defaults: UserDefaults) {
+        self.source = source
+        self.defaults = defaults
+    }
+
+    public func isEnabled(_ flag: FeatureFlag) -> Bool {
+        override(for: flag) ?? defaultValue(for: flag)
+    }
+
+    public func defaultValue(for flag: FeatureFlag) -> Bool {
+        source.defaultValues()[flag] ?? flag.fallbackValue
+    }
+
+    public func override(for flag: FeatureFlag) -> Bool? {
+        switch defaults.object(forKey: flag.overrideKey) {
+        case let value as Bool:
+            return value
+        case let text as String: // launch arguments arrive as strings
+            switch text.lowercased() {
+            case "yes", "true", "1": return true
+            case "no", "false", "0": return false
+            default: return nil
+            }
+        default:
+            return nil
+        }
+    }
+
+    public func setOverride(_ value: Bool?, for flag: FeatureFlag) {
+        if let value {
+            defaults.set(value, forKey: flag.overrideKey)
+        } else {
+            defaults.removeObject(forKey: flag.overrideKey)
+        }
+    }
+}
+
+/// Observable flag state for SwiftUI. Changing an override updates every screen immediately.
+@MainActor
+@Observable
+public final class FeatureFlagStore {
+    public private(set) var values: [FeatureFlag: Bool]
+    @ObservationIgnored public let resolver: FeatureFlagResolver
+
+    public init(resolver: FeatureFlagResolver) {
+        self.resolver = resolver
+        self.values = Dictionary(uniqueKeysWithValues: FeatureFlag.allCases.map { ($0, resolver.isEnabled($0)) })
+    }
+
+    public func isEnabled(_ flag: FeatureFlag) -> Bool {
+        values[flag] ?? flag.fallbackValue
+    }
+
+    public func isOverridden(_ flag: FeatureFlag) -> Bool {
+        resolver.override(for: flag) != nil
+    }
+
+    public func setOverride(_ value: Bool?, for flag: FeatureFlag) {
+        resolver.setOverride(value, for: flag)
+        values[flag] = resolver.isEnabled(flag)
+    }
+
+    public func resetAll() {
+        for flag in FeatureFlag.allCases { setOverride(nil, for: flag) }
+    }
+}
