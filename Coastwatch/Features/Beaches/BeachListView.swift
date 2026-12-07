@@ -1,0 +1,122 @@
+import CoastwatchCore
+import SwiftUI
+
+struct BeachListView: View {
+    @Bindable var viewModel: BeachListViewModel
+
+    var body: some View {
+        List {
+            if let notice = locationNotice {
+                Section {
+                    Label(notice, systemImage: "location.slash")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            if !viewModel.favoriteBeaches.isEmpty {
+                Section("Favorites") {
+                    ForEach(viewModel.favoriteBeaches) { row(for: $0) }
+                }
+            }
+            Section(viewModel.isSortedByDistance ? "Nearest first" : "San Diego, north to south") {
+                ForEach(viewModel.otherBeaches) { row(for: $0) }
+            }
+        }
+        .overlay {
+            if viewModel.visibleBeaches.isEmpty {
+                ContentUnavailableView.search(text: viewModel.searchText)
+            }
+        }
+        .navigationTitle("Beaches")
+        .searchable(text: $viewModel.searchText, prompt: Text("Search beaches"))
+        .toolbar {
+            if viewModel.isNearestAvailable {
+                ToolbarItem(placement: .topBarTrailing) {
+                    nearestButton
+                }
+            }
+        }
+    }
+
+    private func row(for beach: Beach) -> some View {
+        NavigationLink(value: beach) {
+            BeachRow(
+                beach: beach,
+                distanceKilometers: viewModel.distanceKilometers(to: beach),
+                isFavorite: viewModel.favorites.contains(beach),
+                toggleFavorite: { viewModel.toggleFavorite(beach) }
+            )
+        }
+        .accessibilityIdentifier("beachRow.\(beach.id)")
+    }
+
+    @ViewBuilder
+    private var nearestButton: some View {
+        if viewModel.locationStatus == .locating {
+            ProgressView()
+                .accessibilityLabel(Text("Finding your location"))
+        } else {
+            Button {
+                Task { await viewModel.toggleNearest() }
+            } label: {
+                Label(
+                    viewModel.isSortedByDistance ? "Stop sorting by distance" : "Sort by distance",
+                    systemImage: viewModel.isSortedByDistance ? "location.fill" : "location"
+                )
+            }
+            .accessibilityIdentifier("nearestButton")
+        }
+    }
+
+    private var locationNotice: LocalizedStringResource? {
+        switch viewModel.locationStatus {
+        case .denied: "Location access is off. Turn it on in Settings to sort beaches by distance."
+        case .failed: "Couldn't find your location. Try again in a moment."
+        default: nil
+        }
+    }
+}
+
+struct BeachRow: View {
+    let beach: Beach
+    let distanceKilometers: Double?
+    let isFavorite: Bool
+    let toggleFavorite: () -> Void
+
+    var body: some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(beach.name)
+                    .font(.headline)
+                HStack(spacing: 4) {
+                    Text(beach.neighborhood)
+                    if let distanceKilometers {
+                        Text(verbatim: "·")
+                        Text(Format.distance(kilometers: distanceKilometers))
+                    }
+                }
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 8)
+            Button(action: toggleFavorite) {
+                Image(systemName: isFavorite ? "star.fill" : "star")
+                    .foregroundStyle(isFavorite ? Color.yellow : Color.secondary)
+                    .imageScale(.large)
+                    .frame(minWidth: 44, minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.borderless)
+            .accessibilityLabel(isFavorite ? Text("Remove \(beach.name) from favorites") : Text("Add \(beach.name) to favorites"))
+            .accessibilityIdentifier("favorite.\(beach.id)")
+        }
+        .accessibilityElement(children: .contain)
+    }
+}
+
+#Preview {
+    let environment = AppEnvironment.preview()
+    NavigationStack {
+        BeachListView(viewModel: BeachListViewModel(favorites: environment.favorites, flags: environment.flags, location: environment.location))
+    }
+}

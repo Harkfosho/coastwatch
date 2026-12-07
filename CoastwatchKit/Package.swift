@@ -16,7 +16,7 @@ let package = Package(
         .target(
             name: "CoastwatchFixtures",
             dependencies: ["CoastwatchCore"],
-            resources: [.copy("Resources")]
+            resources: [.process("Resources")]
         ),
         .testTarget(
             name: "CoastwatchCoreTests",

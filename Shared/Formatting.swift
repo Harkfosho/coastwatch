@@ -1,0 +1,132 @@
+import CoastwatchCore
+import Foundation
+import SwiftUI
+
+/// Locale-aware formatting shared by the app and the widget. Times are always shown in
+/// Pacific time because that is where the beaches are, whatever the device's time zone.
+enum Format {
+    /// Feet in the US, metres elsewhere.
+    static var lengthUnit: UnitLength {
+        Locale.current.measurementSystem == .us ? .feet : .meters
+    }
+
+    static func displayHeight(_ meters: Double) -> Double {
+        Measurement(value: meters, unit: UnitLength.meters).converted(to: lengthUnit).value
+    }
+
+    static func height(_ meters: Double) -> String {
+        Measurement(value: meters, unit: UnitLength.meters)
+            .converted(to: lengthUnit)
+            .formatted(.measurement(width: .abbreviated, usage: .asProvided, numberFormatStyle: .number.precision(.fractionLength(1))))
+    }
+
+    static func temperature(_ celsius: Double) -> String {
+        Measurement(value: celsius, unit: UnitTemperature.celsius)
+            .formatted(.measurement(width: .narrow, usage: .weather, numberFormatStyle: .number.precision(.fractionLength(0))))
+    }
+
+    static func windSpeed(_ kph: Double) -> String {
+        let unit: UnitSpeed = Locale.current.measurementSystem == .metric ? .kilometersPerHour : .milesPerHour
+        return Measurement(value: kph, unit: UnitSpeed.kilometersPerHour)
+            .converted(to: unit)
+            .formatted(.measurement(width: .abbreviated, usage: .asProvided, numberFormatStyle: .number.precision(.fractionLength(0))))
+    }
+
+    static func distance(kilometers: Double) -> String {
+        let unit: UnitLength = Locale.current.measurementSystem == .metric ? .kilometers : .miles
+        return Measurement(value: kilometers, unit: UnitLength.kilometers)
+            .converted(to: unit)
+            .formatted(.measurement(width: .abbreviated, usage: .asProvided, numberFormatStyle: .number.precision(.fractionLength(0))))
+    }
+
+    static func seconds(_ value: Double) -> String {
+        Measurement(value: value, unit: UnitDuration.seconds)
+            .formatted(.measurement(width: .abbreviated, usage: .asProvided, numberFormatStyle: .number.precision(.fractionLength(0))))
+    }
+
+    static func time(_ date: Date) -> String {
+        date.formatted(timeStyle)
+    }
+
+    static func timeRange(_ start: Date, _ end: Date) -> String {
+        "\(time(start))–\(time(end))"
+    }
+
+    static func dayAndTime(_ date: Date) -> String {
+        var style = Date.FormatStyle(date: .abbreviated, time: .shortened)
+        style.timeZone = PacificTime.timeZone
+        return date.formatted(style)
+    }
+
+    static func magnitude(_ value: Double) -> String {
+        value.formatted(.number.precision(.fractionLength(1)))
+    }
+
+    private static var timeStyle: Date.FormatStyle {
+        var style = Date.FormatStyle(date: .omitted, time: .shortened)
+        style.timeZone = PacificTime.timeZone
+        return style
+    }
+}
+
+/// A plain-language band for a 0–100 beach score.
+enum ScoreRating {
+    case great, good, fair, poor
+
+    init(_ score: Int) {
+        switch score {
+        case 80...: self = .great
+        case 60..<80: self = .good
+        case 40..<60: self = .fair
+        default: self = .poor
+        }
+    }
+
+    var label: LocalizedStringResource {
+        switch self {
+        case .great: "Great"
+        case .good: "Good"
+        case .fair: "Fair"
+        case .poor: "Poor"
+        }
+    }
+
+    var color: Color {
+        switch self {
+        case .great: .green
+        case .good: .teal
+        case .fair: .orange
+        case .poor: .red
+        }
+    }
+}
+
+extension ScoreFactor {
+    var label: LocalizedStringResource {
+        switch self {
+        case .lowTide: "Low tide"
+        case .calmWaves: "Calm waves"
+        case .lightWind: "Light wind"
+        case .highTide: "High tide"
+        case .bigWaves: "Big waves"
+        case .strongWind: "Strong wind"
+        case .dark: "After dark"
+        }
+    }
+}
+
+extension TideExtreme.Kind {
+    var label: LocalizedStringResource {
+        switch self {
+        case .high: "High tide"
+        case .low: "Low tide"
+        }
+    }
+
+    var symbolName: String {
+        switch self {
+        case .high: "arrow.up.to.line"
+        case .low: "arrow.down.to.line"
+        }
+    }
+}

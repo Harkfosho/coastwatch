@@ -52,7 +52,7 @@ public enum Fixtures {
     }()
 
     public static func data(named name: String) throws -> Data {
-        guard let url = Bundle.module.url(forResource: name, withExtension: "json", subdirectory: "Resources") else {
+        guard let url = Bundle.module.url(forResource: name, withExtension: "json") else {
             throw FixtureHTTPClient.FixtureError.missingResource(name)
         }
         return try Data(contentsOf: url)
