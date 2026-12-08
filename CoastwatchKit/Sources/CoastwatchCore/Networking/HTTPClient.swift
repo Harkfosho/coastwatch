@@ -39,7 +39,7 @@ extension URLRequest {
     /// A GET request with a generic client identifier (no personal data) and a sane timeout.
     static func get(_ url: URL) -> URLRequest {
         var request = URLRequest(url: url, timeoutInterval: 20)
-        request.setValue("Coastwatch/1.0 (open-source iOS sample app)", forHTTPHeaderField: "User-Agent")
+        request.setValue("Coastwatch/1.0 (+https://github.com/Harkfosho/coastwatch)", forHTTPHeaderField: "User-Agent")
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         return request
     }

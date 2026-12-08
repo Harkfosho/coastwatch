@@ -1,25 +1,58 @@
 # Coastwatch
 
-**San Diego beach conditions and nearby earthquakes, in one SwiftUI app.**
+**San Diego beach conditions and nearby earthquakes, in one iOS app.**
 
-Coastwatch combines NOAA tide predictions, Open-Meteo wave and weather forecasts, and USGS earthquake data. It gives each hour of the day a 0–100 beach score and highlights the best time to go. It works offline, includes a Home Screen widget and Siri shortcuts, and is fully localized in English and Spanish.
+Coastwatch combines NOAA tide predictions, Open-Meteo wave and weather forecasts, and USGS earthquake data. It scores each hour of the day from 0 to 100 and highlights the best time to go to the beach. It works offline, comes with a Home Screen widget and Siri shortcuts, and is available in English and Spanish.
 
 [![CI](https://github.com/Harkfosho/coastwatch/actions/workflows/ci.yml/badge.svg)](https://github.com/Harkfosho/coastwatch/actions/workflows/ci.yml)
-![Swift 6](https://img.shields.io/badge/Swift-6-orange) ![iOS 18+](https://img.shields.io/badge/iOS-18%2B-blue) ![No dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)
+![Swift 6](https://img.shields.io/badge/Swift-6-orange) ![iOS 18+](https://img.shields.io/badge/iOS-18%2B-blue) ![No dependencies](https://img.shields.io/badge/dependencies-0-brightgreen) ![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey)
 
 | Beaches | Beach detail | Detail (dark) | Quakes | Quake map | Settings (dark) |
 | --- | --- | --- | --- | --- | --- |
 | ![Beaches](docs/screenshots/beaches-light.png) | ![Detail](docs/screenshots/detail-light.png) | ![Detail dark](docs/screenshots/detail-dark.png) | ![Quakes](docs/screenshots/quakes-light.png) | ![Map](docs/screenshots/map-light.png) | ![Settings dark](docs/screenshots/settings-dark.png) |
 
-## What it does
+## Features
 
-- **Beach score and best window.** Each daylight hour is scored from tide height, wave size, wind and daylight, for example "Best today: 9 AM–5 PM · Low tide · Light wind".
-- **Interactive tide chart.** Built with Swift Charts. Drag along the curve to read the height at any time. Night hours are shaded, the best window is highlighted, and highs and lows are labelled. VoiceOver users can *hear* the curve through an Audio Graph.
-- **Earthquakes near San Diego.** A list or a MapKit map, with magnitude and time filters and a detail sheet for each quake.
-- **Nearby-quake alerts.** A background refresh checks for new earthquakes and sends a local notification for ones over your chosen magnitude within your chosen radius.
-- **Widget and Siri.** A Home Screen and Lock Screen widget shows a configurable beach. App Intents answer "Next tide at La Jolla Shores", "Best beach time" and "Any earthquakes nearby".
-- **Nearest beach.** The beach list can sort by distance using the async CoreLocation APIs, and still works if you decline location access.
-- **Works offline.** Every response is cached with its own expiry. When the network is down, the app shows the last good data with an "Offline · showing data from 9:00 AM" label.
+- **Beach score and best window.** Every daylight hour is scored from tide height, wave size and wind, for example "Best today: 9 AM–5 PM · Low tide · Light wind".
+- **Interactive tide chart.** Drag along the curve to read the height at any time. Night hours are shaded, the best window is highlighted, and highs and lows are labelled. With VoiceOver, you can hear the curve as an Audio Graph.
+- **Earthquakes near San Diego.** Browse them as a list or on a map, filter by magnitude and time, and open any quake for details.
+- **Nearby-quake alerts.** Get a notification when an earthquake above your chosen magnitude happens within your chosen distance.
+- **Widget and Siri.** A Home Screen and Lock Screen widget shows the tides for a beach you pick. Ask Siri for "Next tide at La Jolla Shores", "Best beach time" or "Any earthquakes nearby".
+- **Nearest beach.** Sort beaches by distance from where you are. Everything else works without location access.
+- **Works offline.** When there's no connection, Coastwatch shows the last data it downloaded and when it was updated.
+- **Accessible.** Supports Dynamic Type up to the largest accessibility sizes, VoiceOver, and dark mode.
+
+## Getting started
+
+Requires Xcode 26 or later. There are no API keys or other setup steps.
+
+```bash
+git clone https://github.com/Harkfosho/coastwatch.git
+cd coastwatch
+open Coastwatch.xcodeproj
+```
+
+Then run the **Coastwatch** scheme on an iPhone simulator.
+
+To run on a device, choose your team under Signing & Capabilities for the app and widget targets, and change the bundle identifiers and the App Group (`group.dev.harkirat.coastwatch`) to ones your team owns. The App Group is set in both `.entitlements` files in `Config/` and in `AppGroup.identifier`.
+
+**Demo mode.** Launch with the `-ui-testing` argument (Edit Scheme › Run › Arguments) to use recorded API responses and a clock fixed at noon on 6 Dec 2026. This is the data shown in the screenshots, and it needs no network.
+
+## Testing
+
+```bash
+scripts/test.sh                            # everything, on the "iPhone 17" simulator
+scripts/test.sh "iPhone 16"                # or any simulator you have installed
+swift test --package-path CoastwatchKit    # core logic only, on macOS
+```
+
+| Suite | Covers | Tests |
+| --- | --- | --- |
+| `CoastwatchCoreTests` | Caching and offline fallback, the disk store, request building and parsing for each API (including NOAA errors returned with HTTP 200), scoring, daylight-saving changes, alert rules, feature flags | 40 |
+| `CoastwatchTests` | The four view models, the quake alert checker, and deep links, all using protocol fakes with no network | 24 |
+| `CoastwatchUITests` | Beach detail, favorites, sorting by distance, the quakes flow, feature flags, and the Spanish UI | 7 |
+
+The unit tests use Swift Testing and the UI tests use XCTest. GitHub Actions runs the full suite on every push and pull request.
 
 ## Architecture
 
@@ -59,74 +92,44 @@ flowchart TB
     HTTP --> USGS[(USGS)]
 ```
 
-- **CoastwatchKit** holds everything that isn't UI: models, networking, caching, repositories, scoring and flags. The app, the widget and App Intents share it, and its 40 tests also run with `swift test` on a Mac.
-- **One seam to the network.** Every repository depends on `HTTPClient`. Tests use stubs, and UI tests and SwiftUI previews use `FixtureHTTPClient`, which serves API responses recorded on 6 Dec 2026.
-- **View models** are `@MainActor @Observable` classes that receive their dependencies through initializers. `AppEnvironment` builds the dependency graph once, in live, UI-test or preview mode.
+| Folder | Contents |
+| --- | --- |
+| `CoastwatchKit/` | A local Swift package with everything that isn't UI: models, networking, caching, repositories, scoring and feature flags. The app, the widget and the App Intents all use it. |
+| `Coastwatch/` | The SwiftUI app: one folder per feature, each with its view model, plus App Intents and the background alert checker. |
+| `CoastwatchWidget/` | The widget extension. |
+| `Shared/` | Code and resources used by both the app and the widget: formatting, feature-flag defaults and string catalogs. |
 
-## Key design choices and trade-offs
+### How it works
 
-| Choice | Why | Trade-off |
-| --- | --- | --- |
-| **Zero third-party dependencies** | Every line is readable here, so there's nothing to vet, update or keep in sync with Xcode releases. | I wrote a small Codable layer by hand instead of using a client SDK. With three simple REST endpoints, that's the right size. |
-| **Cache policy lives in the loader, not the store** | `CachedLoader` decides freshness per key: tides 24 h (they're astronomical predictions), forecasts 1 h, quakes 10 min. The store just saves bytes. | An expired entry is never deleted on read, so it can be served as `.staleCache` when offline. Clearing is explicit, from Settings. |
-| **Each source fails on its own** | `BeachReport` holds a `Result` per source, so a marine-API outage still shows tides and a wind-only score. | The UI has more states to handle, and each one is unit tested. |
-| **Injected clock everywhere** | `DateProviding` makes cache expiry, the "now" line, relative times and scoring deterministic. | Remembering to use `clock.now()` instead of `Date()` takes discipline. A screenshot pass caught exactly that bug. |
-| **App Group cache** | The widget and Siri read the same cached responses the app fetched, so they don't make extra network calls. | Running on a real device needs a signing team with the App Group capability. The simulator and CI don't. |
-| **Feature flags: bundled JSON plus local overrides** | `FeatureFlagSource` is a protocol, so remote config can be added later with no call-site changes. Overrides also work as launch arguments (`-flag.quakesTab NO`), which the UI tests use. | No remote config yet, by design for a sample app. |
-| **A scoring formula you can explain** | Linear ramps with stated thresholds (waves ≤ 0.6 m is ideal, wind ≤ 10 km/h is ideal, tide is relative to the day's range), documented in `BeachWindowScorer`. | It reflects my own preferences, not a validated model. |
-| **Hand-written Xcode project** | Xcode's folder-synced groups keep `project.pbxproj` small, so no XcodeGen or Tuist is needed. | New targets are added in Xcode, not from a spec file. |
+- **MVVM.** View models are `@MainActor @Observable` classes that get their dependencies through their initializers. `AppEnvironment` builds the dependencies once, for the live app, UI tests or SwiftUI previews.
+- **Repositories.** Each data source is a protocol (`TideRepository`, `MarineRepository`, `WeatherRepository`, `QuakeRepository`) with a NOAA, Open-Meteo or USGS implementation. They all make requests through a single `HTTPClient` protocol, which tests and demo mode replace with recorded responses.
+- **Offline-first caching.** `CachedLoader` decides how long each response stays fresh: 24 hours for tide predictions, 1 hour for marine and weather forecasts, and 10 minutes for earthquakes. When a request fails, it returns the last saved response and marks it as out of date. Responses are stored in the App Group container, so the widget and Siri reuse what the app has already downloaded.
+- **Independent data sources.** A beach report keeps a separate result for each source. If the marine forecast is unavailable, the app still shows tides and a score based on wind alone.
+- **Beach score.** `BeachWindowScorer` weights waves at 40%, wind at 30% and tide at 30%. Waves of 0.6 m or less and wind of 10 km/h or less score best, and tide is scored relative to the day's range. The best window is the run of consecutive daylight hours scoring 60 or more with the highest average score.
+- **Feature flags.** Defaults ship in `FeatureFlags.json` and can be overridden in Settings or with launch arguments such as `-flag.quakesTab NO`. Flags are read through a `FeatureFlagSource` protocol, so a remote source can be added later without changing the screens that use them.
+- **Testable time.** Every date comes from an injected `DateProviding` clock, so cache expiry, scoring and relative times are deterministic in tests.
+- **Concurrency.** The project builds in the Swift 6 language mode with strict concurrency checking and warnings treated as errors. The cache stores are actors and the repositories are `Sendable` structs.
+- **No third-party dependencies.** Only Apple frameworks: SwiftUI, Swift Charts, MapKit, WidgetKit, App Intents, Core Location, BackgroundTasks and UserNotifications.
 
-**Accessibility:**
-- Dynamic Type throughout. Cards and grids switch to one column at accessibility sizes, and magnitude badges use `@ScaledMetric`.
-- VoiceOver labels on every custom control, plus an Audio Graph (`AXChartDescriptor`) for the tide chart.
-- 44-point tap targets on custom controls (e.g. the favourite star).
-- System colors, so dark mode works automatically.
+## Roadmap
 
-**Concurrency:** the whole project builds in the Swift 6 language mode with strict concurrency and warnings treated as errors. The cache stores are actors, repositories are `Sendable` structs, and view models run on the main actor.
+- Snapshot tests for every screen at the largest Dynamic Type size, in light and dark mode.
+- Remote feature flags, including a switch to turn off alerts.
+- Swell direction, and alerts for very low tides during daylight.
+- An interactive widget that can switch between beaches.
+- A Live Activity that counts down to the next low tide.
+- Spanish Siri phrases. The app, widget and Siri responses are already in Spanish.
 
-## Run it
+## Data sources
 
-Requires Xcode 26 or later. No setup, no API keys.
+- Tides: [NOAA CO-OPS](https://tidesandcurrents.noaa.gov), public domain.
+- Marine and weather forecasts: [Open-Meteo.com](https://open-meteo.com), licensed under CC BY 4.0.
+- Earthquakes: [USGS Earthquake Hazards Program](https://earthquake.usgs.gov), public domain.
 
-```bash
-git clone https://github.com/Harkfosho/coastwatch.git
-cd coastwatch
-open Coastwatch.xcodeproj   # then Run on any iPhone simulator
-```
+## Disclaimer
 
-To see the exact data in the screenshots (noon on 6 Dec 2026, recorded responses, no network), add `-ui-testing` under Edit Scheme › Run › Arguments.
+Coastwatch's information is not for navigation, swimming safety or emergency decisions. Always check official sources and lifeguard guidance.
 
-## Run the tests
+## License
 
-```bash
-scripts/test.sh                # package tests, then app unit + UI tests, on "iPhone 17"
-scripts/test.sh "iPhone 16"    # or any simulator you have
-swift test --package-path CoastwatchKit   # just the core logic, on macOS, in seconds
-```
-
-| Suite | What it covers | Count |
-| --- | --- | --- |
-| `CoastwatchCoreTests` (Swift Testing) | Cache freshness and stale fallback, disk store, API parsing and request building for all three providers (including NOAA's "HTTP 200 with an error" responses), scoring, best window, DST, quake alert rules, flags | 40 |
-| `CoastwatchTests` (Swift Testing) | All four view models, the alert checker, deep links. No network: every test uses protocol fakes and fixtures | 24 |
-| `CoastwatchUITests` (XCTest) | Detail screen, favourites, distance sorting, quakes flow, flags hiding a tab and the score, Spanish UI | 7 |
-
-CI runs the same script on a GitHub-hosted macOS runner for every push and pull request.
-
-## What I'd do next
-
-- **Snapshot tests** for each screen at the largest Dynamic Type size, in light and dark mode.
-- **Remote feature flags** behind the existing `FeatureFlagSource` protocol, plus a kill switch for alerts.
-- **Swell direction and tide-pool alerts:** for example, notify me when a negative low tide happens in daylight.
-- **Widget interactivity:** switch beaches from the widget with an App Intent button.
-- **A Live Activity** that counts down to the next low tide.
-- **Translate the Siri phrases.** The app, widget and intent responses are in Spanish, but the spoken trigger phrases are English-only for now.
-
-## Data and disclaimer
-
-- Tides: [NOAA CO-OPS](https://tidesandcurrents.noaa.gov), US government, public domain.
-- Marine and weather data: [Open-Meteo.com](https://open-meteo.com), licensed under CC BY 4.0.
-- Earthquakes: [USGS Earthquake Hazards Program](https://earthquake.usgs.gov), US government, public domain.
-
-Coastwatch is a portfolio sample. Its information is not for navigation, swimming safety or emergency decisions.
-
-Released under the [MIT License](LICENSE).
+[MIT](LICENSE)

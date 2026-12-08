@@ -427,12 +427,12 @@
         }
       }
     },
-    "Coastwatch is an open-source sample app. Its information is not for navigation, swimming safety or emergency decisions.": {
+    "Coastwatch is open source. Its information is not for navigation, swimming safety or emergency decisions.": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Coastwatch es una app de ejemplo de código abierto. Su información no sirve para navegar ni para decisiones de seguridad o emergencias."
+            "value": "Coastwatch es de código abierto. Su información no sirve para navegar ni para decisiones de seguridad o emergencias."
           }
         }
       }

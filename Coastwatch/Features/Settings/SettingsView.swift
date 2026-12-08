@@ -112,7 +112,7 @@ struct SettingsView: View {
         } header: {
             Text("Data sources")
         } footer: {
-            Text("Coastwatch is an open-source sample app. Its information is not for navigation, swimming safety or emergency decisions.")
+            Text("Coastwatch is open source. Its information is not for navigation, swimming safety or emergency decisions.")
         }
     }
 }
