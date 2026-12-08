@@ -14,7 +14,8 @@ final class AppEnvironment {
     let location: any LocationProviding
     let notifications: any NotificationPosting
     let alertPreferences: QuakeAlertPreferences
-    let alertChecker: QuakeAlertChecker
+    let lowTidePreferences: LowTideAlertPreferences
+    let alertRefresh: AlertRefresh
 
     init(
         services: CoastwatchServices,
@@ -31,11 +32,23 @@ final class AppEnvironment {
         self.location = location
         self.notifications = notifications
         self.alertPreferences = QuakeAlertPreferences(defaults: defaults)
-        self.alertChecker = QuakeAlertChecker(
-            quakes: services.quakes,
-            preferences: alertPreferences,
-            flags: resolver,
-            notifications: notifications,
+        self.lowTidePreferences = LowTideAlertPreferences(defaults: defaults)
+        self.alertRefresh = AlertRefresh(
+            quakes: QuakeAlertChecker(
+                quakes: services.quakes,
+                preferences: alertPreferences,
+                flags: resolver,
+                notifications: notifications,
+                clock: services.clock
+            ),
+            lowTides: LowTideAlertChecker(
+                tides: services.tides,
+                weather: services.weather,
+                preferences: lowTidePreferences,
+                flags: resolver,
+                notifications: notifications,
+                clock: services.clock
+            ),
             scheduler: scheduler,
             clock: services.clock
         )

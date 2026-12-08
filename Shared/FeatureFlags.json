@@ -2,5 +2,6 @@
   "beachWindowScore": true,
   "quakesTab": true,
   "quakeAlerts": true,
-  "nearestBeach": true
+  "nearestBeach": true,
+  "lowTideAlerts": true
 }

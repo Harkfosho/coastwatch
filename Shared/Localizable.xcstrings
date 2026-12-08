@@ -37,6 +37,16 @@
         }
       }
     },
+    "%@ at %@, in daylight.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ a las %2$@, con luz del día."
+          }
+        }
+      }
+    },
     "%@ away · %@": {
       "localizations": {
         "en": {
@@ -507,6 +517,16 @@
         }
       }
     },
+    "Daylight low-tide alerts": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avisos de marea baja de día"
+          }
+        }
+      }
+    },
     "Defaults ship in FeatureFlags.json. Switches here override them on this device, and the widget follows the same flags.": {
       "localizations": {
         "es": {
@@ -687,6 +707,16 @@
         }
       }
     },
+    "Get a heads-up up to a day ahead when a low tide this low falls between sunrise and sunset. Good for tide pools.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recibe un aviso hasta con un día de antelación cuando una marea así de baja caiga entre el amanecer y el atardecer. Ideal para pozas de marea."
+          }
+        }
+      }
+    },
     "Good": {
       "localizations": {
         "es": {
@@ -823,6 +853,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Marea baja"
+          }
+        }
+      }
+    },
+    "Low tide at %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marea baja en %@"
+          }
+        }
+      }
+    },
+    "Low tides": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mareas bajas"
+          }
+        }
+      }
+    },
+    "Low-tide alerts": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avisos de marea baja"
           }
         }
       }
@@ -1639,6 +1699,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Marea"
+          }
+        }
+      }
+    },
+    "Tide at or below": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marea igual o inferior a"
           }
         }
       }

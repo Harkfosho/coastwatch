@@ -7,7 +7,8 @@ import UserNotifications
 protocol NotificationPosting: Sendable {
     /// Returns whether the user allows notifications.
     func requestAuthorization() async -> Bool
-    func post(identifier: String, title: String, body: String) async throws
+    /// `deepLink` opens when the notification is tapped.
+    func post(identifier: String, title: String, body: String, deepLink: DeepLink) async throws
 }
 
 protocol BackgroundScheduling: Sendable {
@@ -16,15 +17,12 @@ protocol BackgroundScheduling: Sendable {
 
 /// Runs from a background app refresh: fetches recent quakes and notifies about new nearby ones.
 struct QuakeAlertChecker: Sendable {
-    static let taskIdentifier = "dev.harkirat.coastwatch.quake-check"
-    static let refreshInterval: TimeInterval = 30 * 60
     private static let logger = Logger(subsystem: "dev.harkirat.coastwatch", category: "alerts")
 
     let quakes: any QuakeRepository
     let preferences: QuakeAlertPreferences
     let flags: FeatureFlagResolver
     let notifications: any NotificationPosting
-    let scheduler: any BackgroundScheduling
     let clock: any DateProviding
     var evaluator = QuakeAlertEvaluator()
 
@@ -48,7 +46,8 @@ struct QuakeAlertChecker: Sendable {
             var posted: [Quake] = []
             for quake in alerts {
                 do {
-                    try await notifications.post(identifier: quake.id, title: Self.title(for: quake), body: Self.body(for: quake))
+                    try await notifications.post(identifier: quake.id, title: Self.title(for: quake),
+                                                 body: Self.body(for: quake), deepLink: .quakes)
                     posted.append(quake)
                 } catch {
                     Self.logger.error("Could not post alert for \(quake.id, privacy: .public): \(error.localizedDescription, privacy: .public)")
@@ -59,18 +58,6 @@ struct QuakeAlertChecker: Sendable {
         } catch {
             Self.logger.error("Quake check failed: \(error.localizedDescription, privacy: .public)")
             return []
-        }
-    }
-
-    func scheduleNextCheck() async {
-        guard isActive else { return }
-        do {
-            try await scheduler.scheduleAppRefresh(
-                identifier: Self.taskIdentifier,
-                earliestBegin: clock.now().addingTimeInterval(Self.refreshInterval)
-            )
-        } catch {
-            Self.logger.error("Could not schedule quake check: \(error.localizedDescription, privacy: .public)")
         }
     }
 
@@ -95,12 +82,12 @@ struct UserNotificationPoster: NotificationPosting {
         }
     }
 
-    func post(identifier: String, title: String, body: String) async throws {
+    func post(identifier: String, title: String, body: String, deepLink: DeepLink) async throws {
         let content = UNMutableNotificationContent()
         content.title = title
         content.body = body
         content.sound = .default
-        content.userInfo = ["deepLink": DeepLink.quakes.url.absoluteString]
+        content.userInfo = [NotificationRouter.deepLinkKey: deepLink.url.absoluteString]
         try await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: identifier, content: content, trigger: nil))
     }
 }
@@ -115,7 +102,7 @@ struct BGTaskBackgroundScheduler: BackgroundScheduling {
 
 struct NoopNotificationPoster: NotificationPosting {
     func requestAuthorization() async -> Bool { true }
-    func post(identifier: String, title: String, body: String) async throws {}
+    func post(identifier: String, title: String, body: String, deepLink: DeepLink) async throws {}
 }
 
 struct NoopBackgroundScheduler: BackgroundScheduling {

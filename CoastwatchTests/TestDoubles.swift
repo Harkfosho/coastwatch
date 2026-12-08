@@ -43,14 +43,15 @@ final class StubQuakeRepository: QuakeRepository {
 
 final class RecordingNotifications: NotificationPosting {
     private let granted: Bool
-    private let posted = Mutex<[String]>([])
-    var postedIDs: [String] { posted.withLock { $0 } }
+    private let posted = Mutex<[(id: String, link: DeepLink)]>([])
+    var postedIDs: [String] { posted.withLock { $0.map(\.id) } }
+    var postedLinks: [DeepLink] { posted.withLock { $0.map(\.link) } }
 
     init(granted: Bool = true) { self.granted = granted }
 
     func requestAuthorization() async -> Bool { granted }
-    func post(identifier: String, title: String, body: String) async throws {
-        posted.withLock { $0.append(identifier) }
+    func post(identifier: String, title: String, body: String, deepLink: DeepLink) async throws {
+        posted.withLock { $0.append((identifier, deepLink)) }
     }
 }
 
@@ -74,6 +75,21 @@ func freshDefaults() -> UserDefaults {
 @MainActor
 func makeFlags(_ values: [FeatureFlag: Bool] = [:], defaults: UserDefaults = freshDefaults()) -> FeatureFlagStore {
     FeatureFlagStore(resolver: FeatureFlagResolver(source: StaticFeatureFlagSource(values), defaults: defaults))
+}
+
+/// Quake checks use a stub repository; low-tide checks read the recorded fixtures.
+func makeAlertRefresh(quakes: [Quake], quakePreferences: QuakeAlertPreferences, lowTidePreferences: LowTideAlertPreferences,
+                      flags: FeatureFlagResolver, notifications: any NotificationPosting,
+                      scheduler: any BackgroundScheduling) -> AlertRefresh {
+    let services = Fixtures.services()
+    return AlertRefresh(
+        quakes: QuakeAlertChecker(quakes: StubQuakeRepository(quakes), preferences: quakePreferences, flags: flags,
+                                  notifications: notifications, clock: services.clock),
+        lowTides: LowTideAlertChecker(tides: services.tides, weather: services.weather, preferences: lowTidePreferences,
+                                      flags: flags, notifications: notifications, clock: services.clock),
+        scheduler: scheduler,
+        clock: services.clock
+    )
 }
 
 func quake(_ id: String, magnitude: Double, hoursAgo: Double, kilometersNorth: Double = 10) -> Quake {

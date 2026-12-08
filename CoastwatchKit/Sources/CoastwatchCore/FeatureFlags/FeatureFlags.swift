@@ -11,6 +11,8 @@ public enum FeatureFlag: String, CaseIterable, Codable, Sendable {
     case quakeAlerts
     /// "Nearest beach" sorting using the device location.
     case nearestBeach
+    /// Background checks that notify about very low tides during daylight.
+    case lowTideAlerts
 
     /// Used when the flag source does not mention the flag.
     public var fallbackValue: Bool { true }

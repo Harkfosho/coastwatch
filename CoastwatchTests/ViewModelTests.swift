@@ -197,17 +197,47 @@ struct QuakesViewModelTests {
 struct SettingsViewModelTests {
     private func makeViewModel(granted: Bool, flags: FeatureFlagStore = makeFlags(), cache: any CacheStore = InMemoryCacheStore())
         -> (SettingsViewModel, RecordingScheduler, QuakeAlertPreferences) {
+        let (viewModel, scheduler, preferences, _) = makeViewModelWithLowTides(granted: granted, flags: flags, cache: cache)
+        return (viewModel, scheduler, preferences)
+    }
+
+    private func makeViewModelWithLowTides(granted: Bool, flags: FeatureFlagStore = makeFlags(), cache: any CacheStore = InMemoryCacheStore())
+        -> (SettingsViewModel, RecordingScheduler, QuakeAlertPreferences, LowTideAlertPreferences) {
         let defaults = freshDefaults()
         let preferences = QuakeAlertPreferences(defaults: defaults)
+        let lowTidePreferences = LowTideAlertPreferences(defaults: defaults)
         let scheduler = RecordingScheduler()
         let notifications = RecordingNotifications(granted: granted)
-        let checker = QuakeAlertChecker(
-            quakes: StubQuakeRepository([]), preferences: preferences, flags: flags.resolver,
-            notifications: notifications, scheduler: scheduler, clock: FixedDateProvider(Fixtures.referenceDate)
-        )
+        let refresh = makeAlertRefresh(quakes: [], quakePreferences: preferences, lowTidePreferences: lowTidePreferences,
+                                       flags: flags.resolver, notifications: notifications, scheduler: scheduler)
         let viewModel = SettingsViewModel(flags: flags, cache: cache, preferences: preferences,
-                                          notifications: notifications, alertChecker: checker)
-        return (viewModel, scheduler, preferences)
+                                          lowTidePreferences: lowTidePreferences,
+                                          notifications: notifications, alertRefresh: refresh)
+        return (viewModel, scheduler, preferences, lowTidePreferences)
+    }
+
+    @Test("Low-tide alerts: permission, saved beach and threshold, and a scheduled check")
+    func enableLowTideAlerts() async {
+        let (viewModel, scheduler, _, preferences) = makeViewModelWithLowTides(granted: true)
+        #expect(viewModel.showsLowTideSettings)
+        await viewModel.setLowTideAlertsEnabled(true)
+        viewModel.setLowTideBeach("torrey-pines")
+        viewModel.setLowTideThreshold(-0.3)
+        #expect(preferences.settings == LowTideAlertSettings(isEnabled: true, thresholdMeters: -0.3, beachID: "torrey-pines"))
+        #expect(viewModel.lowTideSettings == preferences.settings)
+        #expect(scheduler.scheduled.count == 1)
+    }
+
+    @Test("Low-tide alerts stay off when notifications are denied, and hide with the flag")
+    func lowTideDeniedAndFlagged() async {
+        let (viewModel, scheduler, _, preferences) = makeViewModelWithLowTides(granted: false)
+        await viewModel.setLowTideAlertsEnabled(true)
+        #expect(!preferences.settings.isEnabled)
+        #expect(viewModel.notificationsDenied)
+        #expect(scheduler.scheduled.isEmpty)
+
+        let (hidden, _, _, _) = makeViewModelWithLowTides(granted: true, flags: makeFlags([.lowTideAlerts: false]))
+        #expect(!hidden.showsLowTideSettings)
     }
 
     @Test("Turning on alerts asks permission, saves, and schedules a check")
@@ -269,7 +299,7 @@ struct QuakeAlertCheckerTests {
         let checker = QuakeAlertChecker(
             quakes: StubQuakeRepository(quakes), preferences: preferences,
             flags: FeatureFlagResolver(source: StaticFeatureFlagSource(flags), defaults: defaults),
-            notifications: notifications, scheduler: scheduler, clock: FixedDateProvider(Fixtures.referenceDate)
+            notifications: notifications, clock: FixedDateProvider(Fixtures.referenceDate)
         )
         return (checker, notifications, scheduler)
     }
@@ -293,22 +323,13 @@ struct QuakeAlertCheckerTests {
     @Test("Does nothing when alerts or the flags are off")
     func inactive() async {
         let quakes = [quake("near-strong", magnitude: 4.5, hoursAgo: 1)]
-        let (disabled, disabledNotes, disabledScheduler) = makeChecker(quakes: quakes, enabled: false)
+        let (disabled, disabledNotes, _) = makeChecker(quakes: quakes, enabled: false)
         #expect(await disabled.check().isEmpty)
-        await disabled.scheduleNextCheck()
         #expect(disabledNotes.postedIDs.isEmpty)
-        #expect(disabledScheduler.scheduled.isEmpty)
 
         let (flagged, flaggedNotes, _) = makeChecker(quakes: quakes, flags: [.quakeAlerts: false])
         #expect(await flagged.check().isEmpty)
         #expect(flaggedNotes.postedIDs.isEmpty)
-    }
-
-    @Test("Schedules the next check 30 minutes out")
-    func schedules() async {
-        let (checker, _, scheduler) = makeChecker(quakes: [])
-        await checker.scheduleNextCheck()
-        #expect(scheduler.scheduled == [Fixtures.referenceDate.addingTimeInterval(30 * 60)])
     }
 
     @Test("Notification text names the magnitude, place and distance")
@@ -316,6 +337,97 @@ struct QuakeAlertCheckerTests {
         let item = quake("x", magnitude: 4.46, hoursAgo: 1)
         #expect(QuakeAlertChecker.title(for: item).contains("4.5"))
         #expect(QuakeAlertChecker.body(for: item).contains("Test x"))
+    }
+}
+
+@Suite("LowTideAlertChecker")
+struct LowTideAlertCheckerTests {
+    private func makeChecker(enabled: Bool = true, threshold: Double = -0.15, flags: [FeatureFlag: Bool] = [:],
+                             http: any HTTPClient = FixtureHTTPClient())
+        -> (LowTideAlertChecker, RecordingNotifications) {
+        let defaults = freshDefaults()
+        let preferences = LowTideAlertPreferences(defaults: defaults)
+        preferences.settings = LowTideAlertSettings(isEnabled: enabled, thresholdMeters: threshold, beachID: "la-jolla-shores")
+        let services = CoastwatchServices(http: http, cache: InMemoryCacheStore(), clock: FixedDateProvider(Fixtures.referenceDate))
+        let notifications = RecordingNotifications()
+        let checker = LowTideAlertChecker(
+            tides: services.tides, weather: services.weather, preferences: preferences,
+            flags: FeatureFlagResolver(source: StaticFeatureFlagSource(flags), defaults: defaults),
+            notifications: notifications, clock: services.clock
+        )
+        return (checker, notifications)
+    }
+
+    @Test("Notifies once about the recorded afternoon low, linking to the beach")
+    func postsOnce() async throws {
+        // The fixture has a −0.151 m low at 14:04 on the recording day; the clock is at noon.
+        let (checker, notifications) = makeChecker()
+        let first = await checker.check()
+        let alert = try #require(first.first)
+        #expect(first.count == 1)
+        #expect(alert.low.time == pacific("2026-12-06 14:04"))
+        #expect(notifications.postedIDs == [alert.id])
+        #expect(notifications.postedLinks == [.beach("la-jolla-shores")])
+        #expect(await checker.check().isEmpty)
+        #expect(notifications.postedIDs.count == 1)
+        #expect(LowTideAlertChecker.title(for: alert).contains(alert.beach.name))
+    }
+
+    @Test("A stricter threshold, disabled settings or the flag off post nothing")
+    func inactive() async {
+        let (strict, strictNotes) = makeChecker(threshold: -0.3)
+        #expect(await strict.check().isEmpty)
+        #expect(strictNotes.postedIDs.isEmpty)
+        let (disabled, _) = makeChecker(enabled: false)
+        #expect(!disabled.isActive)
+        #expect(await disabled.check().isEmpty)
+        let (flagged, _) = makeChecker(flags: [.lowTideAlerts: false])
+        #expect(!flagged.isActive)
+        #expect(await flagged.check().isEmpty)
+    }
+
+    @Test("Offline with nothing cached posts nothing and does not throw")
+    func offline() async {
+        let (checker, notifications) = makeChecker(http: OfflineHTTPClient())
+        #expect(await checker.check().isEmpty)
+        #expect(notifications.postedIDs.isEmpty)
+    }
+}
+
+@Suite("AlertRefresh")
+struct AlertRefreshTests {
+    @Test("Schedules the next check 30 minutes out while any alert is on")
+    func schedules() async {
+        for (quakeOn, lowTideOn) in [(true, false), (false, true), (false, false)] {
+            let defaults = freshDefaults()
+            let quakePreferences = QuakeAlertPreferences(defaults: defaults)
+            quakePreferences.settings = QuakeAlertSettings(isEnabled: quakeOn)
+            let lowTidePreferences = LowTideAlertPreferences(defaults: defaults)
+            lowTidePreferences.settings = LowTideAlertSettings(isEnabled: lowTideOn)
+            let scheduler = RecordingScheduler()
+            let refresh = makeAlertRefresh(quakes: [], quakePreferences: quakePreferences, lowTidePreferences: lowTidePreferences,
+                                           flags: FeatureFlagResolver(source: StaticFeatureFlagSource([:]), defaults: defaults),
+                                           notifications: RecordingNotifications(), scheduler: scheduler)
+            await refresh.scheduleNextCheck()
+            let expected = quakeOn || lowTideOn ? [Fixtures.referenceDate.addingTimeInterval(30 * 60)] : []
+            #expect(scheduler.scheduled == expected)
+        }
+    }
+
+    @Test("One run checks both quakes and low tides")
+    func runsBoth() async {
+        let defaults = freshDefaults()
+        let quakePreferences = QuakeAlertPreferences(defaults: defaults)
+        quakePreferences.settings = QuakeAlertSettings(isEnabled: true)
+        let lowTidePreferences = LowTideAlertPreferences(defaults: defaults)
+        lowTidePreferences.settings = LowTideAlertSettings(isEnabled: true)
+        let notifications = RecordingNotifications()
+        let refresh = makeAlertRefresh(quakes: [quake("near-strong", magnitude: 4.5, hoursAgo: 1)],
+                                       quakePreferences: quakePreferences, lowTidePreferences: lowTidePreferences,
+                                       flags: FeatureFlagResolver(source: StaticFeatureFlagSource([:]), defaults: defaults),
+                                       notifications: notifications, scheduler: RecordingScheduler())
+        await refresh.run()
+        #expect(Set(notifications.postedLinks) == [.quakes, .beach(BeachCatalog.defaultBeach.id)])
     }
 }
 

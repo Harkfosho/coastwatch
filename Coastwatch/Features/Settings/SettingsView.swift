@@ -9,6 +9,7 @@ struct SettingsView: View {
         NavigationStack {
             Form {
                 if viewModel.showsAlertSettings { alertsSection }
+                if viewModel.showsLowTideSettings { lowTideSection }
                 cacheSection
                 flagsSection
                 aboutSection
@@ -47,6 +48,39 @@ struct SettingsView: View {
                     .foregroundStyle(.red)
             } else {
                 Text("Checked in the background about every 30 minutes; iOS decides exactly when. Distances are from downtown San Diego.")
+            }
+        }
+    }
+
+    private var lowTideSection: some View {
+        Section {
+            Toggle("Daylight low-tide alerts", isOn: Binding(
+                get: { viewModel.lowTideSettings.isEnabled },
+                set: { enabled in Task { await viewModel.setLowTideAlertsEnabled(enabled) } }
+            ))
+            .accessibilityIdentifier("lowTideAlertsToggle")
+            if viewModel.lowTideSettings.isEnabled {
+                Picker("Beach", selection: Binding(
+                    get: { viewModel.lowTideSettings.beach.id },
+                    set: { viewModel.setLowTideBeach($0) }
+                )) {
+                    ForEach(BeachCatalog.all) { Text($0.name).tag($0.id) }
+                }
+                Picker("Tide at or below", selection: Binding(
+                    get: { viewModel.lowTideSettings.thresholdMeters },
+                    set: { viewModel.setLowTideThreshold($0) }
+                )) {
+                    ForEach(LowTideAlertSettings.thresholdOptions, id: \.self) { Text(Format.height($0)).tag($0) }
+                }
+            }
+        } header: {
+            Text("Low tides")
+        } footer: {
+            if viewModel.notificationsDenied {
+                Text("Notifications are turned off for Coastwatch. Allow them in the Settings app to get alerts.")
+                    .foregroundStyle(.red)
+            } else {
+                Text("Get a heads-up up to a day ahead when a low tide this low falls between sunrise and sunset. Good for tide pools.")
             }
         }
     }
@@ -124,6 +158,7 @@ extension FeatureFlag {
         case .quakesTab: "Earthquakes tab"
         case .quakeAlerts: "Earthquake alerts"
         case .nearestBeach: "Sort by nearest beach"
+        case .lowTideAlerts: "Low-tide alerts"
         }
     }
 }

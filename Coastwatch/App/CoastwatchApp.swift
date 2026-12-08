@@ -1,5 +1,6 @@
 import CoastwatchCore
 import SwiftUI
+import UserNotifications
 
 @main
 struct CoastwatchApp: App {
@@ -8,19 +9,20 @@ struct CoastwatchApp: App {
 
     init() {
         CoastwatchShortcuts.updateAppShortcutParameters()
+        UNUserNotificationCenter.current().delegate = NotificationRouter.shared
     }
 
     var body: some Scene {
-        let checker = environment.alertChecker
+        let refresh = environment.alertRefresh
         WindowGroup {
             RootView(environment: environment)
         }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .background { Task { await checker.scheduleNextCheck() } }
+            if phase == .background { Task { await refresh.scheduleNextCheck() } }
         }
-        .backgroundTask(.appRefresh(QuakeAlertChecker.taskIdentifier)) {
-            await checker.check()
-            await checker.scheduleNextCheck()
+        .backgroundTask(.appRefresh(AlertRefresh.taskIdentifier)) {
+            await refresh.run()
+            await refresh.scheduleNextCheck()
         }
     }
 }

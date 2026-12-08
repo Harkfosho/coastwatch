@@ -92,3 +92,40 @@ public struct QuakeAlertPreferences: Sendable {
         defaults.set(Array(merged), forKey: Self.notifiedKey)
     }
 }
+
+/// Low-tide alert preferences and the lows already notified.
+public struct LowTideAlertPreferences: Sendable {
+    private static let settingsKey = "lowTideAlertSettings"
+    private static let notifiedKey = "lowTideAlertNotifiedIDs"
+    private static let maxRememberedIDs = 100
+
+    // UserDefaults is documented as thread-safe but not marked Sendable.
+    nonisolated(unsafe) private let defaults: UserDefaults
+
+    public init(defaults: UserDefaults) {
+        self.defaults = defaults
+    }
+
+    public var settings: LowTideAlertSettings {
+        get {
+            guard let data = defaults.data(forKey: Self.settingsKey),
+                  let settings = try? JSONDecoder().decode(LowTideAlertSettings.self, from: data) else {
+                return LowTideAlertSettings()
+            }
+            return settings
+        }
+        nonmutating set {
+            defaults.set(try? JSONEncoder().encode(newValue), forKey: Self.settingsKey)
+        }
+    }
+
+    public var notifiedIDs: Set<String> {
+        Set(defaults.stringArray(forKey: Self.notifiedKey) ?? [])
+    }
+
+    public func markNotified(_ ids: [String]) {
+        let existing = defaults.stringArray(forKey: Self.notifiedKey) ?? []
+        let merged = (existing + ids.filter { !existing.contains($0) }).suffix(Self.maxRememberedIDs)
+        defaults.set(Array(merged), forKey: Self.notifiedKey)
+    }
+}

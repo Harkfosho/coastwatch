@@ -54,7 +54,7 @@ extension FeatureFlagResolver {
 }
 
 /// Deep links from the widget into the app, e.g. `coastwatch://beach/la-jolla-shores`.
-enum DeepLink: Equatable {
+enum DeepLink: Hashable {
     case beach(String)
     case quakes
 

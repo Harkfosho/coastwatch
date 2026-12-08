@@ -21,7 +21,8 @@ struct RootView: View {
             repository: environment.services.quakes, clock: environment.services.clock))
         _settings = State(initialValue: SettingsViewModel(
             flags: environment.flags, cache: environment.services.cache, preferences: environment.alertPreferences,
-            notifications: environment.notifications, alertChecker: environment.alertChecker))
+            lowTidePreferences: environment.lowTidePreferences,
+            notifications: environment.notifications, alertRefresh: environment.alertRefresh))
     }
 
     var body: some View {

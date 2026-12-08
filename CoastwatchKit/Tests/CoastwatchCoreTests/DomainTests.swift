@@ -217,6 +217,79 @@ struct QuakeAlertEvaluatorTests {
     }
 }
 
+@Suite("Low-tide alerts")
+struct LowTideAlertEvaluatorTests {
+    let now = pacific("2026-12-06 08:00")
+    let evaluator = LowTideAlertEvaluator()
+    let sun = [
+        SunTimes(sunrise: pacific("2026-12-06 06:37"), sunset: pacific("2026-12-06 16:42")),
+        SunTimes(sunrise: pacific("2026-12-07 06:38"), sunset: pacific("2026-12-07 16:42")),
+    ]
+    let settings = LowTideAlertSettings(isEnabled: true, thresholdMeters: -0.15, beachID: BeachCatalog.defaultBeach.id)
+
+    private func low(_ time: String, _ height: Double) -> TideExtreme {
+        TideExtreme(time: pacific(time), heightMeters: height, kind: .low)
+    }
+
+    private func forecast(_ extremes: [TideExtreme]) -> TideForecast {
+        TideForecast(stationID: "test", points: [], extremes: extremes)
+    }
+
+    @Test("Alerts only for upcoming daylight lows at or below the threshold, within 24 hours")
+    func rules() {
+        let tides = forecast([
+            low("2026-12-06 07:30", -0.4),  // already passed
+            low("2026-12-06 15:10", -0.2),  // ok
+            low("2026-12-06 15:20", -0.15), // ok: exactly at the threshold
+            TideExtreme(time: pacific("2026-12-06 15:30"), heightMeters: -0.3, kind: .high), // not a low
+            low("2026-12-06 16:50", -0.5),  // after sunset
+            low("2026-12-07 03:00", -0.5),  // before sunrise
+            low("2026-12-07 07:50", -0.3),  // ok, 23h50m ahead
+            low("2026-12-07 08:10", -0.3),  // more than 24 hours ahead
+            low("2026-12-06 10:00", 0.1),   // not low enough
+        ])
+        let alerts = evaluator.alerts(tides: tides, sunTimes: sun, settings: settings, alreadyNotified: [], now: now)
+        #expect(alerts.map(\.low.time) == [pacific("2026-12-06 15:10"), pacific("2026-12-06 15:20"), pacific("2026-12-07 07:50")])
+        #expect(alerts.allSatisfy { $0.beach == BeachCatalog.defaultBeach })
+    }
+
+    @Test("Already-notified lows, disabled settings and missing sun times never alert")
+    func suppressed() {
+        let tides = forecast([low("2026-12-06 15:10", -0.3)])
+        let first = evaluator.alerts(tides: tides, sunTimes: sun, settings: settings, alreadyNotified: [], now: now)
+        #expect(first.count == 1)
+        let ids = Set(first.map(\.id))
+        #expect(evaluator.alerts(tides: tides, sunTimes: sun, settings: settings, alreadyNotified: ids, now: now).isEmpty)
+        var off = settings
+        off.isEnabled = false
+        #expect(evaluator.alerts(tides: tides, sunTimes: sun, settings: off, alreadyNotified: [], now: now).isEmpty)
+        #expect(evaluator.alerts(tides: tides, sunTimes: [], settings: settings, alreadyNotified: [], now: now).isEmpty)
+    }
+
+    @Test("Alert IDs depend on the beach and the low's time")
+    func ids() {
+        let item = low("2026-12-06 15:10", -0.3)
+        let other = BeachCatalog.all.first { $0 != BeachCatalog.defaultBeach }!
+        #expect(LowTideAlert(beach: BeachCatalog.defaultBeach, low: item).id != LowTideAlert(beach: other, low: item).id)
+        #expect(LowTideAlert(beach: other, low: item).id == LowTideAlert(beach: other, low: item).id)
+    }
+
+    @Test("Preferences persist, fall back to the default beach, and cap remembered IDs")
+    func preferences() throws {
+        let defaults = try #require(UserDefaults(suiteName: "test.lowtide.\(UUID().uuidString)"))
+        let preferences = LowTideAlertPreferences(defaults: defaults)
+        #expect(preferences.settings == LowTideAlertSettings())
+        preferences.settings = LowTideAlertSettings(isEnabled: true, thresholdMeters: -0.3, beachID: "no-such-beach")
+        #expect(preferences.settings.thresholdMeters == -0.3)
+        #expect(preferences.settings.beach == BeachCatalog.defaultBeach)
+        preferences.markNotified(["a", "b"])
+        preferences.markNotified(["b", "c"])
+        #expect(preferences.notifiedIDs == ["a", "b", "c"])
+        preferences.markNotified((0..<300).map { "id\($0)" })
+        #expect(preferences.notifiedIDs.count == 100)
+    }
+}
+
 @Suite("Feature flags")
 @MainActor
 struct FeatureFlagTests {
