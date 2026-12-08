@@ -19,12 +19,52 @@ struct ConditionsCard: View {
                     tile("Air", "thermometer.medium", conditions?.airTemperatureCelsius.map(Format.temperature))
                     tile("Waves", "water.waves", conditions?.waveHeightMeters.map(Format.height),
                          detail: conditions?.wavePeriodSeconds.map { String(localized: "every \(Format.seconds($0))") })
+                    swellTile
                     tile("Wind", "wind", conditions?.windSpeedKph.map(Format.windSpeed))
                     tile("Sunrise", "sunrise", sunTimes.map { Format.time($0.sunrise) })
                     tile("Sunset", "sunset", sunTimes.map { Format.time($0.sunset) })
                 }
             }
         }
+    }
+
+    /// Swell height and period, plus where it comes from. Falls back to the combined wave
+    /// direction when the forecast has no swell data.
+    private var swellTile: some View {
+        let height = conditions?.swellHeightMeters ?? conditions?.waveHeightMeters
+        let period = conditions?.swellPeriodSeconds ?? conditions?.wavePeriodSeconds
+        let point = (conditions?.swellDirectionDegrees ?? conditions?.waveDirectionDegrees).flatMap(CompassPoint.init(degrees:))
+        let value: String? = height.map { height in
+            guard let period else { return Format.height(height) }
+            return String(localized: "\(Format.height(height)) at \(Format.seconds(period))")
+        }
+        return VStack(alignment: .leading, spacing: 2) {
+            Label { Text("Swell") } icon: { Image(systemName: "water.waves.and.arrow.trianglehead.up") }
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            Text(value ?? "—")
+                .font(.title3.weight(.semibold))
+            if let point {
+                HStack(spacing: 4) {
+                    // The arrow points where the swell travels: away from its source.
+                    Image(systemName: "location.north.fill")
+                        .rotationEffect(.degrees(point.degrees + 180))
+                        .accessibilityHidden(true)
+                    Text("from \(String(localized: point.abbreviation))")
+                }
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(swellAccessibilityLabel(value: value, point: point))
+    }
+
+    private func swellAccessibilityLabel(value: String?, point: CompassPoint?) -> Text {
+        guard let value else { return Text("Swell unavailable") }
+        guard let point else { return Text("Swell \(value)") }
+        return Text("Swell \(value), from the \(String(localized: point.spokenName))")
     }
 
     private var columns: [GridItem] {

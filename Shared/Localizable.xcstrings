@@ -27,6 +27,16 @@
         }
       }
     },
+    "%@ at %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ cada %2$@"
+          }
+        }
+      }
+    },
     "%@ away · %@": {
       "localizations": {
         "en": {
@@ -527,6 +537,36 @@
         }
       }
     },
+    "E": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E"
+          }
+        }
+      }
+    },
+    "ENE": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ENE"
+          }
+        }
+      }
+    },
+    "ESE": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ESE"
+          }
+        }
+      }
+    },
     "Earthquake": {
       "localizations": {
         "es": {
@@ -869,12 +909,62 @@
         }
       }
     },
+    "N": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "N"
+          }
+        }
+      }
+    },
+    "NE": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NE"
+          }
+        }
+      }
+    },
+    "NNE": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NNE"
+          }
+        }
+      }
+    },
+    "NNW": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NNO"
+          }
+        }
+      }
+    },
     "NOAA Tides & Currents": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Mareas y corrientes de la NOAA"
+          }
+        }
+      }
+    },
+    "NW": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NO"
           }
         }
       }
@@ -1155,6 +1245,56 @@
         }
       }
     },
+    "S": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "S"
+          }
+        }
+      }
+    },
+    "SE": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SE"
+          }
+        }
+      }
+    },
+    "SSE": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSE"
+          }
+        }
+      }
+    },
+    "SSW": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSO"
+          }
+        }
+      }
+    },
+    "SW": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SO"
+          }
+        }
+      }
+    },
     "San Diego": {
       "localizations": {
         "es": {
@@ -1341,6 +1481,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Atardecer"
+          }
+        }
+      }
+    },
+    "Swell": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mar de fondo"
+          }
+        }
+      }
+    },
+    "Swell %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mar de fondo %@"
+          }
+        }
+      }
+    },
+    "Swell %@, from the %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mar de fondo %1$@, desde el %2$@"
+          }
+        }
+      }
+    },
+    "Swell unavailable": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mar de fondo no disponible"
           }
         }
       }
@@ -1603,6 +1783,36 @@
         }
       }
     },
+    "W": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O"
+          }
+        }
+      }
+    },
+    "WNW": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ONO"
+          }
+        }
+      }
+    },
+    "WSW": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OSO"
+          }
+        }
+      }
+    },
     "Water": {
       "localizations": {
         "es": {
@@ -1683,12 +1893,182 @@
         }
       }
     },
+    "east": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "este"
+          }
+        }
+      }
+    },
+    "east-northeast": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "estenoreste"
+          }
+        }
+      }
+    },
+    "east-southeast": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "estesureste"
+          }
+        }
+      }
+    },
     "every %@": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "cada %@"
+          }
+        }
+      }
+    },
+    "from %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "desde el %@"
+          }
+        }
+      }
+    },
+    "north": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "norte"
+          }
+        }
+      }
+    },
+    "north-northeast": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nornoreste"
+          }
+        }
+      }
+    },
+    "north-northwest": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nornoroeste"
+          }
+        }
+      }
+    },
+    "northeast": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "noreste"
+          }
+        }
+      }
+    },
+    "northwest": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "noroeste"
+          }
+        }
+      }
+    },
+    "south": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sur"
+          }
+        }
+      }
+    },
+    "south-southeast": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sursureste"
+          }
+        }
+      }
+    },
+    "south-southwest": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sursuroeste"
+          }
+        }
+      }
+    },
+    "southeast": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sureste"
+          }
+        }
+      }
+    },
+    "southwest": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "suroeste"
+          }
+        }
+      }
+    },
+    "west": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "oeste"
+          }
+        }
+      }
+    },
+    "west-northwest": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "oestenoroeste"
+          }
+        }
+      }
+    },
+    "west-southwest": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "oestesuroeste"
           }
         }
       }

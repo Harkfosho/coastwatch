@@ -66,6 +66,11 @@ enum Format {
         return formatter.localizedString(for: date, relativeTo: now)
     }
 
+    /// "WSW" for a bearing the swell comes from.
+    static func compass(_ degrees: Double) -> String? {
+        CompassPoint(degrees: degrees).map { String(localized: $0.abbreviation) }
+    }
+
     static func magnitude(_ value: Double) -> String {
         value.formatted(.number.precision(.fractionLength(1)))
     }
@@ -135,6 +140,51 @@ extension TideExtreme.Kind {
         switch self {
         case .high: "arrow.up.to.line"
         case .low: "arrow.down.to.line"
+        }
+    }
+}
+
+extension CompassPoint {
+    var abbreviation: LocalizedStringResource {
+        switch self {
+        case .n: "N"
+        case .nne: "NNE"
+        case .ne: "NE"
+        case .ene: "ENE"
+        case .e: "E"
+        case .ese: "ESE"
+        case .se: "SE"
+        case .sse: "SSE"
+        case .s: "S"
+        case .ssw: "SSW"
+        case .sw: "SW"
+        case .wsw: "WSW"
+        case .w: "W"
+        case .wnw: "WNW"
+        case .nw: "NW"
+        case .nnw: "NNW"
+        }
+    }
+
+    /// Spoken by VoiceOver instead of the abbreviation.
+    var spokenName: LocalizedStringResource {
+        switch self {
+        case .n: "north"
+        case .nne: "north-northeast"
+        case .ne: "northeast"
+        case .ene: "east-northeast"
+        case .e: "east"
+        case .ese: "east-southeast"
+        case .se: "southeast"
+        case .sse: "south-southeast"
+        case .s: "south"
+        case .ssw: "south-southwest"
+        case .sw: "southwest"
+        case .wsw: "west-southwest"
+        case .w: "west"
+        case .wnw: "west-northwest"
+        case .nw: "northwest"
+        case .nnw: "north-northwest"
         }
     }
 }

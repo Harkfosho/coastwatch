@@ -77,14 +77,25 @@ public struct MarineHour: Codable, Hashable, Sendable {
     public let wavePeriodSeconds: Double?
     public let waveDirectionDegrees: Double?
     public let waterTemperatureCelsius: Double?
+    /// Swell fields were added after the first release. They are optional so cache entries
+    /// written without them still decode.
+    public let swellHeightMeters: Double?
+    public let swellPeriodSeconds: Double?
+    /// The direction the swell comes from, in degrees clockwise from north.
+    public let swellDirectionDegrees: Double?
 
     public init(time: Date, waveHeightMeters: Double?, wavePeriodSeconds: Double?,
-                waveDirectionDegrees: Double?, waterTemperatureCelsius: Double?) {
+                waveDirectionDegrees: Double?, waterTemperatureCelsius: Double?,
+                swellHeightMeters: Double? = nil, swellPeriodSeconds: Double? = nil,
+                swellDirectionDegrees: Double? = nil) {
         self.time = time
         self.waveHeightMeters = waveHeightMeters
         self.wavePeriodSeconds = wavePeriodSeconds
         self.waveDirectionDegrees = waveDirectionDegrees
         self.waterTemperatureCelsius = waterTemperatureCelsius
+        self.swellHeightMeters = swellHeightMeters
+        self.swellPeriodSeconds = swellPeriodSeconds
+        self.swellDirectionDegrees = swellDirectionDegrees
     }
 }
 

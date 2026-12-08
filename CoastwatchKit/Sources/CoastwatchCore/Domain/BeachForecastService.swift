@@ -40,7 +40,11 @@ public struct BeachReport: Sendable {
                 windSpeedKph: air?.windSpeedKph,
                 airTemperatureCelsius: air?.airTemperatureCelsius,
                 waterTemperatureCelsius: sea?.waterTemperatureCelsius,
-                isDaylight: Self.isDaylight(hour, sun: sun)
+                isDaylight: Self.isDaylight(hour, sun: sun),
+                waveDirectionDegrees: sea?.waveDirectionDegrees,
+                swellHeightMeters: sea?.swellHeightMeters,
+                swellPeriodSeconds: sea?.swellPeriodSeconds,
+                swellDirectionDegrees: sea?.swellDirectionDegrees
             )
         }
         self.conditions = conditions

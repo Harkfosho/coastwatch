@@ -10,9 +10,16 @@ public struct HourlyConditions: Hashable, Sendable {
     public let airTemperatureCelsius: Double?
     public let waterTemperatureCelsius: Double?
     public let isDaylight: Bool
+    /// Where the waves come from, in degrees clockwise from north.
+    public let waveDirectionDegrees: Double?
+    public let swellHeightMeters: Double?
+    public let swellPeriodSeconds: Double?
+    public let swellDirectionDegrees: Double?
 
     public init(time: Date, tideHeightMeters: Double?, waveHeightMeters: Double?, wavePeriodSeconds: Double?,
-                windSpeedKph: Double?, airTemperatureCelsius: Double?, waterTemperatureCelsius: Double?, isDaylight: Bool) {
+                windSpeedKph: Double?, airTemperatureCelsius: Double?, waterTemperatureCelsius: Double?, isDaylight: Bool,
+                waveDirectionDegrees: Double? = nil, swellHeightMeters: Double? = nil,
+                swellPeriodSeconds: Double? = nil, swellDirectionDegrees: Double? = nil) {
         self.time = time
         self.tideHeightMeters = tideHeightMeters
         self.waveHeightMeters = waveHeightMeters
@@ -21,6 +28,10 @@ public struct HourlyConditions: Hashable, Sendable {
         self.airTemperatureCelsius = airTemperatureCelsius
         self.waterTemperatureCelsius = waterTemperatureCelsius
         self.isDaylight = isDaylight
+        self.waveDirectionDegrees = waveDirectionDegrees
+        self.swellHeightMeters = swellHeightMeters
+        self.swellPeriodSeconds = swellPeriodSeconds
+        self.swellDirectionDegrees = swellDirectionDegrees
     }
 }
 

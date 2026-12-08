@@ -286,3 +286,44 @@ struct BeachCatalogTests {
         #expect(FavoritesStore(defaults: defaults).ids == ["coronado"])
     }
 }
+
+@Suite("Compass points")
+struct CompassPointTests {
+    @Test("Bearings round to the nearest of 16 points", arguments: [
+        (0.0, CompassPoint.n), (11.24, .n), (11.25, .nne), (90, .e), (247.5, .wsw),
+        (270, .w), (348.74, .nnw), (348.75, .n), (360, .n), (-90, .w), (725, .n),
+    ])
+    func rounding(degrees: Double, expected: CompassPoint) {
+        #expect(CompassPoint(degrees: degrees) == expected)
+    }
+
+    @Test("Non-finite bearings have no point")
+    func nonFinite() {
+        #expect(CompassPoint(degrees: .nan) == nil)
+        #expect(CompassPoint(degrees: .infinity) == nil)
+    }
+
+    @Test("Each point's centre bearing maps back to itself")
+    func roundTrip() {
+        for point in CompassPoint.allCases {
+            #expect(CompassPoint(degrees: point.degrees) == point)
+        }
+    }
+
+    @Test("Forecast hours carry swell into the conditions")
+    func conditionsCarrySwell() {
+        let day = pacific("2026-12-06 00:00")
+        let marine = MarineForecast(hours: [MarineHour(time: pacific("2026-12-06 09:00"), waveHeightMeters: 1, wavePeriodSeconds: 9,
+                                                      waveDirectionDegrees: 260, waterTemperatureCelsius: 16,
+                                                      swellHeightMeters: 0.9, swellPeriodSeconds: 12, swellDirectionDegrees: 275)])
+        let report = BeachReport(beach: BeachCatalog.defaultBeach, day: day,
+                                 tides: .failure(LoadFailure(kind: .offline, detail: "test")),
+                                 marine: .success(Cached(value: marine, fetchedAt: day, origin: .network)),
+                                 weather: .failure(LoadFailure(kind: .offline, detail: "test")))
+        let nine = report.conditions(at: pacific("2026-12-06 09:30"))
+        #expect(nine?.waveDirectionDegrees == 260)
+        #expect(nine?.swellHeightMeters == 0.9)
+        #expect(nine?.swellPeriodSeconds == 12)
+        #expect(nine?.swellDirectionDegrees == 275)
+    }
+}

@@ -33,7 +33,7 @@ public struct OpenMeteoMarineRepository: MarineRepository {
 
     static func url(for coordinate: Coordinate) throws -> URL {
         try URLComponents.url(baseURL, OpenMeteo.commonItems(coordinate).merging([
-            "hourly": "wave_height,wave_period,wave_direction,sea_surface_temperature",
+            "hourly": "wave_height,wave_period,wave_direction,sea_surface_temperature,swell_wave_height,swell_wave_period,swell_wave_direction",
         ]) { $1 })
     }
 
@@ -45,6 +45,10 @@ public struct OpenMeteoMarineRepository: MarineRepository {
                 let wave_period: [Double?]
                 let wave_direction: [Double?]
                 let sea_surface_temperature: [Double?]
+                // Optional: a response without swell still decodes.
+                let swell_wave_height: [Double?]?
+                let swell_wave_period: [Double?]?
+                let swell_wave_direction: [Double?]?
             }
             let hourly: Hourly
         }
@@ -55,7 +59,10 @@ public struct OpenMeteoMarineRepository: MarineRepository {
                 waveHeightMeters: hourly.wave_height[safe: index] ?? nil,
                 wavePeriodSeconds: hourly.wave_period[safe: index] ?? nil,
                 waveDirectionDegrees: hourly.wave_direction[safe: index] ?? nil,
-                waterTemperatureCelsius: hourly.sea_surface_temperature[safe: index] ?? nil
+                waterTemperatureCelsius: hourly.sea_surface_temperature[safe: index] ?? nil,
+                swellHeightMeters: hourly.swell_wave_height?[safe: index] ?? nil,
+                swellPeriodSeconds: hourly.swell_wave_period?[safe: index] ?? nil,
+                swellDirectionDegrees: hourly.swell_wave_direction?[safe: index] ?? nil
             )
         }
         return MarineForecast(hours: hours)

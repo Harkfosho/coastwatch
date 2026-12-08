@@ -75,11 +75,42 @@ struct RepositoryTests {
         let first = try #require(forecast.hours.first)
         #expect(first.time == pacific("2026-12-06 00:00"))
         #expect(first.waveHeightMeters == 1.28)
+        #expect(first.swellHeightMeters == 0.88)
+        #expect(first.swellPeriodSeconds == 8.95)
+        #expect(first.swellDirectionDegrees == 270)
         #expect(forecast.hour(containing: pacific("2026-12-06 00:45"))?.time == first.time)
 
         let query = URLComponents(url: http.requestedURLs[0], resolvingAgainstBaseURL: false)!.queryItems!
         #expect(query.contains(URLQueryItem(name: "timezone", value: "America/Los_Angeles")))
         #expect(query.contains(URLQueryItem(name: "forecast_days", value: "2")))
+    }
+
+    @Test("Open-Meteo marine: a response without swell arrays still decodes")
+    func marineDecodesWithoutSwell() async throws {
+        let json = #"""
+        {"hourly":{"time":["2026-12-06T00:00"],"wave_height":[1.1],"wave_period":[9.0],"wave_direction":[265],"sea_surface_temperature":[16.2]}}
+        """#
+        let http = StubHTTPClient { _ in Data(json.utf8) }
+        let repository = OpenMeteoMarineRepository(http: http, loader: loader())
+        let forecast = try await repository.marine(at: BeachCatalog.defaultBeach.coordinate, day: clock.now(), policy: .returnCacheElseLoad).value
+        let hour = try #require(forecast.hours.first)
+        #expect(hour.waveDirectionDegrees == 265)
+        #expect(hour.swellHeightMeters == nil)
+        #expect(hour.swellDirectionDegrees == nil)
+    }
+
+    @Test("A MarineForecast cached before swell existed still decodes")
+    func legacyCachedMarineDecodes() throws {
+        // The shape JSONEncoder wrote for MarineHour before the swell fields were added.
+        let legacy = #"""
+        {"hours":[{"time":786700800,"waveHeightMeters":1.2,"wavePeriodSeconds":10,"waveDirectionDegrees":270,"waterTemperatureCelsius":16}]}
+        """#
+        let forecast = try JSONDecoder().decode(MarineForecast.self, from: Data(legacy.utf8))
+        let hour = try #require(forecast.hours.first)
+        #expect(hour.waveHeightMeters == 1.2)
+        #expect(hour.swellHeightMeters == nil)
+        #expect(hour.swellPeriodSeconds == nil)
+        #expect(hour.swellDirectionDegrees == nil)
     }
 
     @Test("Open-Meteo weather: decodes wind, temperature, sunrise and sunset")
