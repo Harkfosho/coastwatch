@@ -27,7 +27,8 @@ struct QuakeAlertChecker: Sendable {
     var evaluator = QuakeAlertEvaluator()
 
     var isActive: Bool {
-        flags.isEnabled(.quakeAlerts) && flags.isEnabled(.quakesTab) && preferences.settings.isEnabled
+        !flags.alertsDisabledRemotely
+            && flags.isEnabled(.quakeAlerts) && flags.isEnabled(.quakesTab) && preferences.settings.isEnabled
     }
 
     /// Returns the quakes that were notified.

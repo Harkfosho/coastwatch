@@ -44,10 +44,14 @@ struct BeachEntityQuery: EntityStringQuery {
 }
 
 extension FeatureFlagResolver {
-    /// Flags as the widget and intents see them: bundled defaults plus overrides in shared defaults.
+    /// Flags as the widget and intents see them: bundled defaults, the last remote file the app
+    /// downloaded, and overrides, all from shared defaults. They never fetch the file themselves.
     static var shared: FeatureFlagResolver {
         FeatureFlagResolver(
-            source: BundledFeatureFlagSource(url: Bundle.main.url(forResource: "FeatureFlags", withExtension: "json")),
+            source: RemoteFeatureFlagSource(
+                fallback: BundledFeatureFlagSource(url: Bundle.main.url(forResource: "FeatureFlags", withExtension: "json")),
+                store: RemoteFlagSnapshotStore(defaults: AppGroup.userDefaults)
+            ),
             defaults: AppGroup.userDefaults
         )
     }

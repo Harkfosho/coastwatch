@@ -15,10 +15,13 @@ struct AlertRefresh: Sendable {
     let lowTides: LowTideAlertChecker
     let scheduler: any BackgroundScheduling
     let clock: any DateProviding
+    /// Refreshed first, so a kill switch flipped since the last launch takes effect.
+    var remoteFlags: RemoteFeatureFlagFetcher?
 
     var isActive: Bool { quakes.isActive || lowTides.isActive }
 
     func run() async {
+        await remoteFlags?.refresh()
         async let quakeAlerts = quakes.check()
         async let lowTideAlerts = lowTides.check()
         _ = await (quakeAlerts, lowTideAlerts)

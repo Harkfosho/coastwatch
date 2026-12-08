@@ -18,7 +18,11 @@ struct CoastwatchApp: App {
             RootView(environment: environment)
         }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .background { Task { await refresh.scheduleNextCheck() } }
+            switch phase {
+            case .active: Task { await environment.refreshRemoteFlags() }
+            case .background: Task { await refresh.scheduleNextCheck() }
+            default: break
+            }
         }
         .backgroundTask(.appRefresh(AlertRefresh.taskIdentifier)) {
             await refresh.run()

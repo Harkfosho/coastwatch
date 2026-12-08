@@ -414,6 +414,31 @@ struct AlertRefreshTests {
         }
     }
 
+    @Test("The remote kill switch stops every check and reschedule, despite local overrides")
+    func killSwitch() async {
+        let defaults = freshDefaults()
+        let quakePreferences = QuakeAlertPreferences(defaults: defaults)
+        quakePreferences.settings = QuakeAlertSettings(isEnabled: true)
+        let lowTidePreferences = LowTideAlertPreferences(defaults: defaults)
+        lowTidePreferences.settings = LowTideAlertSettings(isEnabled: true)
+        let snapshots = RemoteFlagSnapshotStore(defaults: defaults)
+        snapshots.snapshot = RemoteFlagSnapshot(flags: [:], alertsKillSwitch: true)
+        let flags = FeatureFlagResolver(source: RemoteFeatureFlagSource(fallback: StaticFeatureFlagSource([:]), store: snapshots),
+                                        defaults: defaults)
+        flags.setOverride(true, for: .quakeAlerts)
+        flags.setOverride(true, for: .lowTideAlerts)
+        let notifications = RecordingNotifications()
+        let scheduler = RecordingScheduler()
+        let refresh = makeAlertRefresh(quakes: [quake("near-strong", magnitude: 4.5, hoursAgo: 1)],
+                                       quakePreferences: quakePreferences, lowTidePreferences: lowTidePreferences,
+                                       flags: flags, notifications: notifications, scheduler: scheduler)
+        #expect(!refresh.isActive)
+        await refresh.run()
+        await refresh.scheduleNextCheck()
+        #expect(notifications.postedIDs.isEmpty)
+        #expect(scheduler.scheduled.isEmpty)
+    }
+
     @Test("One run checks both quakes and low tides")
     func runsBoth() async {
         let defaults = freshDefaults()

@@ -16,7 +16,7 @@ struct LowTideAlertChecker: Sendable {
     var evaluator = LowTideAlertEvaluator()
 
     var isActive: Bool {
-        flags.isEnabled(.lowTideAlerts) && preferences.settings.isEnabled
+        !flags.alertsDisabledRemotely && flags.isEnabled(.lowTideAlerts) && preferences.settings.isEnabled
     }
 
     /// Returns the lows that were notified.

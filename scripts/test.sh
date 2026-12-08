@@ -32,6 +32,17 @@ else
 fi
 DERIVED_DATA="build/DerivedData"
 
+echo "▸ Remote flag file matches the bundled flags"
+python3 -I - Config/flags.json Shared/FeatureFlags.json <<'PY'
+import json, sys
+remote, bundled = (json.load(open(path)) for path in sys.argv[1:3])
+if not all(isinstance(value, bool) for value in remote.values()):
+    sys.exit("Config/flags.json: every value must be true or false")
+expected = set(bundled) | {"alertsKillSwitch"}
+if set(remote) != expected:
+    sys.exit(f"Config/flags.json keys differ from Shared/FeatureFlags.json: missing {sorted(expected - set(remote))}, extra {sorted(set(remote) - expected)}")
+PY
+
 echo "▸ CoastwatchKit package tests"
 (cd CoastwatchKit && xcodebuild test \
   -scheme CoastwatchKit-Package \

@@ -8,6 +8,14 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                if viewModel.flags.alertsPaused && (viewModel.showsAlertSettings || viewModel.showsLowTideSettings) {
+                    Section {
+                        Label("Alerts are paused for everyone while a problem is fixed. Your settings are kept.",
+                              systemImage: "bell.slash")
+                            .foregroundStyle(.orange)
+                            .accessibilityIdentifier("alertsPaused")
+                    }
+                }
                 if viewModel.showsAlertSettings { alertsSection }
                 if viewModel.showsLowTideSettings { lowTideSection }
                 cacheSection
@@ -128,7 +136,7 @@ struct SettingsView: View {
         } header: {
             Text("Feature flags")
         } footer: {
-            Text("Defaults ship in FeatureFlags.json. Switches here override them on this device, and the widget follows the same flags.")
+            Text("Defaults ship in FeatureFlags.json and can be updated remotely. Switches here override them on this device, and the widget follows the same flags.")
         }
     }
 

@@ -241,6 +241,16 @@
         }
       }
     },
+    "Alerts are paused for everyone while a problem is fixed. Your settings are kept.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los avisos están en pausa para todos mientras se soluciona un problema. Tus ajustes se conservan."
+          }
+        }
+      }
+    },
     "Beach": {
       "localizations": {
         "es": {
@@ -527,12 +537,12 @@
         }
       }
     },
-    "Defaults ship in FeatureFlags.json. Switches here override them on this device, and the widget follows the same flags.": {
+    "Defaults ship in FeatureFlags.json and can be updated remotely. Switches here override them on this device, and the widget follows the same flags.": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Los valores predeterminados vienen en FeatureFlags.json. Estos interruptores los anulan en este dispositivo, y el widget usa los mismos."
+            "value": "Los valores predeterminados vienen en FeatureFlags.json y se pueden actualizar de forma remota. Estos interruptores los anulan en este dispositivo, y el widget sigue los mismos indicadores."
           }
         }
       }

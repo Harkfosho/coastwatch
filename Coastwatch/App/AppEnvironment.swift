@@ -16,6 +16,8 @@ final class AppEnvironment {
     let alertPreferences: QuakeAlertPreferences
     let lowTidePreferences: LowTideAlertPreferences
     let alertRefresh: AlertRefresh
+    /// Nil in tests, previews and UI-test runs, which never touch the network.
+    let remoteFlags: RemoteFeatureFlagFetcher?
 
     init(
         services: CoastwatchServices,
@@ -23,7 +25,8 @@ final class AppEnvironment {
         flagSource: any FeatureFlagSource,
         location: any LocationProviding,
         notifications: any NotificationPosting,
-        scheduler: any BackgroundScheduling
+        scheduler: any BackgroundScheduling,
+        remoteFlags: RemoteFeatureFlagFetcher? = nil
     ) {
         let resolver = FeatureFlagResolver(source: flagSource, defaults: defaults)
         self.services = services
@@ -50,8 +53,16 @@ final class AppEnvironment {
                 clock: services.clock
             ),
             scheduler: scheduler,
-            clock: services.clock
+            clock: services.clock,
+            remoteFlags: remoteFlags
         )
+        self.remoteFlags = remoteFlags
+    }
+
+    /// Fetches the remote flag file (at most hourly) and updates every screen.
+    func refreshRemoteFlags() async {
+        guard let remoteFlags else { return }
+        if await remoteFlags.refresh() { flags.reload() }
     }
 
     static func makeForLaunch(arguments: [String] = ProcessInfo.processInfo.arguments) -> AppEnvironment {
@@ -59,14 +70,36 @@ final class AppEnvironment {
     }
 
     static func live() -> AppEnvironment {
-        AppEnvironment(
-            services: .live(),
-            defaults: AppGroup.userDefaults,
-            flagSource: BundledFeatureFlagSource(url: Bundle.main.url(forResource: "FeatureFlags", withExtension: "json")),
+        let services = CoastwatchServices.live()
+        let defaults = AppGroup.userDefaults
+        let snapshots = RemoteFlagSnapshotStore(defaults: defaults)
+        return AppEnvironment(
+            services: services,
+            defaults: defaults,
+            flagSource: RemoteFeatureFlagSource(
+                fallback: BundledFeatureFlagSource(url: Bundle.main.url(forResource: "FeatureFlags", withExtension: "json")),
+                store: snapshots
+            ),
             location: CoreLocationProvider(),
             notifications: UserNotificationPoster(),
-            scheduler: BGTaskBackgroundScheduler()
+            scheduler: BGTaskBackgroundScheduler(),
+            remoteFlags: RemoteFeatureFlagFetcher(
+                url: remoteFlagsURL(),
+                http: URLSessionHTTPClient(),
+                loader: CachedLoader(store: services.cache, clock: services.clock),
+                store: snapshots
+            )
         )
+    }
+
+    /// Debug builds accept `-remoteFlagsURL <url>` to try a flag file before committing it.
+    private static func remoteFlagsURL() -> URL {
+        #if DEBUG
+        if let text = UserDefaults.standard.string(forKey: "remoteFlagsURL"), let url = URL(string: text) {
+            return url
+        }
+        #endif
+        return RemoteFeatureFlagFetcher.defaultURL
     }
 
     /// Recorded API responses, a clock frozen at noon on the recording day, a fixed location

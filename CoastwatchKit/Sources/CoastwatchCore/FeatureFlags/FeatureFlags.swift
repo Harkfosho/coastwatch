@@ -25,6 +25,12 @@ public enum FeatureFlag: String, CaseIterable, Codable, Sendable {
 /// Where default flag values come from. A remote-config service would be another conformer.
 public protocol FeatureFlagSource: Sendable {
     func defaultValues() -> [FeatureFlag: Bool]
+    /// A remote switch that stops every alert check, ahead of any local override.
+    func alertsPaused() -> Bool
+}
+
+extension FeatureFlagSource {
+    public func alertsPaused() -> Bool { false }
 }
 
 /// Reads defaults from a JSON object such as `{ "quakesTab": true }` bundled with the app.
@@ -80,6 +86,11 @@ public struct FeatureFlagResolver: Sendable {
         override(for: flag) ?? defaultValue(for: flag)
     }
 
+    /// True when the remote kill switch is on. Alert checks test this before anything else.
+    public var alertsDisabledRemotely: Bool {
+        source.alertsPaused()
+    }
+
     public func defaultValue(for flag: FeatureFlag) -> Bool {
         source.defaultValues()[flag] ?? flag.fallbackValue
     }
@@ -113,11 +124,19 @@ public struct FeatureFlagResolver: Sendable {
 @Observable
 public final class FeatureFlagStore {
     public private(set) var values: [FeatureFlag: Bool]
+    public private(set) var alertsPaused: Bool
     @ObservationIgnored public let resolver: FeatureFlagResolver
 
     public init(resolver: FeatureFlagResolver) {
         self.resolver = resolver
         self.values = Dictionary(uniqueKeysWithValues: FeatureFlag.allCases.map { ($0, resolver.isEnabled($0)) })
+        self.alertsPaused = resolver.alertsDisabledRemotely
+    }
+
+    /// Re-reads every flag, after the remote file changes.
+    public func reload() {
+        values = Dictionary(uniqueKeysWithValues: FeatureFlag.allCases.map { ($0, resolver.isEnabled($0)) })
+        alertsPaused = resolver.alertsDisabledRemotely
     }
 
     public func isEnabled(_ flag: FeatureFlag) -> Bool {
