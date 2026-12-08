@@ -16,11 +16,11 @@ struct CoastwatchApp: App {
             RootView(environment: environment)
         }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .background { checker.scheduleNextCheck() }
+            if phase == .background { Task { await checker.scheduleNextCheck() } }
         }
         .backgroundTask(.appRefresh(QuakeAlertChecker.taskIdentifier)) {
             await checker.check()
-            checker.scheduleNextCheck()
+            await checker.scheduleNextCheck()
         }
     }
 }

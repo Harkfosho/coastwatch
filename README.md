@@ -5,7 +5,7 @@
 Coastwatch combines NOAA tide predictions, Open-Meteo wave and weather forecasts, and USGS earthquake data. It scores each hour of the day from 0 to 100 and highlights the best time to go to the beach. It works offline, comes with a Home Screen widget and Siri shortcuts, and is available in English and Spanish.
 
 [![CI](https://github.com/Harkfosho/coastwatch/actions/workflows/ci.yml/badge.svg)](https://github.com/Harkfosho/coastwatch/actions/workflows/ci.yml)
-![Swift 6](https://img.shields.io/badge/Swift-6-orange) ![iOS 18+](https://img.shields.io/badge/iOS-18%2B-blue) ![No dependencies](https://img.shields.io/badge/dependencies-0-brightgreen) ![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey)
+![Swift 6](https://img.shields.io/badge/Swift-6-orange) ![iOS 27+](https://img.shields.io/badge/iOS-27%2B-blue) ![No dependencies](https://img.shields.io/badge/dependencies-0-brightgreen) ![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey)
 
 | Beaches | Beach detail | Detail (dark) | Quakes | Quake map | Settings (dark) |
 | --- | --- | --- | --- | --- | --- |
@@ -24,7 +24,7 @@ Coastwatch combines NOAA tide predictions, Open-Meteo wave and weather forecasts
 
 ## Getting started
 
-Requires Xcode 26 or later. There are no API keys or other setup steps.
+Requires Xcode 27 or later. The app runs on iOS 27 and later. There are no API keys or other setup steps.
 
 ```bash
 git clone https://github.com/Harkfosho/coastwatch.git
@@ -41,8 +41,8 @@ To run on a device, choose your team under Signing & Capabilities for the app an
 ## Testing
 
 ```bash
-scripts/test.sh                            # everything, on the "iPhone 17" simulator
-scripts/test.sh "iPhone 16"                # or any simulator you have installed
+scripts/test.sh                            # everything, on the newest iPhone simulator
+scripts/test.sh "iPhone 17e"               # or any iPhone simulator you have installed
 swift test --package-path CoastwatchKit    # core logic only, on macOS
 ```
 

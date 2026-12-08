@@ -295,7 +295,7 @@ struct QuakeAlertCheckerTests {
         let quakes = [quake("near-strong", magnitude: 4.5, hoursAgo: 1)]
         let (disabled, disabledNotes, disabledScheduler) = makeChecker(quakes: quakes, enabled: false)
         #expect(await disabled.check().isEmpty)
-        disabled.scheduleNextCheck()
+        await disabled.scheduleNextCheck()
         #expect(disabledNotes.postedIDs.isEmpty)
         #expect(disabledScheduler.scheduled.isEmpty)
 
@@ -305,9 +305,9 @@ struct QuakeAlertCheckerTests {
     }
 
     @Test("Schedules the next check 30 minutes out")
-    func schedules() {
+    func schedules() async {
         let (checker, _, scheduler) = makeChecker(quakes: [])
-        checker.scheduleNextCheck()
+        await checker.scheduleNextCheck()
         #expect(scheduler.scheduled == [Fixtures.referenceDate.addingTimeInterval(30 * 60)])
     }
 

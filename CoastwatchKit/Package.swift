@@ -4,7 +4,7 @@ import PackageDescription
 let package = Package(
     name: "CoastwatchKit",
     defaultLocalization: "en",
-    platforms: [.iOS(.v18), .macOS(.v15)],
+    platforms: [.iOS("27.0"), .macOS(.v15)],
     products: [
         .library(name: "CoastwatchCore", targets: ["CoastwatchCore"]),
         .library(name: "CoastwatchFixtures", targets: ["CoastwatchFixtures"]),

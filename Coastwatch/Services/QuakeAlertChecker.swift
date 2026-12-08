@@ -11,7 +11,7 @@ protocol NotificationPosting: Sendable {
 }
 
 protocol BackgroundScheduling: Sendable {
-    func scheduleAppRefresh(identifier: String, earliestBegin: Date) throws
+    func scheduleAppRefresh(identifier: String, earliestBegin: Date) async throws
 }
 
 /// Runs from a background app refresh: fetches recent quakes and notifies about new nearby ones.
@@ -62,10 +62,10 @@ struct QuakeAlertChecker: Sendable {
         }
     }
 
-    func scheduleNextCheck() {
+    func scheduleNextCheck() async {
         guard isActive else { return }
         do {
-            try scheduler.scheduleAppRefresh(
+            try await scheduler.scheduleAppRefresh(
                 identifier: Self.taskIdentifier,
                 earliestBegin: clock.now().addingTimeInterval(Self.refreshInterval)
             )
@@ -106,10 +106,10 @@ struct UserNotificationPoster: NotificationPosting {
 }
 
 struct BGTaskBackgroundScheduler: BackgroundScheduling {
-    func scheduleAppRefresh(identifier: String, earliestBegin: Date) throws {
+    func scheduleAppRefresh(identifier: String, earliestBegin: Date) async throws {
         let request = BGAppRefreshTaskRequest(identifier: identifier)
         request.earliestBeginDate = earliestBegin
-        try BGTaskScheduler.shared.submit(request)
+        try await BGTaskScheduler.shared.submitTaskRequest(request)
     }
 }
 
@@ -119,5 +119,5 @@ struct NoopNotificationPoster: NotificationPosting {
 }
 
 struct NoopBackgroundScheduler: BackgroundScheduling {
-    func scheduleAppRefresh(identifier: String, earliestBegin: Date) throws {}
+    func scheduleAppRefresh(identifier: String, earliestBegin: Date) async throws {}
 }

@@ -57,7 +57,7 @@ final class RecordingNotifications: NotificationPosting {
 final class RecordingScheduler: BackgroundScheduling {
     private let requests = Mutex<[Date]>([])
     var scheduled: [Date] { requests.withLock { $0 } }
-    func scheduleAppRefresh(identifier: String, earliestBegin: Date) throws {
+    func scheduleAppRefresh(identifier: String, earliestBegin: Date) async throws {
         requests.withLock { $0.append(earliestBegin) }
     }
 }

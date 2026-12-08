@@ -47,7 +47,7 @@ final class SettingsViewModel {
             guard granted else { return }
         }
         update { $0.isEnabled = enabled }
-        if enabled { alertChecker.scheduleNextCheck() }
+        if enabled { await alertChecker.scheduleNextCheck() }
     }
 
     func setMinimumMagnitude(_ magnitude: Double) {
