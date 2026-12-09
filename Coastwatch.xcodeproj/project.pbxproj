@@ -10,6 +10,7 @@
 		CA0000000000000000000101 /* CoastwatchCore in Frameworks */ = {isa = PBXBuildFile; productRef = CA0000000000000000000501 /* CoastwatchCore */; };
 		CA0000000000000000000102 /* CoastwatchFixtures in Frameworks */ = {isa = PBXBuildFile; productRef = CA0000000000000000000502 /* CoastwatchFixtures */; };
 		CA0000000000000000000103 /* CoastwatchCore in Frameworks */ = {isa = PBXBuildFile; productRef = CA0000000000000000000503 /* CoastwatchCore */; };
+		CA0000000000000000000106 /* SnapshotTesting in Frameworks */ = {isa = PBXBuildFile; productRef = CA0000000000000000000504 /* SnapshotTesting */; };
 		CA0000000000000000000104 /* CoastwatchWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = CA0000000000000000000202 /* CoastwatchWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
@@ -113,6 +114,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				CA0000000000000000000106,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -222,6 +224,7 @@
 			);
 			name = CoastwatchTests;
 			packageProductDependencies = (
+				CA0000000000000000000504 /* SnapshotTesting */,
 			);
 			productName = CoastwatchTests;
 			productReference = CA0000000000000000000203;
@@ -288,6 +291,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				CA0000000000000000000401 /* XCLocalSwiftPackageReference "CoastwatchKit" */,
+				CA0000000000000000000402 /* XCRemoteSwiftPackageReference "swift-snapshot-testing" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = CA0000000000000000000003 /* Products */;
@@ -696,6 +700,17 @@
 		};
 /* End XCLocalSwiftPackageReference section */
 
+/* Begin XCRemoteSwiftPackageReference section */
+		CA0000000000000000000402 /* XCRemoteSwiftPackageReference "swift-snapshot-testing" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/pointfreeco/swift-snapshot-testing";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.19.7;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
 /* Begin XCSwiftPackageProductDependency section */
 		CA0000000000000000000501 /* CoastwatchCore */ = {
 			isa = XCSwiftPackageProductDependency;
@@ -708,6 +723,11 @@
 		CA0000000000000000000503 /* CoastwatchCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = CoastwatchCore;
+		};
+		CA0000000000000000000504 /* SnapshotTesting */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = CA0000000000000000000402 /* XCRemoteSwiftPackageReference "swift-snapshot-testing" */;
+			productName = SnapshotTesting;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

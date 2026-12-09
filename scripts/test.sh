@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # Runs every test suite on an iOS simulator: the CoastwatchKit package tests,
-# then the app's unit and UI tests. Usage: scripts/test.sh ["<simulator name>"]
-# With no name, it uses the first iPhone on the newest installed iOS runtime,
+# then the app's unit, snapshot and UI tests. Usage: scripts/test.sh ["<simulator name>"]
+# With no name, it uses iPhone 18 Pro Max on the newest installed iOS runtime, because the
+# snapshot references were recorded there; without one, the first other iPhone,
 # skipping foldables (iPhone Duo), whose closed posture has a smaller screen.
+# SNAPSHOT_RECORD=1 scripts/test.sh re-records every snapshot reference.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -12,11 +14,14 @@ import json, re, sys
 devices = json.load(sys.stdin)["devices"]
 def version(runtime):
     return [int(n) for n in re.findall(r"\d+", runtime.rsplit("iOS", 1)[-1])]
-for runtime in sorted((r for r in devices if ".iOS-" in r), key=version, reverse=True):
-    for device in devices[runtime]:
-        if device["name"].startswith("iPhone") and "Duo" not in device["name"]:
-            print(device["udid"], device["name"], sep="\t")
-            sys.exit(0)
+newest = sorted((r for r in devices if ".iOS-" in r), key=version, reverse=True)
+for wanted in (lambda name: name == "iPhone 18 Pro Max",
+               lambda name: name.startswith("iPhone") and "Duo" not in name):
+    for runtime in newest:
+        for device in devices[runtime]:
+            if wanted(device["name"]):
+                print(device["udid"], device["name"], sep="\t")
+                sys.exit(0)
 sys.exit("No available iPhone simulator. Install an iOS runtime in Xcode > Settings > Components.")
 '
 }
@@ -31,6 +36,8 @@ else
   echo "▸ Simulator: ${NAME} (${UDID})"
 fi
 DERIVED_DATA="build/DerivedData"
+# xcodebuild hands TEST_RUNNER_-prefixed variables to the test process without the prefix.
+export TEST_RUNNER_SNAPSHOT_RECORD="${SNAPSHOT_RECORD:-0}"
 
 echo "▸ Remote flag file matches the bundled flags"
 python3 -I - Config/flags.json Shared/FeatureFlags.json <<'PY'
