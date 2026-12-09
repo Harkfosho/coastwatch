@@ -1,0 +1,84 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "Any earthquakes nearby in ${applicationName}": {
+      "localizations": {
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Hay terremotos cerca en ${applicationName}",
+              "Sismos cercanos en ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Best beach time at ${beach} in ${applicationName}": {
+      "localizations": {
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Mejor hora de playa en ${beach} en ${applicationName}",
+              "Cuándo ir a ${beach} con ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Next tide at ${beach} in ${applicationName}": {
+      "localizations": {
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Próxima marea en ${beach} en ${applicationName}",
+              "Cuándo es la marea en ${beach} en ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Show recent earthquakes in ${applicationName}": {
+      "localizations": {
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Muestra los terremotos recientes en ${applicationName}",
+              "Terremotos recientes en ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "When should I go to the beach with ${applicationName}": {
+      "localizations": {
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Cuándo debería ir a la playa con ${applicationName}",
+              "Mejor hora para la playa en ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "When's the next tide in ${applicationName}": {
+      "localizations": {
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Cuándo es la próxima marea en ${applicationName}",
+              "Próxima marea en ${applicationName}"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

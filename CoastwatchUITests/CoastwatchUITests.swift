@@ -64,9 +64,7 @@ final class CoastwatchUITests: XCTestCase {
     func testTurningOffScoreFlagRemovesScoreCard() {
         launch()
         app.tabBars.buttons["Settings"].tap()
-        let toggle = app.switches["flag.beachWindowScore"]
-        XCTAssertTrue(toggle.waitForExistence(timeout: 3))
-        toggle.switches.firstMatch.tap()
+        turnOff(app.switches["flag.beachWindowScore"])
 
         app.tabBars.buttons["Beaches"].tap()
         openBeach("la-jolla-shores")
@@ -96,6 +94,18 @@ final class CoastwatchUITests: XCTestCase {
             row.tap()
         }
         XCTAssertTrue(detail.waitForExistence(timeout: 5), "Beach detail for \(id) did not open", file: file, line: line)
+    }
+
+    /// Turns a switch off and confirms it changed. Like a row tap, a switch tap that lands while
+    /// the tab switch is still settling can be dropped, so it taps once more if the value hasn't changed.
+    private func turnOff(_ toggle: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertTrue(toggle.waitForExistence(timeout: 3), file: file, line: line)
+        let off = NSPredicate(format: "value == '0'")
+        toggle.switches.firstMatch.tap()
+        if XCTWaiter.wait(for: [expectation(for: off, evaluatedWith: toggle)], timeout: 2) != .completed {
+            toggle.switches.firstMatch.tap()
+        }
+        wait(for: [expectation(for: off, evaluatedWith: toggle)], timeout: 3)
     }
 
     private func element(_ identifier: String) -> XCUIElement {
