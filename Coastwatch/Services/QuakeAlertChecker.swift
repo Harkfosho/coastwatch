@@ -17,7 +17,7 @@ protocol BackgroundScheduling: Sendable {
 
 /// Runs from a background app refresh: fetches recent quakes and notifies about new nearby ones.
 struct QuakeAlertChecker: Sendable {
-    private static let logger = Logger(subsystem: "dev.harkirat.coastwatch", category: "alerts")
+    private static let logger = Logger(subsystem: "app.coastwatch", category: "alerts")
 
     let quakes: any QuakeRepository
     let preferences: QuakeAlertPreferences
@@ -77,7 +77,7 @@ struct UserNotificationPoster: NotificationPosting {
         do {
             return try await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])
         } catch {
-            Logger(subsystem: "dev.harkirat.coastwatch", category: "alerts")
+            Logger(subsystem: "app.coastwatch", category: "alerts")
                 .error("Notification authorization failed: \(error.localizedDescription, privacy: .public)")
             return false
         }

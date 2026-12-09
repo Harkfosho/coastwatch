@@ -7,14 +7,9 @@ import SwiftUI
 import Testing
 import UIKit
 
-/// Every main screen at the default and the largest Dynamic Type size, in light and dark mode,
-/// rendered from recorded fixtures with the clock frozen at noon on the recording day.
-///
-/// References live in `SnapshotReferences/` at the repository root, outside the folder-synced
-/// test group so they are not copied into the test bundle. They were recorded on the
-/// `SnapshotConfig.device` simulator. To re-record after an intended UI change:
-/// `SNAPSHOT_RECORD=1 scripts/test.sh`, then review the changed PNGs before committing.
-/// Recording reports every snapshot as a failure ("Record mode is on") even when the write succeeds.
+/// Main screens in light/dark at default and accessibility Dynamic Type, from fixtures with a frozen clock.
+/// References live in `SnapshotReferences/` (outside the synced test group). Recorded on
+/// `SnapshotConfig.device`. Re-record with `SNAPSHOT_RECORD=1 scripts/test.sh` (record mode fails every test on purpose).
 @MainActor
 @Suite(.snapshots(record: SnapshotConfig.record))
 struct ScreenSnapshotTests {
@@ -75,9 +70,8 @@ struct ScreenSnapshotTests {
     private func check(_ view: some View, _ variant: Variant,
                        fileID: StaticString = #fileID, file: StaticString = #filePath, testName: String = #function,
                        line: UInt = #line, column: UInt = #column) {
-        // Not Pacific on purpose. SwiftUI's time zone environment covers `Text` dates, but Swift Charts
-        // formats axis labels with `TimeZone.current` and ignores that environment. Setting the process
-        // zone makes a device-clock chart fail on every machine, including one already set to Pacific.
+        // Charts ignore SwiftUI's timeZone environment and use TimeZone.current; pin the process
+        // to Tokyo so a device-clock axis fails on every host, not only CI.
         let previousZone = NSTimeZone.default
         NSTimeZone.default = SnapshotConfig.foreignTimeZone
         defer { NSTimeZone.default = previousZone }

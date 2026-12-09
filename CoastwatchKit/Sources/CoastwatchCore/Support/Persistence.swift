@@ -4,8 +4,8 @@ import os
 
 /// The App Group shared by the app, the widget and App Intents.
 public enum AppGroup {
-    public static let identifier = "group.dev.harkirat.coastwatch"
-    private static let logger = Logger(subsystem: "dev.harkirat.coastwatch", category: "storage")
+    public static let identifier = "group.app.coastwatch"
+    private static let logger = Logger(subsystem: "app.coastwatch", category: "storage")
 
     public static var userDefaults: UserDefaults {
         guard let defaults = UserDefaults(suiteName: identifier) else {

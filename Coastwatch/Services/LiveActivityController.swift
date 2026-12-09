@@ -23,7 +23,7 @@ protocol LiveActivityControlling {
 struct ActivityKitLiveActivities: LiveActivityControlling {
     /// The countdown stays on the Lock Screen this long after the low, then goes away.
     nonisolated static let lingerAfterLow: TimeInterval = 30 * 60
-    private static let logger = Logger(subsystem: "dev.harkirat.coastwatch", category: "live-activity")
+    private static let logger = Logger(subsystem: "app.coastwatch", category: "live-activity")
 
     private var activities: [Activity<LowTideActivityAttributes>] {
         Activity<LowTideActivityAttributes>.activities

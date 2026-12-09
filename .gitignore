@@ -13,3 +13,8 @@ CoastwatchKit/.swiftpm/
 
 # macOS
 .DS_Store
+
+# Editors / agents
+.cursor/
+.vscode/
+*.xcodesamplecode.plist

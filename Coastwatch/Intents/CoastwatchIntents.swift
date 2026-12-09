@@ -62,7 +62,7 @@ struct BestBeachTimeIntent: AppIntent {
 /// "Any earthquakes near San Diego?"
 struct NearbyQuakesIntent: AppIntent {
     static let title: LocalizedStringResource = "Nearby Earthquakes"
-    static let description = IntentDescription("Summarises earthquakes of magnitude 2.5 or more near San Diego in the past 24 hours.")
+    static let description = IntentDescription("Summarizes earthquakes of magnitude 2.5 or more near San Diego in the past 24 hours.")
 
     init() {}
 

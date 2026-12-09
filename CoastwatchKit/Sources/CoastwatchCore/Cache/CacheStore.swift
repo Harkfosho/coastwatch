@@ -60,7 +60,7 @@ public actor InMemoryCacheStore: CacheStore {
 /// so the widget and App Intents read the same data the app fetched.
 public actor DiskCacheStore: CacheStore {
     private let directory: URL
-    private static let logger = Logger(subsystem: "dev.harkirat.coastwatch", category: "cache")
+    private static let logger = Logger(subsystem: "app.coastwatch", category: "cache")
 
     public init(directory: URL) {
         self.directory = directory

@@ -7,9 +7,9 @@ import os
 struct AlertRefresh: Sendable {
     /// Kept from the first release, when quakes were the only alert, so the identifier in
     /// Info.plist and any refresh already scheduled stay valid.
-    static let taskIdentifier = "dev.harkirat.coastwatch.quake-check"
+    static let taskIdentifier = "app.coastwatch.quake-check"
     static let refreshInterval: TimeInterval = 30 * 60
-    private static let logger = Logger(subsystem: "dev.harkirat.coastwatch", category: "alerts")
+    private static let logger = Logger(subsystem: "app.coastwatch", category: "alerts")
 
     let quakes: QuakeAlertChecker
     let lowTides: LowTideAlertChecker

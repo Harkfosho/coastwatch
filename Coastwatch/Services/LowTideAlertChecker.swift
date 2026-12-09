@@ -5,7 +5,7 @@ import os
 /// Runs from a background app refresh: notifies about very low tides coming up in daylight
 /// at the beach chosen in Settings.
 struct LowTideAlertChecker: Sendable {
-    private static let logger = Logger(subsystem: "dev.harkirat.coastwatch", category: "alerts")
+    private static let logger = Logger(subsystem: "app.coastwatch", category: "alerts")
 
     let tides: any TideRepository
     let weather: any WeatherRepository

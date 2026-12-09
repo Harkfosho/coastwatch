@@ -8,7 +8,7 @@ import UserNotifications
 final class NotificationRouter: NSObject, UNUserNotificationCenterDelegate, Sendable {
     static let deepLinkKey = "deepLink"
     static let shared = NotificationRouter()
-    private static let logger = Logger(subsystem: "dev.harkirat.coastwatch", category: "navigation")
+    private static let logger = Logger(subsystem: "app.coastwatch", category: "navigation")
 
     func userNotificationCenter(_ center: UNUserNotificationCenter,
                                 willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {

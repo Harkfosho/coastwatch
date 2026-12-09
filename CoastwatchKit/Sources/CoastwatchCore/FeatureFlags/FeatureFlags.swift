@@ -38,7 +38,7 @@ extension FeatureFlagSource {
 /// Reads defaults from a JSON object such as `{ "quakesTab": true }` bundled with the app.
 public struct BundledFeatureFlagSource: FeatureFlagSource {
     private let values: [FeatureFlag: Bool]
-    private static let logger = Logger(subsystem: "dev.harkirat.coastwatch", category: "flags")
+    private static let logger = Logger(subsystem: "app.coastwatch", category: "flags")
 
     public init(url: URL?) {
         guard let url else {

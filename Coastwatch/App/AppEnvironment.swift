@@ -110,7 +110,7 @@ final class AppEnvironment {
     /// Recorded API responses, a clock frozen at noon on the recording day, a fixed location
     /// near Imperial Beach, and fresh in-memory-like defaults so every run starts clean.
     static func uiTesting() -> AppEnvironment {
-        let suite = "dev.harkirat.coastwatch.ui-testing"
+        let suite = "app.coastwatch.ui-testing"
         let defaults = UserDefaults(suiteName: suite) ?? .standard
         defaults.removePersistentDomain(forName: suite)
         return AppEnvironment(
@@ -125,7 +125,7 @@ final class AppEnvironment {
 
     /// For SwiftUI previews.
     static func preview() -> AppEnvironment {
-        let defaults = UserDefaults(suiteName: "dev.harkirat.coastwatch.preview") ?? .standard
+        let defaults = UserDefaults(suiteName: "app.coastwatch.preview") ?? .standard
         return AppEnvironment(
             services: Fixtures.services(),
             defaults: defaults,

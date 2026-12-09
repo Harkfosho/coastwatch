@@ -80,7 +80,7 @@ public struct RemoteFeatureFlagFetcher: Sendable {
     public static let maxAge: TimeInterval = 60 * 60
     public static let defaultURL = URL(string: "https://raw.githubusercontent.com/Harkfosho/coastwatch/main/Config/flags.json")!
     static let cacheKey = "flags.remote"
-    private static let logger = Logger(subsystem: "dev.harkirat.coastwatch", category: "flags")
+    private static let logger = Logger(subsystem: "app.coastwatch", category: "flags")
 
     private let url: URL
     private let http: any HTTPClient

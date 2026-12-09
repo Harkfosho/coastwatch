@@ -37,7 +37,7 @@ public enum RefreshPolicy: Sendable {
 public struct CachedLoader: Sendable {
     public let store: any CacheStore
     public let clock: any DateProviding
-    private static let logger = Logger(subsystem: "dev.harkirat.coastwatch", category: "cache")
+    private static let logger = Logger(subsystem: "app.coastwatch", category: "cache")
 
     public init(store: any CacheStore, clock: any DateProviding) {
         self.store = store

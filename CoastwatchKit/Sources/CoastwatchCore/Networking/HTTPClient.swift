@@ -16,7 +16,7 @@ public enum HTTPError: Error, Equatable, Sendable {
 
 public struct URLSessionHTTPClient: HTTPClient {
     private let session: URLSession
-    private static let logger = Logger(subsystem: "dev.harkirat.coastwatch", category: "network")
+    private static let logger = Logger(subsystem: "app.coastwatch", category: "network")
 
     public init(session: URLSession = .shared) {
         self.session = session

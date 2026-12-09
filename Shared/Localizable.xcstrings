@@ -15,7 +15,7 @@
       "localizations": {
         "en": {
           "stringUnit": {
-            "state": "new",
+            "state": "translated",
             "value": "%1$@ %2$@"
           }
         },
@@ -51,7 +51,7 @@
       "localizations": {
         "en": {
           "stringUnit": {
-            "state": "new",
+            "state": "translated",
             "value": "%1$@ away · %2$@"
           }
         },
@@ -67,7 +67,7 @@
       "localizations": {
         "en": {
           "stringUnit": {
-            "state": "new",
+            "state": "translated",
             "value": "%1$@ · %2$lld"
           }
         },
@@ -83,7 +83,7 @@
       "localizations": {
         "en": {
           "stringUnit": {
-            "state": "new",
+            "state": "translated",
             "value": "%1$@, %2$@ from San Diego, at %3$@."
           }
         },
@@ -139,7 +139,7 @@
       "localizations": {
         "en": {
           "stringUnit": {
-            "state": "new",
+            "state": "translated",
             "value": "%1$lld out of 100, %2$@"
           }
         },
@@ -241,12 +241,12 @@
         }
       }
     },
-    "Alerts are paused for everyone while a problem is fixed. Your settings are kept.": {
+    "Alerts are temporarily paused. Your settings are kept.": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Los avisos están en pausa para todos mientras se soluciona un problema. Tus ajustes se conservan."
+            "value": "Los avisos están en pausa temporalmente. Tus ajustes se conservan."
           }
         }
       }
@@ -285,7 +285,7 @@
       "localizations": {
         "en": {
           "stringUnit": {
-            "state": "new",
+            "state": "translated",
             "value": "Beach score %1$lld, %2$@"
           }
         },
@@ -747,12 +747,12 @@
         }
       }
     },
-    "Get a heads-up up to a day ahead when a low tide this low falls between sunrise and sunset. Good for tide pools.": {
+    "Get a heads-up up to a day ahead when a low tide below this height falls between sunrise and sunset. Good for tide pools.": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Recibe un aviso hasta con un día de antelación cuando una marea así de baja caiga entre el amanecer y el atardecer. Ideal para pozas de marea."
+            "value": "Recibe un aviso hasta con un día de antelación cuando una marea por debajo de esta altura caiga entre el amanecer y el atardecer. Ideal para pozas de marea."
           }
         }
       }
@@ -991,7 +991,7 @@
       "localizations": {
         "en": {
           "stringUnit": {
-            "state": "new",
+            "state": "translated",
             "value": "Magnitude %1$@, %2$@"
           }
         },
@@ -1007,7 +1007,7 @@
       "localizations": {
         "en": {
           "stringUnit": {
-            "state": "new",
+            "state": "translated",
             "value": "Magnitude %1$@, %2$@, %3$@ from San Diego, %4$@"
           }
         },
@@ -1153,7 +1153,7 @@
       "localizations": {
         "en": {
           "stringUnit": {
-            "state": "new",
+            "state": "translated",
             "value": "Next: %1$@ at %2$@, %3$@"
           }
         },
@@ -1615,7 +1615,7 @@
         }
       }
     },
-    "Summarises earthquakes of magnitude 2.5 or more near San Diego in the past 24 hours.": {
+    "Summarizes earthquakes of magnitude 2.5 or more near San Diego in the past 24 hours.": {
       "localizations": {
         "es": {
           "stringUnit": {
@@ -1709,7 +1709,7 @@
       "localizations": {
         "en": {
           "stringUnit": {
-            "state": "new",
+            "state": "translated",
             "value": "The best time at %1$@ today is %2$@, scoring %3$lld out of 100."
           }
         },
@@ -1765,7 +1765,7 @@
       "localizations": {
         "en": {
           "stringUnit": {
-            "state": "new",
+            "state": "translated",
             "value": "The next high tide at %1$@ is at %2$@, %3$@."
           }
         },
@@ -1781,7 +1781,7 @@
       "localizations": {
         "en": {
           "stringUnit": {
-            "state": "new",
+            "state": "translated",
             "value": "The next low tide at %1$@ is at %2$@, %3$@."
           }
         },

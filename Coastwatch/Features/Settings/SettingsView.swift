@@ -10,7 +10,7 @@ struct SettingsView: View {
             Form {
                 if viewModel.flags.alertsPaused && (viewModel.showsAlertSettings || viewModel.showsLowTideSettings) {
                     Section {
-                        Label("Alerts are paused for everyone while a problem is fixed. Your settings are kept.",
+                        Label("Alerts are temporarily paused. Your settings are kept.",
                               systemImage: "bell.slash")
                             .foregroundStyle(.orange)
                             .accessibilityIdentifier("alertsPaused")
@@ -19,7 +19,9 @@ struct SettingsView: View {
                 if viewModel.showsAlertSettings { alertsSection }
                 if viewModel.showsLowTideSettings { lowTideSection }
                 cacheSection
+                #if DEBUG
                 flagsSection
+                #endif
                 aboutSection
             }
             .navigationTitle("Settings")
@@ -88,7 +90,7 @@ struct SettingsView: View {
                 Text("Notifications are turned off for Coastwatch. Allow them in the Settings app to get alerts.")
                     .foregroundStyle(.red)
             } else {
-                Text("Get a heads-up up to a day ahead when a low tide this low falls between sunrise and sunset. Good for tide pools.")
+                Text("Get a heads-up up to a day ahead when a low tide below this height falls between sunrise and sunset. Good for tide pools.")
             }
         }
     }
@@ -113,6 +115,7 @@ struct SettingsView: View {
         }
     }
 
+    #if DEBUG
     private var flagsSection: some View {
         Section {
             ForEach(FeatureFlag.allCases, id: \.self) { flag in
@@ -139,6 +142,7 @@ struct SettingsView: View {
             Text("Defaults ship in FeatureFlags.json and can be updated remotely. Switches here override them on this device, and the widget follows the same flags.")
         }
     }
+    #endif
 
     private var aboutSection: some View {
         Section {

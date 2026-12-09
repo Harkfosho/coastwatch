@@ -14,7 +14,7 @@ enum LocationError: Error, Equatable {
 
 /// One-shot location using the async CoreLocation APIs (no delegate juggling).
 struct CoreLocationProvider: LocationProviding {
-    private static let logger = Logger(subsystem: "dev.harkirat.coastwatch", category: "location")
+    private static let logger = Logger(subsystem: "app.coastwatch", category: "location")
     var timeout: Duration = .seconds(15)
 
     func currentCoordinate() async throws -> Coordinate {

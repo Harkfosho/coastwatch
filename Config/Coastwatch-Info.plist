@@ -4,7 +4,7 @@
 <dict>
 	<key>BGTaskSchedulerPermittedIdentifiers</key>
 	<array>
-		<string>dev.harkirat.coastwatch.quake-check</string>
+		<string>app.coastwatch.quake-check</string>
 	</array>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
@@ -16,7 +16,7 @@
 	<array>
 		<dict>
 			<key>CFBundleURLName</key>
-			<string>dev.harkirat.coastwatch</string>
+			<string>app.coastwatch</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>coastwatch</string>
