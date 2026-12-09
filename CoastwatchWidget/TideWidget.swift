@@ -8,6 +8,7 @@ import WidgetKit
 struct CoastwatchWidgetBundle: WidgetBundle {
     var body: some Widget {
         TideWidget()
+        BeachSwitcherWidget()
     }
 }
 
@@ -42,19 +43,26 @@ struct TideTimelineProvider: AppIntentTimelineProvider {
     }
 
     func snapshot(for configuration: SelectBeachIntent, in context: Context) async -> TideEntry {
-        await entries(for: configuration).first ?? .placeholder(at: .now)
+        await Self.entries(for: beach(for: configuration)).first ?? .placeholder(at: .now)
     }
 
     func timeline(for configuration: SelectBeachIntent, in context: Context) async -> Timeline<TideEntry> {
-        let entries = await entries(for: configuration)
+        await Self.timeline(for: beach(for: configuration))
+    }
+
+    private func beach(for configuration: SelectBeachIntent) -> Beach {
+        configuration.beach?.beach ?? FavoritesStore.preferredBeach(in: AppGroup.userDefaults)
+    }
+
+    static func timeline(for beach: Beach) async -> Timeline<TideEntry> {
+        let entries = await entries(for: beach)
         // Refresh hourly so forecasts stay current; entries in between keep the "next tide" accurate.
         let refresh = Date.now.addingTimeInterval(60 * 60)
         return Timeline(entries: entries, policy: .after(refresh))
     }
 
     /// One entry now and one at the start of each of the next few hours, from a single report.
-    private func entries(for configuration: SelectBeachIntent) async -> [TideEntry] {
-        let beach = configuration.beach?.beach ?? FavoritesStore.preferredBeach(in: AppGroup.userDefaults)
+    static func entries(for beach: Beach) async -> [TideEntry] {
         let services = CoastwatchServices.live()
         let report = await services.forecast.report(for: beach)
         let showsScore = FeatureFlagResolver.shared.isEnabled(.beachWindowScore)
@@ -80,7 +88,7 @@ struct TideTimelineProvider: AppIntentTimelineProvider {
 
 struct TideWidget: Widget {
     var body: some WidgetConfiguration {
-        AppIntentConfiguration(kind: "TideWidget", intent: SelectBeachIntent.self, provider: TideTimelineProvider()) { entry in
+        AppIntentConfiguration(kind: WidgetKind.tides, intent: SelectBeachIntent.self, provider: TideTimelineProvider()) { entry in
             TideWidgetView(entry: entry)
                 .containerBackground(.fill.tertiary, for: .widget)
                 .widgetURL(DeepLink.beach(entry.beach.id).url)
@@ -91,8 +99,43 @@ struct TideWidget: Widget {
     }
 }
 
+/// The beach this widget shows is the one last picked with its arrows, kept in shared defaults.
+struct BeachSwitcherProvider: TimelineProvider {
+    func placeholder(in context: Context) -> TideEntry {
+        .placeholder(at: .now)
+    }
+
+    func getSnapshot(in context: Context, completion: @escaping @Sendable (TideEntry) -> Void) {
+        Task {
+            let beach = BeachSwitcher.stored(in: AppGroup.userDefaults)
+            completion(await TideTimelineProvider.entries(for: beach).first ?? .placeholder(at: .now))
+        }
+    }
+
+    func getTimeline(in context: Context, completion: @escaping @Sendable (Timeline<TideEntry>) -> Void) {
+        Task {
+            completion(await TideTimelineProvider.timeline(for: BeachSwitcher.stored(in: AppGroup.userDefaults)))
+        }
+    }
+}
+
+struct BeachSwitcherWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: WidgetKind.beachSwitcher, provider: BeachSwitcherProvider()) { entry in
+            TideWidgetView(entry: entry, showsSwitcher: true)
+                .containerBackground(.fill.tertiary, for: .widget)
+                .widgetURL(DeepLink.beach(entry.beach.id).url)
+        }
+        .configurationDisplayName("Beach Switcher")
+        .description("Tides for one beach, with arrows to step through your favorites.")
+        .supportedFamilies([.systemSmall, .systemMedium])
+    }
+}
+
 struct TideWidgetView: View {
     let entry: TideEntry
+    /// Adds arrows beside the beach name that step through beaches in place.
+    var showsSwitcher = false
     @Environment(\.widgetFamily) private var family
 
     var body: some View {
@@ -105,10 +148,7 @@ struct TideWidgetView: View {
 
     private var small: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(entry.beach.name)
-                .font(.headline)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
+            beachName(minimumScale: 0.8)
             Spacer(minLength: 0)
             nextTide
             if let score = entry.score, !score.factors.contains(.dark) {
@@ -122,9 +162,7 @@ struct TideWidgetView: View {
     private var medium: some View {
         HStack(alignment: .top, spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(entry.beach.name)
-                    .font(.headline)
-                    .lineLimit(1)
+                beachName(minimumScale: 1)
                 nextTide
                 Spacer(minLength: 0)
                 if let window = entry.bestWindow {
@@ -156,6 +194,33 @@ struct TideWidgetView: View {
             }
         }
         .font(.caption)
+    }
+
+    @ViewBuilder
+    private func beachName(minimumScale: CGFloat) -> some View {
+        let name = Text(entry.beach.name)
+            .font(.headline)
+            .lineLimit(1)
+        if showsSwitcher {
+            HStack(spacing: 2) {
+                Button(intent: SwitchBeachIntent(direction: .previous)) {
+                    Image(systemName: "chevron.left")
+                        .accessibilityLabel(Text("Previous beach"))
+                }
+                name
+                    .minimumScaleFactor(0.6)
+                    .frame(maxWidth: .infinity)
+                Button(intent: SwitchBeachIntent(direction: .next)) {
+                    Image(systemName: "chevron.right")
+                        .accessibilityLabel(Text("Next beach"))
+                }
+            }
+            .buttonStyle(.plain)
+            .font(.headline)
+            .foregroundStyle(.tint)
+        } else {
+            name.minimumScaleFactor(minimumScale)
+        }
     }
 
     @ViewBuilder

@@ -400,3 +400,43 @@ struct CompassPointTests {
         #expect(nine?.swellDirectionDegrees == 275)
     }
 }
+
+@Suite("Beach switcher")
+struct BeachSwitcherTests {
+    let all = BeachCatalog.all
+
+    @Test("With no favourites, the arrows cycle through every beach and wrap at both ends")
+    func cyclesAll() {
+        #expect(BeachSwitcher.step(from: all[0].id, direction: .next, favorites: []) == all[1])
+        #expect(BeachSwitcher.step(from: all.last!.id, direction: .next, favorites: []) == all[0])
+        #expect(BeachSwitcher.step(from: all[0].id, direction: .previous, favorites: []) == all.last!)
+    }
+
+    @Test("With favourites, only favourites are visited, in catalog order")
+    func cyclesFavorites() {
+        let favorites: Set<String> = [all[5].id, all[2].id]
+        #expect(BeachSwitcher.rotation(favorites: favorites) == [all[2], all[5]])
+        #expect(BeachSwitcher.step(from: all[2].id, direction: .next, favorites: favorites) == all[5])
+        #expect(BeachSwitcher.step(from: all[5].id, direction: .next, favorites: favorites) == all[2])
+        #expect(BeachSwitcher.step(from: all[2].id, direction: .previous, favorites: favorites) == all[5])
+    }
+
+    @Test("A stored beach that is gone or no longer a favourite falls back to the first in the rotation")
+    func staleStoredBeach() {
+        let favorites: Set<String> = [all[3].id, all[4].id]
+        #expect(BeachSwitcher.current(storedID: "no-such-beach", favorites: []) == all[0])
+        #expect(BeachSwitcher.current(storedID: all[0].id, favorites: favorites) == all[3])
+        #expect(BeachSwitcher.current(storedID: nil, favorites: favorites) == all[3])
+        #expect(BeachSwitcher.step(from: "no-such-beach", direction: .next, favorites: favorites) == all[4])
+    }
+
+    @Test("Moving saves the new beach in shared defaults")
+    func persists() throws {
+        let defaults = try #require(UserDefaults(suiteName: "test.switcher.\(UUID().uuidString)"))
+        #expect(BeachSwitcher.stored(in: defaults) == all[0])
+        #expect(BeachSwitcher.move(.next, in: defaults) == all[1])
+        #expect(BeachSwitcher.move(.next, in: defaults) == all[2])
+        #expect(BeachSwitcher.stored(in: defaults) == all[2])
+        #expect(BeachSwitcher.move(.previous, in: defaults) == all[1])
+    }
+}
