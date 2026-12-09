@@ -48,6 +48,17 @@ enum Format {
         date.formatted(timeStyle)
     }
 
+    /// Hour-only chart axis label, for example "2 PM".
+    ///
+    /// `AxisValueLabel(format:)` uses the format style's time zone and ignores the SwiftUI
+    /// environment, so an unpinned style follows the device and drifts away from the Pacific
+    /// times printed beside the chart.
+    static var chartHour: Date.FormatStyle {
+        var style = Date.FormatStyle.dateTime.hour()
+        style.timeZone = PacificTime.timeZone
+        return style
+    }
+
     static func timeRange(_ start: Date, _ end: Date) -> String {
         "\(time(start))–\(time(end))"
     }

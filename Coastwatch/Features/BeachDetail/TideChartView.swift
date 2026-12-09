@@ -147,9 +147,9 @@ struct TideChartView: View {
         .chartYScale(domain: heightDomain)
         .chartXSelection(value: $selectedTime)
         .chartXAxis {
-            AxisMarks(values: .stride(by: .hour, count: 6)) { _ in
+            AxisMarks(values: .stride(by: .hour, count: 6, calendar: PacificTime.calendar)) { _ in
                 AxisGridLine()
-                AxisValueLabel(format: .dateTime.hour())
+                AxisValueLabel(format: Format.chartHour)
             }
         }
         .chartYAxis {

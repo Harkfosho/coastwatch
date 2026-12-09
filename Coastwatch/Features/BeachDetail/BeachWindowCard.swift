@@ -107,8 +107,8 @@ struct BeachWindowCard: View {
         .chartYScale(domain: 0...100)
         .chartYAxis(.hidden)
         .chartXAxis {
-            AxisMarks(values: .stride(by: .hour, count: 3)) { _ in
-                AxisValueLabel(format: .dateTime.hour(), centered: true)
+            AxisMarks(values: .stride(by: .hour, count: 3, calendar: PacificTime.calendar)) { _ in
+                AxisValueLabel(format: Format.chartHour, centered: true)
             }
         }
         .frame(height: 70)

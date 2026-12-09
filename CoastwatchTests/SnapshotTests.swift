@@ -14,6 +14,7 @@ import UIKit
 /// test group so they are not copied into the test bundle. They were recorded on the
 /// `SnapshotConfig.device` simulator. To re-record after an intended UI change:
 /// `SNAPSHOT_RECORD=1 scripts/test.sh`, then review the changed PNGs before committing.
+/// Recording reports every snapshot as a failure ("Record mode is on") even when the write succeeds.
 @MainActor
 @Suite(.snapshots(record: SnapshotConfig.record))
 struct ScreenSnapshotTests {
@@ -74,9 +75,17 @@ struct ScreenSnapshotTests {
     private func check(_ view: some View, _ variant: Variant,
                        fileID: StaticString = #fileID, file: StaticString = #filePath, testName: String = #function,
                        line: UInt = #line, column: UInt = #column) {
+        // Not Pacific on purpose. SwiftUI's time zone environment covers `Text` dates, but Swift Charts
+        // formats axis labels with `TimeZone.current` and ignores that environment. Setting the process
+        // zone makes a device-clock chart fail on every machine, including one already set to Pacific.
+        let previousZone = NSTimeZone.default
+        NSTimeZone.default = SnapshotConfig.foreignTimeZone
+        defer { NSTimeZone.default = previousZone }
         let host = UIHostingController(rootView: view
             .environment(\.dynamicTypeSize, variant.size)
-            .environment(\.locale, Locale(identifier: "en_US")))
+            .environment(\.locale, Locale(identifier: "en_US"))
+            .environment(\.timeZone, SnapshotConfig.foreignTimeZone)
+            .environment(\.calendar, SnapshotConfig.foreignCalendar))
         host.overrideUserInterfaceStyle = variant.style
         let traits = UITraitCollection { $0.userInterfaceStyle = variant.style }
         let failure = verifySnapshot(
@@ -97,6 +106,13 @@ struct ScreenSnapshotTests {
 enum SnapshotConfig {
     /// Rendering differs slightly between simulator models, so references are tied to one.
     static let device = "iPhone 18 Pro Max"
+
+    static let foreignTimeZone: TimeZone = TimeZone(identifier: "Asia/Tokyo") ?? .gmt
+    static var foreignCalendar: Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = foreignTimeZone
+        return calendar
+    }
 
     /// `<repo>/SnapshotReferences`, found from this file's path at build time.
     static func referenceDirectory(testFile: StaticString) -> String {
