@@ -22,29 +22,9 @@ Coastwatch pulls NOAA tides, Open-Meteo waves and weather, and USGS earthquakes 
 - **Widgets and Siri.** Home and Lock Screen tide widgets, a beach-switcher widget, and Shortcuts in English and Spanish.
 - **Nearest beach, offline cache, accessibility.** Sort by distance, show last-known data when offline, and support Dynamic Type, VoiceOver and dark mode.
 
-## Getting started
-
-Requires Xcode 27 or later. The app runs on iOS 27 and later. There are no API keys or other setup steps.
-
-```bash
-git clone https://github.com/Harkfosho/coastwatch.git
-cd coastwatch
-open Coastwatch.xcodeproj
-```
-
-Then run the **Coastwatch** scheme on an iPhone simulator.
-
-To run on a device, choose your team under Signing & Capabilities for the app and widget targets, and change the bundle identifiers and the App Group (`group.app.coastwatch`) to ones your team owns. The App Group is set in both `.entitlements` files in `Config/` and in `AppGroup.identifier`.
-
-**Demo mode.** Launch with the `-ui-testing` argument (Edit Scheme › Run › Arguments) to use recorded API responses and a clock fixed at noon on 6 Dec 2026. This is the data shown in the screenshots, and it needs no network.
-
-## Testing
-
-`scripts/test.sh` runs the CoastwatchKit package tests plus the app's unit, snapshot and UI tests on an iPhone simulator. Snapshot references live in `SnapshotReferences/` and are pinned to iPhone 18 Pro Max. See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for the full suite table, recording notes and demo-mode details.
-
 ## Architecture
 
-A local Swift package (`CoastwatchKit`) owns models, networking, caching, scoring and feature flags. The SwiftUI app, widget extension and App Intents compose on top of it through protocols and an `AppEnvironment` composition root. Caching is offline-first in an App Group so the widget and Siri reuse what the app already downloaded. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the diagram, folder map and design notes.
+A local Swift package (`CoastwatchKit`) owns models, networking, caching, scoring and feature flags. The SwiftUI app, widget extension and App Intents compose on top of it through protocols and an `AppEnvironment` composition root. Caching is offline-first in an App Group so the widget and Siri reuse what the app already downloaded. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the diagram, folder map and design notes. Setup, testing and demo mode live in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
 ## Possible next steps
 
