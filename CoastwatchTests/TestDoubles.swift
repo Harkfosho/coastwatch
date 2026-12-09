@@ -63,6 +63,25 @@ final class RecordingScheduler: BackgroundScheduling {
     }
 }
 
+@MainActor
+final class FakeLiveActivities: LiveActivityControlling {
+    var enabled = true
+    private(set) var started: [(beachID: String, low: TideExtreme)] = []
+    private(set) var active: Set<String> = []
+
+    func isTrackingLowTide(beachID: String) -> Bool { active.contains(beachID) }
+
+    func startLowTide(beach: Beach, low: TideExtreme) async throws {
+        guard enabled else { throw LiveActivityError.disabled }
+        started.append((beach.id, low))
+        active.insert(beach.id)
+    }
+
+    func endLowTide(beachID: String) async { active.remove(beachID) }
+
+    func endFinished(now: Date) async {}
+}
+
 struct DeniedLocationProvider: LocationProviding {
     func currentCoordinate() async throws -> Coordinate { throw LocationError.denied }
 }

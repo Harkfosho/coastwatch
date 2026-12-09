@@ -9,6 +9,7 @@ struct CoastwatchWidgetBundle: WidgetBundle {
     var body: some Widget {
         TideWidget()
         BeachSwitcherWidget()
+        LowTideLiveActivity()
     }
 }
 

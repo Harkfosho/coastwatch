@@ -139,6 +139,72 @@ struct BeachDetailViewModelTests {
 }
 
 @MainActor
+@Suite("Low-tide countdown")
+struct LowTideCountdownTests {
+    private func makeViewModel(at time: String = "2026-12-06 12:00", activities: FakeLiveActivities?,
+                               flags: FeatureFlagStore = makeFlags()) async -> BeachDetailViewModel {
+        let clock = FixedDateProvider(pacific(time))
+        let services = CoastwatchServices(http: FixtureHTTPClient(), cache: InMemoryCacheStore(), clock: clock)
+        let viewModel = BeachDetailViewModel(beach: BeachCatalog.defaultBeach, service: services.forecast, flags: flags,
+                                             clock: clock, liveActivities: activities)
+        await viewModel.loadIfNeeded()
+        return viewModel
+    }
+
+    @Test("Starts a countdown to the next low, not the next high, and stops it again")
+    func startAndStop() async throws {
+        let activities = FakeLiveActivities()
+        let viewModel = await makeViewModel(activities: activities)
+        #expect(viewModel.showsLowTideCountdown)
+        // At noon the next extreme is the 14:04 low; it must be a low even when a high comes first.
+        #expect(viewModel.nextLow?.time == pacific("2026-12-06 14:04"))
+
+        await viewModel.toggleLowTideCountdown()
+        #expect(viewModel.isTrackingLowTide)
+        #expect(activities.started.map(\.low.kind) == [.low])
+        #expect(activities.started.first?.beachID == BeachCatalog.defaultBeach.id)
+
+        await viewModel.toggleLowTideCountdown()
+        #expect(!viewModel.isTrackingLowTide)
+        #expect(!activities.isTrackingLowTide(beachID: BeachCatalog.defaultBeach.id))
+    }
+
+    @Test("Picks the low after a high when the high is next")
+    func skipsHigh() async {
+        // 15:00: next extreme is the 20:31 high, next low is 00:54 tomorrow.
+        let viewModel = await makeViewModel(at: "2026-12-06 15:00", activities: FakeLiveActivities())
+        #expect(viewModel.nextExtreme?.kind == .high)
+        #expect(viewModel.nextLow?.time == pacific("2026-12-07 00:54"))
+    }
+
+    @Test("Explains when Live Activities are off or the low is more than 8 hours away")
+    func problems() async {
+        let disabled = FakeLiveActivities()
+        disabled.enabled = false
+        let off = await makeViewModel(activities: disabled)
+        await off.toggleLowTideCountdown()
+        #expect(off.liveActivityProblem == .disabled)
+        #expect(!off.isTrackingLowTide)
+
+        let activities = FakeLiveActivities()
+        let far = await makeViewModel(at: "2026-12-06 14:30", activities: activities)
+        await far.toggleLowTideCountdown()
+        #expect(far.liveActivityProblem == .tooFarAway)
+        #expect(activities.started.isEmpty)
+    }
+
+    @Test("Hidden without a controller or with the flag off; picks up an activity already running")
+    func visibility() async throws {
+        #expect(await !makeViewModel(activities: nil).showsLowTideCountdown)
+        #expect(await !makeViewModel(activities: FakeLiveActivities(), flags: makeFlags([.lowTideLiveActivity: false])).showsLowTideCountdown)
+
+        let activities = FakeLiveActivities()
+        try await activities.startLowTide(beach: BeachCatalog.defaultBeach, low: TideExtreme(time: .now, heightMeters: 0, kind: .low))
+        #expect(await makeViewModel(activities: activities).isTrackingLowTide)
+    }
+}
+
+@MainActor
 @Suite("QuakesViewModel")
 struct QuakesViewModelTests {
     let clock = FixedDateProvider(Fixtures.referenceDate)

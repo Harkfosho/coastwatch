@@ -3,5 +3,6 @@
   "quakesTab": true,
   "quakeAlerts": true,
   "nearestBeach": true,
-  "lowTideAlerts": true
+  "lowTideAlerts": true,
+  "lowTideLiveActivity": true
 }

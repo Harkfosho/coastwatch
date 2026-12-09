@@ -167,6 +167,7 @@ extension FeatureFlag {
         case .quakeAlerts: "Earthquake alerts"
         case .nearestBeach: "Sort by nearest beach"
         case .lowTideAlerts: "Low-tide alerts"
+        case .lowTideLiveActivity: "Low-tide countdown"
         }
     }
 }

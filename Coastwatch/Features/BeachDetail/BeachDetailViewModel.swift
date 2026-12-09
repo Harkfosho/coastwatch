@@ -9,16 +9,29 @@ final class BeachDetailViewModel {
     private(set) var state: LoadState<BeachReport> = .idle
     /// The time under the user's finger on the tide chart.
     var selectedTime: Date?
+    private(set) var isTrackingLowTide = false
+    private(set) var liveActivityProblem: LiveActivityProblem?
 
     private let service: BeachForecastService
     private let flags: FeatureFlagStore
     private let clock: any DateProviding
+    private let liveActivities: (any LiveActivityControlling)?
 
-    init(beach: Beach, service: BeachForecastService, flags: FeatureFlagStore, clock: any DateProviding) {
+    /// Live Activities stay active for at most 8 hours, so a low further away cannot be counted down.
+    static let liveActivityHorizon: TimeInterval = 8 * 60 * 60
+
+    enum LiveActivityProblem: Equatable {
+        case disabled, tooFarAway, failed
+    }
+
+    init(beach: Beach, service: BeachForecastService, flags: FeatureFlagStore, clock: any DateProviding,
+         liveActivities: (any LiveActivityControlling)? = nil) {
         self.beach = beach
         self.service = service
         self.flags = flags
         self.clock = clock
+        self.liveActivities = liveActivities
+        self.isTrackingLowTide = liveActivities?.isTrackingLowTide(beachID: beach.id) ?? false
     }
 
     var now: Date { clock.now() }
@@ -74,5 +87,37 @@ final class BeachDetailViewModel {
     /// Height at the scrubbed time, interpolated.
     var selectedHeight: Double? {
         selectedTime.flatMap { tideForecast?.height(at: $0) }
+    }
+
+    // MARK: - Low-tide Live Activity
+
+    var nextLow: TideExtreme? { tideForecast?.nextExtreme(.low, after: now) }
+
+    var showsLowTideCountdown: Bool {
+        liveActivities != nil && flags.isEnabled(.lowTideLiveActivity) && nextLow != nil
+    }
+
+    func toggleLowTideCountdown() async {
+        guard let liveActivities else { return }
+        liveActivityProblem = nil
+        if isTrackingLowTide {
+            await liveActivities.endLowTide(beachID: beach.id)
+            isTrackingLowTide = false
+            return
+        }
+        guard let low = nextLow else { return }
+        guard low.time.timeIntervalSince(now) <= Self.liveActivityHorizon else {
+            liveActivityProblem = .tooFarAway
+            return
+        }
+        do {
+            try await liveActivities.startLowTide(beach: beach, low: low)
+            isTrackingLowTide = true
+        } catch LiveActivityError.disabled {
+            liveActivityProblem = .disabled
+        } catch {
+            AppLog.navigation.error("Low-tide countdown failed: \(error.localizedDescription, privacy: .public)")
+            liveActivityProblem = .failed
+        }
     }
 }

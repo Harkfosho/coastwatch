@@ -13,6 +13,8 @@ public enum FeatureFlag: String, CaseIterable, Codable, Sendable {
     case nearestBeach
     /// Background checks that notify about very low tides during daylight.
     case lowTideAlerts
+    /// The "Count down to low tide" Live Activity on the beach screen.
+    case lowTideLiveActivity
 
     /// Used when the flag source does not mention the flag.
     public var fallbackValue: Bool { true }

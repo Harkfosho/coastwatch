@@ -517,6 +517,16 @@
         }
       }
     },
+    "Count Down to Low Tide": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuenta atrás hasta la marea baja"
+          }
+        }
+      }
+    },
     "Data sources": {
       "localizations": {
         "es": {
@@ -837,6 +847,16 @@
         }
       }
     },
+    "Live Activities are turned off for Coastwatch. Turn them on in the Settings app.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las Actividades en Vivo están desactivadas para Coastwatch. Actívalas en la app Ajustes."
+          }
+        }
+      }
+    },
     "Loading conditions…": {
       "localizations": {
         "es": {
@@ -887,6 +907,16 @@
         }
       }
     },
+    "Low tide %@ at %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marea baja de %1$@ a las %2$@"
+          }
+        }
+      }
+    },
     "Low tide at %@": {
       "localizations": {
         "es": {
@@ -913,6 +943,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Avisos de marea baja"
+          }
+        }
+      }
+    },
+    "Low-tide countdown": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuenta atrás de marea baja"
           }
         }
       }
@@ -1545,6 +1585,16 @@
         }
       }
     },
+    "Stop Low-Tide Countdown": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detener cuenta atrás"
+          }
+        }
+      }
+    },
     "Stop sorting by distance": {
       "localizations": {
         "es": {
@@ -1671,6 +1721,16 @@
         }
       }
     },
+    "The countdown couldn't start. Try again in a moment.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo iniciar la cuenta atrás. Inténtalo de nuevo en un momento."
+          }
+        }
+      }
+    },
     "The data service had a problem": {
       "localizations": {
         "es": {
@@ -1729,6 +1789,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "La próxima marea baja en %@ es a las %@, %@."
+          }
+        }
+      }
+    },
+    "The next low tide is more than 8 hours away. Try again closer to the time.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La próxima marea baja es dentro de más de 8 horas. Inténtalo más cerca de la hora."
           }
         }
       }

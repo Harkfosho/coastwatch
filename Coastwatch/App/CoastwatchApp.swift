@@ -19,7 +19,11 @@ struct CoastwatchApp: App {
         }
         .onChange(of: scenePhase) { _, phase in
             switch phase {
-            case .active: Task { await environment.refreshRemoteFlags() }
+            case .active:
+                Task {
+                    await environment.refreshRemoteFlags()
+                    await environment.liveActivities?.endFinished(now: environment.services.clock.now())
+                }
             case .background: Task { await refresh.scheduleNextCheck() }
             default: break
             }

@@ -18,6 +18,8 @@ final class AppEnvironment {
     let alertRefresh: AlertRefresh
     /// Nil in tests, previews and UI-test runs, which never touch the network.
     let remoteFlags: RemoteFeatureFlagFetcher?
+    /// Nil where ActivityKit should not run (UI tests and previews); the countdown button is then hidden.
+    let liveActivities: (any LiveActivityControlling)?
 
     init(
         services: CoastwatchServices,
@@ -26,7 +28,8 @@ final class AppEnvironment {
         location: any LocationProviding,
         notifications: any NotificationPosting,
         scheduler: any BackgroundScheduling,
-        remoteFlags: RemoteFeatureFlagFetcher? = nil
+        remoteFlags: RemoteFeatureFlagFetcher? = nil,
+        liveActivities: (any LiveActivityControlling)? = nil
     ) {
         let resolver = FeatureFlagResolver(source: flagSource, defaults: defaults)
         self.services = services
@@ -57,6 +60,7 @@ final class AppEnvironment {
             remoteFlags: remoteFlags
         )
         self.remoteFlags = remoteFlags
+        self.liveActivities = liveActivities
     }
 
     /// Fetches the remote flag file (at most hourly) and updates every screen.
@@ -88,7 +92,8 @@ final class AppEnvironment {
                 http: URLSessionHTTPClient(),
                 loader: CachedLoader(store: services.cache, clock: services.clock),
                 store: snapshots
-            )
+            ),
+            liveActivities: ActivityKitLiveActivities()
         )
     }
 

@@ -58,6 +58,9 @@ struct BeachDetailView: View {
                     )
                 }
                 TideCard(viewModel: viewModel)
+                if viewModel.showsLowTideCountdown {
+                    LowTideCountdownButton(viewModel: viewModel)
+                }
                 ConditionsCard(
                     conditions: viewModel.currentConditions,
                     sunTimes: viewModel.report?.sunTimes,
@@ -85,6 +88,42 @@ struct BeachDetailView: View {
         .font(.footnote)
         .foregroundStyle(.secondary)
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// Starts or stops the Lock Screen countdown to the next low tide.
+struct LowTideCountdownButton: View {
+    let viewModel: BeachDetailViewModel
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Button {
+                Task { await viewModel.toggleLowTideCountdown() }
+            } label: {
+                Label(
+                    viewModel.isTrackingLowTide ? "Stop Low-Tide Countdown" : "Count Down to Low Tide",
+                    systemImage: viewModel.isTrackingLowTide ? "stop.circle" : "timer"
+                )
+                .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.bordered)
+            .accessibilityIdentifier("lowTideCountdownButton")
+            if let problem = viewModel.liveActivityProblem {
+                Text(problem.message)
+                    .font(.footnote)
+                    .foregroundStyle(.red)
+            }
+        }
+    }
+}
+
+extension BeachDetailViewModel.LiveActivityProblem {
+    var message: LocalizedStringResource {
+        switch self {
+        case .disabled: "Live Activities are turned off for Coastwatch. Turn them on in the Settings app."
+        case .tooFarAway: "The next low tide is more than 8 hours away. Try again closer to the time."
+        case .failed: "The countdown couldn't start. Try again in a moment."
+        }
     }
 }
 

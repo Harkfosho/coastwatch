@@ -6,6 +6,8 @@
 	<array>
 		<string>dev.harkirat.coastwatch.quake-check</string>
 	</array>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>fetch</string>
