@@ -1,5 +1,19 @@
 # Development
 
+## Getting started
+
+Requires Xcode 27 or later. The app runs on iOS 27 and later. There are no API keys or other setup steps.
+
+```bash
+git clone https://github.com/Harkfosho/coastwatch.git
+cd coastwatch
+open Coastwatch.xcodeproj
+```
+
+Then run the **Coastwatch** scheme on an iPhone simulator.
+
+To run on a device, choose your team under Signing & Capabilities for the app and widget targets, and change the bundle identifiers and the App Group (`group.app.coastwatch`) to ones your team owns. The App Group is set in both `.entitlements` files in `Config/` and in `AppGroup.identifier`.
+
 ## Testing
 
 ```bash
