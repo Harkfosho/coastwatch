@@ -128,9 +128,9 @@ La información de Coastwatch no es para navegación, seguridad al nadar ni deci
 
 Te damos la bienvenida a Coastwatch.
 
-## Screenshots (6.9", 1320 × 2868)
+## Screenshots (6.3", 1206 × 2622)
 
-English set in `docs/appstore/screenshots/en/`, captured on an iPhone 18 Pro Max simulator, all 1320 × 2868 with no alpha channel. Suggested upload order:
+English set in `docs/appstore/screenshots/en-1206x2622/`, all 1206 × 2622 with no alpha channel. App Store Connect only offers the 6.1"/6.3" iPhone slot (1179 × 2556 or 1206 × 2622), so these are resized copies of the original 1320 × 2868 captures in `docs/appstore/screenshots/en/` (iPhone 18 Pro Max simulator). Suggested upload order:
 
 1. `01-beaches-light.png`: beach list
 2. `02-detail-light.png`: score, best window and tides
