@@ -483,6 +483,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Config/Coastwatch-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = Coastwatch;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.weather";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Coastwatch uses your location to sort beaches by distance. It never leaves your device.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -514,6 +515,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Config/Coastwatch-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = Coastwatch;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.weather";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Coastwatch uses your location to sort beaches by distance. It never leaves your device.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
