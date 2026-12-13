@@ -479,6 +479,7 @@
 				CODE_SIGN_ENTITLEMENTS = Config/Coastwatch.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = CL66HKPFRX;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Config/Coastwatch-Info.plist";
@@ -511,6 +512,7 @@
 				CODE_SIGN_ENTITLEMENTS = Config/Coastwatch.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = CL66HKPFRX;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Config/Coastwatch-Info.plist";
@@ -541,6 +543,7 @@
 				CODE_SIGN_ENTITLEMENTS = Config/CoastwatchWidget.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = CL66HKPFRX;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Config/CoastwatchWidget-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = Coastwatch;
@@ -565,6 +568,7 @@
 				CODE_SIGN_ENTITLEMENTS = Config/CoastwatchWidget.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = CL66HKPFRX;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Config/CoastwatchWidget-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = Coastwatch;
