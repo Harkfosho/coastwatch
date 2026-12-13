@@ -13,7 +13,7 @@ Draft copy for App Store Connect. Character limits: name 30, subtitle 30, promot
 | Price | Free |
 | Copyright | 2026 Harkirat Singh |
 | Support URL | https://github.com/Harkfosho/coastwatch/issues |
-| Privacy policy URL | Needs the page in `docs/PRIVACY.md` to be published first (for example GitHub Pages); use the published address. |
+| Privacy policy URL | https://harkfosho.github.io/coastwatch/PRIVACY |
 | App Privacy | Data Not Collected |
 
 ## English (U.S.)
