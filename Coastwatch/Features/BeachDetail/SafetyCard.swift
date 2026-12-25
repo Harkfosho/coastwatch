@@ -7,6 +7,7 @@ struct SafetyCard: View {
     let ripCurrentRisk: RipCurrentRisk?
     /// Alerts couldn't be loaded, or only an old copy could.
     let isUnverified: Bool
+    let isOftenClosed: Bool
     let now: Date
 
     static let weatherServiceURL = URL(string: "https://www.weather.gov/sgx/")!
@@ -31,6 +32,13 @@ struct SafetyCard: View {
                     .accessibilityIdentifier("noAlerts")
             }
             ripCurrentRow
+            if isOftenClosed {
+                Label("Often closed for sewage. Check its status before going in the water.",
+                      systemImage: "exclamationmark.triangle.fill")
+                    .font(.body.weight(.medium))
+                    .foregroundStyle(.orange)
+                    .accessibilityIdentifier("oftenClosed")
+            }
             Link(destination: Self.waterQualityURL) {
                 Label("Water quality and closures (San Diego County)", systemImage: "drop.triangle")
             }

@@ -45,7 +45,7 @@ public enum ScoreFactor: String, CaseIterable, Hashable, Sendable {
     case dark
     case goodSurf, longPeriod, warmWater
     case smallSurf, coldWater, highUV
-    /// An alert or rip current risk holds the score below "good".
+    /// An alert, rip current risk or frequent closures hold the score below "good".
     case safetyAlert
 
     public var isPositive: Bool {

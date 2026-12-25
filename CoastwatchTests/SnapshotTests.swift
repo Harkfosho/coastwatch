@@ -29,10 +29,13 @@ struct ScreenSnapshotTests {
     }
 
     @Test("Beach list", arguments: Variant.all)
-    func beachList(_ variant: Variant) throws {
+    func beachList(_ variant: Variant) async throws {
         try SnapshotConfig.requirePinnedDevice()
         let environment = AppEnvironment.uiTesting()
-        let viewModel = BeachListViewModel(favorites: environment.favorites, flags: environment.flags, location: environment.location)
+        let viewModel = BeachListViewModel(favorites: environment.favorites, flags: environment.flags, location: environment.location,
+                                           activities: environment.activities, service: environment.services.forecast,
+                                           clock: environment.services.clock)
+        await viewModel.loadRanking()
         check(BeachListView(viewModel: viewModel), variant)
     }
 

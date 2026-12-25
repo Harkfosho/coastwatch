@@ -15,18 +15,64 @@ final class BeachListViewModel {
 
     var searchText = ""
     private(set) var locationStatus: LocationStatus = .idle
+    /// Every beach, for the ranking. Nil until the first load finishes.
+    private var reports: [BeachReport]?
 
     let favorites: FavoritesStore
     private let flags: FeatureFlagStore
+    private let activities: ActivityStore
+    private let service: BeachForecastService
+    private let clock: any DateProviding
     private let location: any LocationProviding
     private let beaches: [Beach]
 
-    init(favorites: FavoritesStore, flags: FeatureFlagStore, location: any LocationProviding, beaches: [Beach] = BeachCatalog.all) {
+    init(favorites: FavoritesStore, flags: FeatureFlagStore, location: any LocationProviding,
+         activities: ActivityStore, service: BeachForecastService, clock: any DateProviding,
+         beaches: [Beach] = BeachCatalog.all) {
         self.favorites = favorites
         self.flags = flags
         self.location = location
         self.beaches = beaches
+        self.activities = activities
+        self.service = service
+        self.clock = clock
     }
+
+    // MARK: - Best today
+
+    /// Hidden while searching, so results start at the top.
+    var showsBestToday: Bool { isRankingEnabled && searchText.trimmingCharacters(in: .whitespaces).isEmpty }
+    var showsActivities: Bool { flags.isEnabled(.activityModes) }
+    var activity: BeachActivity { showsActivities ? activities.activity : .walk }
+
+    var ranking: BeachRanking? {
+        reports.map { BeachRanking(reports: $0.map { $0.rescored(for: activity) }, now: clock.now()) }
+    }
+
+    private var isRankingEnabled: Bool { flags.isEnabled(.beachWindowScore) && flags.isEnabled(.bestBeachToday) }
+
+    /// Cheap to call whenever the screen appears: data that is still fresh comes from the cache.
+    func loadRanking() async {
+        await loadRanking(.returnCacheElseLoad)
+    }
+
+    func refresh() async {
+        await loadRanking(.reloadIgnoringCache)
+    }
+
+    func select(_ activity: BeachActivity) {
+        activities.select(activity)
+    }
+
+    private func loadRanking(_ policy: RefreshPolicy) async {
+        guard isRankingEnabled else { return }
+        let loaded = await service.reports(for: beaches, activity: activity, includesSafety: flags.isEnabled(.safetyAlerts), policy: policy)
+        // Leaving the screen cancels its load; keep what was there instead of a screen of failures.
+        guard !Task.isCancelled else { return }
+        reports = loaded
+    }
+
+    // MARK: - List
 
     var isNearestAvailable: Bool { flags.isEnabled(.nearestBeach) }
 

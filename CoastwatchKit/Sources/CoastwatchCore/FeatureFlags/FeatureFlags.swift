@@ -19,6 +19,8 @@ public enum FeatureFlag: String, CaseIterable, Codable, Sendable {
     case safetyAlerts
     /// Choosing an activity to score for. Off means everyone gets the walking score.
     case activityModes
+    /// The "Best today" ranking on the Beaches screen, which loads every beach.
+    case bestBeachToday
 
     /// Used when the flag source does not mention the flag.
     public var fallbackValue: Bool { true }

@@ -1,6 +1,5 @@
 import CoastwatchCore
 import SwiftUI
-import WidgetKit
 
 struct BeachDetailView: View {
     @State private var viewModel: BeachDetailViewModel
@@ -53,8 +52,6 @@ struct BeachDetailView: View {
                 if viewModel.showsSafety && viewModel.safetyComesFirst { safetyCard }
                 if viewModel.showsActivities {
                     ActivityPicker(selection: viewModel.activity) { viewModel.select($0) }
-                        // The widgets score for the same activity.
-                        .onChange(of: viewModel.activity) { WidgetCenter.shared.reloadAllTimelines() }
                 }
                 if viewModel.showsScore {
                     BeachWindowCard(
@@ -85,7 +82,8 @@ struct BeachDetailView: View {
 
     private var safetyCard: some View {
         SafetyCard(alerts: viewModel.alerts, ripCurrentRisk: viewModel.ripCurrentRisk,
-                   isUnverified: viewModel.alertsAreUnverified, now: viewModel.now)
+                   isUnverified: viewModel.alertsAreUnverified,
+                   isOftenClosed: viewModel.beach.hasFrequentClosures, now: viewModel.now)
     }
 
     private var footer: some View {

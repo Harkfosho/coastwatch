@@ -14,7 +14,11 @@ struct ActivityPicker: View {
                     Button {
                         select(activity)
                     } label: {
-                        Label { Text(activity.label) } icon: { Image(systemName: activity.symbolName) }
+                        // Not a Label: lists widen the gap between a label's icon and title.
+                        HStack(spacing: 8) {
+                            Image(systemName: activity.symbolName).accessibilityHidden(true)
+                            Text(activity.label)
+                        }
                             .font(.subheadline.weight(.medium))
                             .padding(.horizontal, 12)
                             .frame(minHeight: 44)

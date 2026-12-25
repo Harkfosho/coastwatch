@@ -7,5 +7,6 @@
   "lowTideLiveActivity": true,
   "safetyAlerts": true,
   "activityModes": true,
+  "bestBeachToday": true,
   "alertsKillSwitch": false
 }

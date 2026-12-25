@@ -3,6 +3,7 @@ import SwiftUI
 
 struct BeachListView: View {
     @Bindable var viewModel: BeachListViewModel
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         List {
@@ -13,6 +14,7 @@ struct BeachListView: View {
                         .foregroundStyle(.secondary)
                 }
             }
+            if viewModel.showsBestToday { BestTodaySection(viewModel: viewModel) }
             if !viewModel.favoriteBeaches.isEmpty {
                 Section("Favorites") {
                     ForEach(viewModel.favoriteBeaches) { row(for: $0) }
@@ -28,6 +30,12 @@ struct BeachListView: View {
             }
         }
         .navigationTitle("Beaches")
+        .task { await viewModel.loadRanking() }
+        .refreshable { await viewModel.refresh() }
+        .onChange(of: scenePhase) { _, phase in
+            // The app can come back hours later with this screen still open.
+            if phase == .active { Task { await viewModel.loadRanking() } }
+        }
         .searchable(text: $viewModel.searchText, prompt: Text("Search beaches"))
         .toolbar {
             if viewModel.isNearestAvailable {
@@ -117,6 +125,8 @@ struct BeachRow: View {
 #Preview {
     let environment = AppEnvironment.preview()
     NavigationStack {
-        BeachListView(viewModel: BeachListViewModel(favorites: environment.favorites, flags: environment.flags, location: environment.location))
+        BeachListView(viewModel: BeachListViewModel(
+            favorites: environment.favorites, flags: environment.flags, location: environment.location,
+            activities: environment.activities, service: environment.services.forecast, clock: environment.services.clock))
     }
 }

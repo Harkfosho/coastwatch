@@ -79,7 +79,8 @@ final class BeachDetailViewModel {
     var ripCurrentRisk: RipCurrentRisk? { report?.ripCurrentRisk(at: now) }
     var alertsAreUnverified: Bool { report?.alertsAreUnverified ?? false }
     /// Something to read before the score, so the card goes first.
-    var safetyComesFirst: Bool { !alerts.isEmpty || ripCurrentRisk == .high || alertsAreUnverified }
+    var safetyComesFirst: Bool { !alerts.isEmpty || ripCurrentRisk == .high || alertsAreUnverified || warnsAboutClosures }
+    private var warnsAboutClosures: Bool { beach.hasFrequentClosures && activity.involvesWaterContact }
 
     /// Tides are the core of the screen: without them (and with nothing else) show the error.
     private func apply(_ report: BeachReport) {

@@ -61,7 +61,8 @@ public struct BeachReport: Sendable {
         let scorer = BeachWindowScorer(activity: activity)
         let scores = scorer.score(conditions, safety: SafetyOutlook(
             alerts: (try? alerts?.get().value) ?? [],
-            surfZone: try? surfZone?.get().value
+            surfZone: try? surfZone?.get().value,
+            hasFrequentClosures: alerts != nil && beach.hasFrequentClosures
         ))
         self.scores = scores
         self.bestWindow = scorer.bestWindow(in: scores)
@@ -164,6 +165,21 @@ public struct BeachForecastService: Sendable {
             tides: tideResult, marine: marineResult, weather: weatherResult,
             alerts: alertResult, surfZone: surfZoneResult, activity: activity
         )
+    }
+
+    /// Reports for several beaches, loaded at the same time and returned in the same order.
+    public func reports(for beaches: [Beach], activity: BeachActivity = .walk, includesSafety: Bool = true,
+                        policy: RefreshPolicy = .returnCacheElseLoad) async -> [BeachReport] {
+        await withTaskGroup(of: (Int, BeachReport).self) { group in
+            for (index, beach) in beaches.enumerated() {
+                group.addTask {
+                    (index, await report(for: beach, activity: activity, includesSafety: includesSafety, policy: policy))
+                }
+            }
+            var reports: [(Int, BeachReport)] = []
+            for await result in group { reports.append(result) }
+            return reports.sorted { $0.0 < $1.0 }.map(\.1)
+        }
     }
 
     private static func capture<T: Sendable>(_ work: @Sendable () async throws -> T) async -> Result<T, LoadFailure> {

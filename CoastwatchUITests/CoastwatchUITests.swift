@@ -26,7 +26,10 @@ final class CoastwatchUITests: XCTestCase {
         launch()
         XCTAssertFalse(app.staticTexts["Favorites"].exists)
 
-        app.buttons["favorite.coronado"].tap()
+        let star = app.buttons["favorite.coronado"]
+        scrollTo(star)
+        star.tap()
+        app.swipeDown()
 
         XCTAssertTrue(app.staticTexts["Favorites"].waitForExistence(timeout: 3))
         XCTAssertEqual(app.buttons["favorite.coronado"].label, "Remove Coronado from favorites")
@@ -72,6 +75,14 @@ final class CoastwatchUITests: XCTestCase {
         XCTAssertFalse(element("beachScoreCard").exists)
     }
 
+    func testBestTodayOpensTheTopBeach() {
+        launch()
+        let top = app.buttons["bestBeach.1"]
+        XCTAssertTrue(top.waitForExistence(timeout: 10))
+        top.tap()
+        XCTAssertTrue(element("beachDetail").waitForExistence(timeout: 5))
+    }
+
     func testChoosingAnActivityKeepsItForTheNextBeach() {
         launch()
         openBeach("la-jolla-shores")
@@ -102,6 +113,7 @@ final class CoastwatchUITests: XCTestCase {
     /// and taps once more if the detail screen hasn't appeared.
     private func openBeach(_ id: String, file: StaticString = #filePath, line: UInt = #line) {
         let row = app.buttons["beachRow.\(id)"]
+        scrollTo(row)
         let hittable = expectation(for: NSPredicate(format: "isHittable == true"), evaluatedWith: row)
         wait(for: [hittable], timeout: 5)
         row.tap()
@@ -110,6 +122,14 @@ final class CoastwatchUITests: XCTestCase {
             row.tap()
         }
         XCTAssertTrue(detail.waitForExistence(timeout: 5), "Beach detail for \(id) did not open", file: file, line: line)
+    }
+
+    /// The list only creates rows near the screen, so scroll until this one can be tapped.
+    private func scrollTo(_ target: XCUIElement) {
+        XCTAssertTrue(app.collectionViews.firstMatch.waitForExistence(timeout: 5))
+        // Wait for the ranking, which moves the rows below it when it arrives.
+        _ = app.buttons["bestBeach.1"].waitForExistence(timeout: 5)
+        for _ in 0..<4 where !(target.exists && target.isHittable) { app.swipeUp() }
     }
 
     /// Turns a switch off and confirms it changed. Like a row tap, a switch tap that lands while

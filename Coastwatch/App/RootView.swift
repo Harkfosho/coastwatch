@@ -1,5 +1,6 @@
 import CoastwatchCore
 import SwiftUI
+import WidgetKit
 
 enum AppTab: Hashable {
     case beaches, quakes, settings
@@ -16,7 +17,8 @@ struct RootView: View {
     init(environment: AppEnvironment) {
         self.environment = environment
         _beachList = State(initialValue: BeachListViewModel(
-            favorites: environment.favorites, flags: environment.flags, location: environment.location))
+            favorites: environment.favorites, flags: environment.flags, location: environment.location,
+            activities: environment.activities, service: environment.services.forecast, clock: environment.services.clock))
         _quakes = State(initialValue: QuakesViewModel(
             repository: environment.services.quakes, clock: environment.services.clock))
         _settings = State(initialValue: SettingsViewModel(
@@ -60,6 +62,8 @@ struct RootView: View {
             .accessibilityIdentifier("tab.settings")
         }
         .onOpenURL(perform: open)
+        // The widgets score for the same activity.
+        .onChange(of: environment.activities.activity) { WidgetCenter.shared.reloadAllTimelines() }
         .onChange(of: environment.flags.isEnabled(.quakesTab)) { _, enabled in
             if !enabled && selectedTab == .quakes { selectedTab = .settings }
         }

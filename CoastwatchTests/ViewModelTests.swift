@@ -9,9 +9,50 @@ import Testing
 struct BeachListViewModelTests {
     private func makeViewModel(
         flags: FeatureFlagStore = makeFlags(),
-        location: any LocationProviding = FixedLocationProvider(coordinate: Coordinate(latitude: 32.58, longitude: -117.12))
+        location: any LocationProviding = FixedLocationProvider(coordinate: Coordinate(latitude: 32.58, longitude: -117.12)),
+        http: any HTTPClient = FixtureHTTPClient(),
+        activities: ActivityStore = ActivityStore(defaults: freshDefaults())
     ) -> BeachListViewModel {
-        BeachListViewModel(favorites: FavoritesStore(defaults: freshDefaults()), flags: flags, location: location)
+        let services = CoastwatchServices(http: http, cache: InMemoryCacheStore(), clock: FixedDateProvider(Fixtures.referenceDate))
+        return BeachListViewModel(favorites: FavoritesStore(defaults: freshDefaults()), flags: flags, location: location,
+                                  activities: activities, service: services.forecast, clock: services.clock)
+    }
+
+    @Test("Ranks beaches after loading, and again for another activity without a request")
+    func ranking() async throws {
+        let http = CountingFixtureClient()
+        let viewModel = makeViewModel(http: http)
+        #expect(viewModel.ranking == nil)
+        await viewModel.loadRanking()
+        #expect(try #require(viewModel.ranking).picks.count == BeachCatalog.all.count)
+
+        let requests = http.requestCount
+        viewModel.select(.tidePools)
+        let pools = try #require(viewModel.ranking).picks
+        #expect(!pools.isEmpty)
+        #expect(!pools.contains { $0.beach.hasFrequentClosures })
+        #expect(http.requestCount == requests)
+    }
+
+    @Test("Offline with nothing saved, the ranking says data is missing")
+    func rankingOffline() async throws {
+        let viewModel = makeViewModel(http: OfflineHTTPClient())
+        await viewModel.loadRanking()
+        #expect(try #require(viewModel.ranking).isMissingData)
+    }
+
+    @Test("The ranking hides while searching, and loads nothing when its flag is off")
+    func rankingHidden() async {
+        let viewModel = makeViewModel()
+        #expect(viewModel.showsBestToday)
+        viewModel.searchText = "jolla"
+        #expect(!viewModel.showsBestToday)
+
+        let http = CountingFixtureClient()
+        let off = makeViewModel(flags: makeFlags([.bestBeachToday: false]), http: http)
+        await off.loadRanking()
+        #expect(!off.showsBestToday)
+        #expect(http.requestCount == 0)
     }
 
     @Test("Search matches name or neighbourhood, ignoring case")

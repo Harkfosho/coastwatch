@@ -55,6 +55,16 @@ public struct Beach: Codable, Hashable, Identifiable, Sendable {
     }
 }
 
+extension Beach {
+    /// Beaches the county closes so often, mostly for sewage from the Tijuana River, that the app
+    /// won't recommend going in the water without a live status. From the state's Beach Watch
+    /// records for 2025: Imperial Beach was closed on about 340 days and Coronado's city beaches
+    /// on about 108. No other beach in the catalog was closed on more than 4.
+    public var hasFrequentClosures: Bool {
+        ["imperial-beach", "coronado"].contains(id)
+    }
+}
+
 /// The beaches the app knows about, north to south. Each maps to its nearest harmonic tide station.
 public enum BeachCatalog {
     public static let all: [Beach] = [

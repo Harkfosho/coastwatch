@@ -10,4 +10,7 @@ public enum BeachActivity: String, CaseIterable, Codable, Hashable, Identifiable
     case family
 
     public var id: String { rawValue }
+
+    /// Whether polluted water matters. Tide pools count: hands and feet get wet.
+    public var involvesWaterContact: Bool { self != .walk }
 }

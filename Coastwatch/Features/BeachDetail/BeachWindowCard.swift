@@ -67,7 +67,7 @@ struct BeachWindowCard: View {
                 }
             }
             if currentScore?.factors.contains(.safetyAlert) == true {
-                Label("Limited by a safety alert", systemImage: "exclamationmark.triangle.fill")
+                Label("Limited for safety", systemImage: "exclamationmark.triangle.fill")
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(.orange)
                     .accessibilityIdentifier("scoreLimited")
@@ -90,7 +90,7 @@ struct BeachWindowCard: View {
                     .accessibilityIdentifier("bestWindow")
                 Group {
                     if daylightScores.contains(where: { $0.factors.contains(.safetyAlert) }) {
-                        Text("A safety alert affects this activity today.")
+                        Text("Safety concerns affect this activity today.")
                     } else {
                         Text("Conditions stay outside the good range for this activity.")
                     }

@@ -177,6 +177,7 @@ extension FeatureFlag {
         case .lowTideLiveActivity: "Low-tide countdown"
         case .safetyAlerts: "Safety alerts"
         case .activityModes: "Activities"
+        case .bestBeachToday: "Best beach today"
         }
     }
 }

@@ -14,6 +14,7 @@ Coastwatch pulls NOAA tides, Open-Meteo waves and weather, and USGS earthquakes 
 ## Features
 
 - **Beach score and best window.** Every daylight hour is scored from tide, waves and wind, for example "Best today: 9 AM–5 PM · Low tide · Light wind".
+- **Best beach today.** Ranks every beach for your activity and the daylight still left, with the reasons.
 - **Five activities.** Score a beach for walking, swimming, surfing, tide pools or a family day. Surfers and swimmers want opposite waves, so each has its own ranges.
 - **Safety first.** National Weather Service alerts and rip current risk appear on the beach screen and limit the score, so a dangerous hour is never the "best window" for swimming.
 - **Swell.** Height, period and compass direction, with a fallback to overall wave height when swell is missing.

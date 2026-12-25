@@ -34,9 +34,11 @@ public enum RefreshPolicy: Sendable {
 /// 1. A cache entry younger than `maxAge` is returned without touching the network.
 /// 2. Otherwise the value is fetched and saved.
 /// 3. If the fetch fails, an expired entry is returned as `.staleCache` rather than an error.
+/// Simultaneous loads of the same key share one fetch.
 public struct CachedLoader: Sendable {
     public let store: any CacheStore
     public let clock: any DateProviding
+    private let inFlight = InFlightLoads()
     private static let logger = Logger(subsystem: "app.coastwatch", category: "cache")
 
     public init(store: any CacheStore, clock: any DateProviding) {
@@ -48,7 +50,7 @@ public struct CachedLoader: Sendable {
         key: String,
         maxAge: TimeInterval,
         policy: RefreshPolicy = .returnCacheElseLoad,
-        fetch: @Sendable () async throws -> Value
+        fetch: @escaping @Sendable () async throws -> Value
     ) async throws -> Cached<Value> {
         let now = clock.now()
         let cached = await decodedRecord(Value.self, for: key)
@@ -58,7 +60,7 @@ public struct CachedLoader: Sendable {
         }
 
         do {
-            let value = try await fetch()
+            let value = try await inFlight.value(for: key, fetch: fetch)
             do {
                 let data = try JSONEncoder().encode(value)
                 try await store.save(CacheRecord(data: data, savedAt: now), for: key)
