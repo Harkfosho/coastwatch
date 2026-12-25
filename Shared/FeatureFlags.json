@@ -4,5 +4,7 @@
   "quakeAlerts": true,
   "nearestBeach": true,
   "lowTideAlerts": true,
-  "lowTideLiveActivity": true
+  "lowTideLiveActivity": true,
+  "safetyAlerts": true,
+  "activityModes": true
 }

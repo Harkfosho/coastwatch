@@ -11,6 +11,22 @@ struct OfflineHTTPClient: HTTPClient {
     }
 }
 
+/// Serves the recorded High Surf Advisory and high rip current risk from 25 Dec 2026, with
+/// that day's beach forecasts replaced by the usual fixtures. Alerts can be made to fail.
+struct HazardFixtureClient: HTTPClient {
+    var alertsFail = false
+
+    func data(for request: URLRequest) async throws -> Data {
+        let name = try FixtureHTTPClient.fixtureName(for: request.url!)
+        switch name {
+        case "nws-alerts" where alertsFail: throw URLError(.timedOut)
+        case "nws-alerts": return try Fixtures.data(named: "nws-alerts-high-surf")
+        case "nws-surf-zone": return try Fixtures.data(named: "nws-surf-zone-high")
+        default: return try Fixtures.data(named: name)
+        }
+    }
+}
+
 /// Serves fixtures and counts requests.
 final class CountingFixtureClient: HTTPClient {
     private let count = Mutex(0)

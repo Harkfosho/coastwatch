@@ -14,7 +14,7 @@ flowchart TB
 
     subgraph Kit["CoastwatchKit (local Swift package, no UI)"]
         Forecast["BeachForecastService<br/>+ BeachWindowScorer"]
-        Repos["Repositories (protocols)<br/>Tide · Marine · Weather · Quake"]
+        Repos["Repositories (protocols)<br/>Tide · Marine · Weather · Quake · Safety"]
         Loader["CachedLoader<br/>per-key expiry, stale fallback"]
         Store["CacheStore<br/>Disk (App Group) · InMemory"]
         HTTP["HTTPClient protocol<br/>URLSession · Fixture"]
@@ -37,6 +37,7 @@ flowchart TB
     HTTP --> NOAA[(NOAA CO-OPS)]
     HTTP --> OM[(Open-Meteo)]
     HTTP --> USGS[(USGS)]
+    HTTP --> NWS[(Weather Service)]
     HTTP --> GH[(Config/flags.json<br/>on GitHub)]
 ```
 
@@ -52,10 +53,12 @@ flowchart TB
 ## How it works
 
 - **MVVM.** View models are `@MainActor @Observable` classes that get their dependencies through their initializers. `AppEnvironment` builds the dependencies once, for the live app, UI tests or SwiftUI previews.
-- **Repositories.** Each data source is a protocol (`TideRepository`, `MarineRepository`, `WeatherRepository`, `QuakeRepository`) with a NOAA, Open-Meteo or USGS implementation. They all make requests through a single `HTTPClient` protocol, which tests and demo mode replace with recorded responses.
-- **Offline-first caching.** `CachedLoader` decides how long each response stays fresh: 24 hours for tide predictions, 1 hour for marine and weather forecasts, and 10 minutes for earthquakes. When a request fails, it returns the last saved response and marks it as out of date. Responses are stored in the App Group container, so the widget and Siri reuse what the app has already downloaded.
+- **Repositories.** Each data source is a protocol (`TideRepository`, `MarineRepository`, `WeatherRepository`, `QuakeRepository`, `SafetyRepository`) with a NOAA, Open-Meteo, USGS or National Weather Service implementation. They all make requests through a single `HTTPClient` protocol, which tests and demo mode replace with recorded responses.
+- **Offline-first caching.** `CachedLoader` decides how long each response stays fresh: 24 hours for tide predictions, 1 hour for marine, weather and surf zone forecasts, and 10 minutes for earthquakes and weather alerts. When a request fails, it returns the last saved response and marks it as out of date. Responses are stored in the App Group container, so the widget and Siri reuse what the app has already downloaded.
 - **Independent data sources.** A beach report keeps a separate result for each source. If the marine forecast is unavailable, the app still shows tides and a score based on wind alone.
-- **Beach score.** `BeachWindowScorer` weights waves at 40%, wind at 30% and tide at 30%. Waves of 0.6 m or less and wind of 10 km/h or less score best, and tide is scored relative to the day's range. The best window is the run of consecutive daylight hours scoring 60 or more with the highest average score.
+- **Beach score.** `BeachWindowScorer` scores each hour for one `BeachActivity`. Walking is the default and the original score: it weights waves at 40%, wind at 30% and tide at 30%. Waves of 0.6 m or less and wind of 10 km/h or less score best, and tide is scored relative to the day's range. The best window is the run of consecutive daylight hours scoring 60 or more with the highest average score. The other activities have their own inputs and ranges, and are not scored at all without their essential input (waves, or tide for tide pools). Changing activity rescores the loaded report without a request.
+- **Safety limits.** `SafetyOutlook` caps an hour's score when an alert overlaps it or the day's rip current risk is raised, depending on the activity. For example, high rip current risk caps swimming at 30, below the 60 a best window needs. Watches are shown but don't cap anything, except for tsunamis. The app never treats missing data as safe: a failed or out-of-date alert check is stated on screen, and a day the surf forecast doesn't cover shows as unavailable.
+- **Rip current risk is parsed from text.** NWS publishes the Surf Zone Forecast only as a text bulletin, so `SurfZoneTextParser` reads the San Diego County section. If the format changes, parsing fails with an error and the risk shows as unavailable.
 - **Feature flags, local and remote.** Defaults ship in `FeatureFlags.json`. The app also downloads `Config/flags.json` from this repository's `main` branch through the same cached loader (at most once an hour), and its values win over the bundled ones; when it can't be fetched or decoded, the last good copy or the bundled defaults are used. Launch arguments such as `-flag.quakesTab NO` override both. Debug Settings also exposes per-flag overrides for local experimentation. The remote file can also set `alertsKillSwitch`, which pauses every alert even if a local override turns alerts on, and Settings then says that alerts are paused. The widget and Siri read the same saved snapshot through the App Group.
 - **Alerts.** One background refresh task (`AlertRefresh`) fetches the remote flags and then runs the quake and low-tide checks, so `BGTaskSchedulerPermittedIdentifiers` lists a single task. The low-tide check uses NOAA's predicted lows and the day's sunrise and sunset, looks 24 hours ahead, and remembers which lows it has already announced.
 - **Live Activity.** `ActivityKit` sits behind a `LiveActivityControlling` protocol so the beach detail view model can be tested with a fake. The countdown uses `Text(timerInterval:)`, so it keeps ticking without updates from the app.

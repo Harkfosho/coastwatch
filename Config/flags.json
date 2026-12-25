@@ -5,5 +5,7 @@
   "nearestBeach": true,
   "lowTideAlerts": true,
   "lowTideLiveActivity": true,
+  "safetyAlerts": true,
+  "activityModes": true,
   "alertsKillSwitch": false
 }

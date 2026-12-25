@@ -72,6 +72,21 @@ final class CoastwatchUITests: XCTestCase {
         XCTAssertFalse(element("beachScoreCard").exists)
     }
 
+    func testChoosingAnActivityKeepsItForTheNextBeach() {
+        launch()
+        openBeach("la-jolla-shores")
+        XCTAssertTrue(element("safetyCard").waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["activity.walk"].isSelected)
+
+        app.buttons["activity.swim"].tap()
+        XCTAssertTrue(app.buttons["activity.swim"].isSelected)
+
+        app.navigationBars.buttons.firstMatch.tap()
+        openBeach("coronado")
+        XCTAssertTrue(app.buttons["activity.swim"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["activity.swim"].isSelected)
+    }
+
     func testSpanishLocalization() {
         launch(["-AppleLanguages", "(es)", "-AppleLocale", "es_MX"])
 
@@ -79,6 +94,7 @@ final class CoastwatchUITests: XCTestCase {
         XCTAssertTrue(app.tabBars.buttons["Sismos"].exists)
         openBeach("la-jolla-shores")
         XCTAssertTrue(app.staticTexts["Condiciones ahora"].waitForExistence(timeout: 10))
+        XCTAssertEqual(app.buttons["activity.swim"].label, "Nadar")
     }
 
     /// Taps a beach row and waits for its detail screen. A tap that lands while a tab

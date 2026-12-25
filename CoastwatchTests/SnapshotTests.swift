@@ -41,7 +41,8 @@ struct ScreenSnapshotTests {
         try SnapshotConfig.requirePinnedDevice()
         let environment = AppEnvironment.uiTesting()
         let viewModel = BeachDetailViewModel(beach: BeachCatalog.defaultBeach, service: environment.services.forecast,
-                                             flags: environment.flags, clock: environment.services.clock)
+                                             flags: environment.flags, activities: environment.activities,
+                                             clock: environment.services.clock)
         await viewModel.loadIfNeeded()
         check(NavigationStack { BeachDetailView(viewModel: viewModel, favorites: environment.favorites) }, variant)
     }

@@ -36,6 +36,7 @@ struct RootView: View {
                                     beach: beach,
                                     service: environment.services.forecast,
                                     flags: environment.flags,
+                                    activities: environment.activities,
                                     clock: environment.services.clock,
                                     liveActivities: environment.liveActivities
                                 ),

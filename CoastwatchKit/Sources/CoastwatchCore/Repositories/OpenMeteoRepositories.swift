@@ -69,7 +69,7 @@ public struct OpenMeteoMarineRepository: MarineRepository {
     }
 }
 
-/// Open-Meteo weather forecast (wind, air temperature, sunrise and sunset). 1 hour cache.
+/// Open-Meteo weather forecast (wind, air temperature, UV, sunrise and sunset). 1 hour cache.
 public struct OpenMeteoWeatherRepository: WeatherRepository {
     public static let maxAge: TimeInterval = 60 * 60
     static let baseURL = "https://api.open-meteo.com/v1/forecast"
@@ -94,7 +94,7 @@ public struct OpenMeteoWeatherRepository: WeatherRepository {
 
     static func url(for coordinate: Coordinate) throws -> URL {
         try URLComponents.url(baseURL, OpenMeteo.commonItems(coordinate).merging([
-            "hourly": "temperature_2m,wind_speed_10m",
+            "hourly": "temperature_2m,wind_speed_10m,uv_index",
             "daily": "sunrise,sunset",
         ]) { $1 })
     }
@@ -105,6 +105,8 @@ public struct OpenMeteoWeatherRepository: WeatherRepository {
                 let time: [String]
                 let temperature_2m: [Double?]
                 let wind_speed_10m: [Double?]
+                // Optional: a response without UV still decodes.
+                let uv_index: [Double?]?
             }
             struct Daily: Decodable {
                 let sunrise: [String]
@@ -118,7 +120,8 @@ public struct OpenMeteoWeatherRepository: WeatherRepository {
             WeatherHour(
                 time: try OpenMeteo.date(time),
                 airTemperatureCelsius: response.hourly.temperature_2m[safe: index] ?? nil,
-                windSpeedKph: response.hourly.wind_speed_10m[safe: index] ?? nil
+                windSpeedKph: response.hourly.wind_speed_10m[safe: index] ?? nil,
+                uvIndex: response.hourly.uv_index?[safe: index] ?? nil
             )
         }
         let sun = try zip(response.daily.sunrise, response.daily.sunset).map { rise, set in

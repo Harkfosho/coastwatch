@@ -1,6 +1,6 @@
 # Coastwatch Privacy Policy
 
-Last updated: 12 December 2026
+Last updated: 25 December 2026
 
 Coastwatch does not collect, store or share personal information. It has no accounts, no analytics, no advertising and no tracking, and it contains no third-party SDKs.
 
@@ -10,7 +10,7 @@ If you choose to allow it, Coastwatch uses your device's location (While Using t
 
 ## What stays on your device
 
-Your favorite beaches, chosen beach, alert settings and downloaded forecasts are stored on your device (including in an App Group so the widgets and Siri can use them). Quake and low-tide alerts are local notifications scheduled on your device. Coastwatch does not use a push-notification server.
+Your favorite beaches, chosen beach and activity, alert settings and downloaded forecasts are stored on your device (including in an App Group so the widgets and Siri can use them). Quake and low-tide alerts are local notifications scheduled on your device. Coastwatch does not use a push-notification server.
 
 ## Network requests
 
@@ -20,6 +20,7 @@ To show conditions, the app requests public data from these services. The reques
 | --- | --- |
 | NOAA CO-OPS (`api.tidesandcurrents.noaa.gov`) | Tide predictions |
 | Open-Meteo (`marine-api.open-meteo.com`, `api.open-meteo.com`) | Waves, swell, wind and weather |
+| National Weather Service (`api.weather.gov`) | Weather alerts and rip current risk |
 | USGS (`earthquake.usgs.gov`) | Earthquakes |
 | GitHub (`raw.githubusercontent.com`) | A small public feature-flag file, including a switch that can pause alerts |
 

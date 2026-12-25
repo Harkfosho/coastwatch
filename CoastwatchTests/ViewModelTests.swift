@@ -68,9 +68,11 @@ struct BeachListViewModelTests {
 struct BeachDetailViewModelTests {
     let clock = FixedDateProvider(Fixtures.referenceDate)
 
-    private func makeViewModel(http: any HTTPClient, flags: FeatureFlagStore = makeFlags()) -> BeachDetailViewModel {
+    private func makeViewModel(http: any HTTPClient, flags: FeatureFlagStore = makeFlags(),
+                               activities: ActivityStore = ActivityStore(defaults: freshDefaults())) -> BeachDetailViewModel {
         let services = CoastwatchServices(http: http, cache: InMemoryCacheStore(), clock: clock)
-        return BeachDetailViewModel(beach: BeachCatalog.defaultBeach, service: services.forecast, flags: flags, clock: clock)
+        return BeachDetailViewModel(beach: BeachCatalog.defaultBeach, service: services.forecast, flags: flags,
+                                    activities: activities, clock: clock)
     }
 
     @Test("Loads tides, conditions and a score from all three sources")
@@ -100,6 +102,86 @@ struct BeachDetailViewModelTests {
         #expect(http.requestCount == afterFirst)
         await viewModel.refresh()
         #expect(http.requestCount == afterFirst * 2)
+    }
+
+    @Test("Choosing an activity rescores without loading, and is saved")
+    func activity() async {
+        let defaults = freshDefaults()
+        let http = CountingFixtureClient()
+        let viewModel = makeViewModel(http: http, activities: ActivityStore(defaults: defaults))
+        await viewModel.loadIfNeeded()
+        let walking = viewModel.daylightScores
+        let requests = http.requestCount
+
+        viewModel.select(.surf)
+
+        #expect(viewModel.report?.activity == .surf)
+        #expect(viewModel.daylightScores != walking)
+        #expect(http.requestCount == requests)
+        #expect(ActivityStore.stored(in: defaults) == .surf)
+    }
+
+    @Test("A best window that has already ended isn't recommended")
+    func finishedWindow() async throws {
+        func viewModel(at time: String) async -> BeachDetailViewModel {
+            let clock = FixedDateProvider(pacific(time))
+            let services = CoastwatchServices(http: FixtureHTTPClient(), cache: InMemoryCacheStore(), clock: clock)
+            let viewModel = BeachDetailViewModel(beach: BeachCatalog.defaultBeach, service: services.forecast, flags: makeFlags(),
+                                                 activities: ActivityStore(defaults: freshDefaults()), clock: clock)
+            await viewModel.loadIfNeeded()
+            return viewModel
+        }
+        let morning = try #require(await viewModel(at: "2026-12-06 06:00").bestWindow)
+        #expect(morning.end > pacific("2026-12-06 12:00"))
+        #expect(await viewModel(at: "2026-12-06 18:00").bestWindow == nil)
+    }
+
+    @Test("With the activities flag off, a saved choice is ignored")
+    func activitiesFlagOff() async {
+        let activities = ActivityStore(defaults: freshDefaults())
+        activities.select(.surf)
+        let viewModel = makeViewModel(http: FixtureHTTPClient(), flags: makeFlags([.activityModes: false]), activities: activities)
+        await viewModel.loadIfNeeded()
+        #expect(!viewModel.showsActivities)
+        #expect(viewModel.report?.activity == .walk)
+    }
+
+    @Test("A quiet day shows low rip current risk and keeps the score first")
+    func quietDay() async {
+        let viewModel = makeViewModel(http: FixtureHTTPClient())
+        await viewModel.loadIfNeeded()
+        #expect(viewModel.alerts.isEmpty)
+        #expect(viewModel.ripCurrentRisk == .low)
+        #expect(!viewModel.alertsAreUnverified)
+        #expect(!viewModel.safetyComesFirst)
+    }
+
+    @Test("Alerts move the safety card to the top, including ones that start later")
+    func hazards() async {
+        let viewModel = makeViewModel(http: HazardFixtureClient())
+        await viewModel.loadIfNeeded()
+        #expect(viewModel.alerts.map(\.event) == ["Coastal Flood Advisory", "High Surf Advisory"])
+        #expect(viewModel.safetyComesFirst)
+        // The recorded forecast is for 25-27 December, so on the 6th the risk is unknown, not low.
+        #expect(viewModel.ripCurrentRisk == nil)
+    }
+
+    @Test("When alerts can't be loaded the screen says so")
+    func alertsOutage() async {
+        let viewModel = makeViewModel(http: HazardFixtureClient(alertsFail: true))
+        await viewModel.loadIfNeeded()
+        #expect(viewModel.alertsAreUnverified)
+        #expect(viewModel.safetyComesFirst)
+        #expect(viewModel.currentScore != nil)
+    }
+
+    @Test("With the safety flag off, no safety information is shown")
+    func safetyFlagOff() async {
+        let viewModel = makeViewModel(http: HazardFixtureClient(), flags: makeFlags([.safetyAlerts: false]))
+        await viewModel.loadIfNeeded()
+        #expect(!viewModel.showsSafety)
+        #expect(viewModel.alerts.isEmpty)
+        #expect(!viewModel.alertsAreUnverified)
     }
 
     @Test("With the score flag off, no score or window is shown")
@@ -146,7 +228,7 @@ struct LowTideCountdownTests {
         let clock = FixedDateProvider(pacific(time))
         let services = CoastwatchServices(http: FixtureHTTPClient(), cache: InMemoryCacheStore(), clock: clock)
         let viewModel = BeachDetailViewModel(beach: BeachCatalog.defaultBeach, service: services.forecast, flags: flags,
-                                             clock: clock, liveActivities: activities)
+                                             activities: ActivityStore(defaults: freshDefaults()), clock: clock, liveActivities: activities)
         await viewModel.loadIfNeeded()
         return viewModel
     }

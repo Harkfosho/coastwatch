@@ -152,6 +152,9 @@ struct SettingsView: View {
             Link(destination: URL(string: "https://open-meteo.com")!) {
                 Label("Open-Meteo (CC BY 4.0)", systemImage: "cloud.sun")
             }
+            Link(destination: SafetyCard.weatherServiceURL) {
+                Label("National Weather Service San Diego", systemImage: "exclamationmark.shield")
+            }
             Link(destination: URL(string: "https://earthquake.usgs.gov")!) {
                 Label("USGS Earthquake Hazards Program", systemImage: "waveform.path.ecg")
             }
@@ -172,6 +175,8 @@ extension FeatureFlag {
         case .nearestBeach: "Sort by nearest beach"
         case .lowTideAlerts: "Low-tide alerts"
         case .lowTideLiveActivity: "Low-tide countdown"
+        case .safetyAlerts: "Safety alerts"
+        case .activityModes: "Activities"
         }
     }
 }

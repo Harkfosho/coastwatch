@@ -1,5 +1,6 @@
 import CoastwatchCore
 import SwiftUI
+import WidgetKit
 
 struct BeachDetailView: View {
     @State private var viewModel: BeachDetailViewModel
@@ -49,6 +50,12 @@ struct BeachDetailView: View {
     private var content: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
+                if viewModel.showsSafety && viewModel.safetyComesFirst { safetyCard }
+                if viewModel.showsActivities {
+                    ActivityPicker(selection: viewModel.activity) { viewModel.select($0) }
+                        // The widgets score for the same activity.
+                        .onChange(of: viewModel.activity) { WidgetCenter.shared.reloadAllTimelines() }
+                }
                 if viewModel.showsScore {
                     BeachWindowCard(
                         currentScore: viewModel.currentScore,
@@ -57,6 +64,7 @@ struct BeachDetailView: View {
                         now: viewModel.now
                     )
                 }
+                if viewModel.showsSafety && !viewModel.safetyComesFirst { safetyCard }
                 TideCard(viewModel: viewModel)
                 if viewModel.showsLowTideCountdown {
                     LowTideCountdownButton(viewModel: viewModel)
@@ -75,6 +83,11 @@ struct BeachDetailView: View {
         .accessibilityIdentifier("beachDetail")
     }
 
+    private var safetyCard: some View {
+        SafetyCard(alerts: viewModel.alerts, ripCurrentRisk: viewModel.ripCurrentRisk,
+                   isUnverified: viewModel.alertsAreUnverified, now: viewModel.now)
+    }
+
     private var footer: some View {
         VStack(alignment: .leading, spacing: 6) {
             if let freshness = viewModel.freshness {
@@ -84,6 +97,9 @@ struct BeachDetailView: View {
                 .accessibilityIdentifier("freshness")
             }
             Text("Tides from NOAA station \(viewModel.beach.tideStation.name). Marine and weather data by Open-Meteo.com. Not for navigation or safety decisions.")
+            if viewModel.showsSafety {
+                Text("Alerts and rip current risk from the National Weather Service.")
+            }
         }
         .font(.footnote)
         .foregroundStyle(.secondary)
@@ -151,7 +167,8 @@ struct Card<Content: View>: View {
     NavigationStack {
         BeachDetailView(
             viewModel: BeachDetailViewModel(beach: BeachCatalog.defaultBeach, service: environment.services.forecast,
-                                            flags: environment.flags, clock: environment.services.clock),
+                                            flags: environment.flags, activities: environment.activities,
+                                            clock: environment.services.clock),
             favorites: environment.favorites
         )
     }

@@ -14,6 +14,7 @@ final class BeachDetailViewModel {
 
     private let service: BeachForecastService
     private let flags: FeatureFlagStore
+    private let activities: ActivityStore
     private let clock: any DateProviding
     private let liveActivities: (any LiveActivityControlling)?
 
@@ -24,11 +25,13 @@ final class BeachDetailViewModel {
         case disabled, tooFarAway, failed
     }
 
-    init(beach: Beach, service: BeachForecastService, flags: FeatureFlagStore, clock: any DateProviding,
+    init(beach: Beach, service: BeachForecastService, flags: FeatureFlagStore, activities: ActivityStore,
+         clock: any DateProviding,
          liveActivities: (any LiveActivityControlling)? = nil) {
         self.beach = beach
         self.service = service
         self.flags = flags
+        self.activities = activities
         self.clock = clock
         self.liveActivities = liveActivities
         self.isTrackingLowTide = liveActivities?.isTrackingLowTide(beachID: beach.id) ?? false
@@ -41,17 +44,42 @@ final class BeachDetailViewModel {
     func loadIfNeeded() async {
         guard state.isIdle else { return }
         state = .loading
-        apply(await service.report(for: beach))
+        await load(.returnCacheElseLoad)
     }
 
     func refresh() async {
-        apply(await service.report(for: beach, policy: .reloadIgnoringCache))
+        await load(.reloadIgnoringCache)
     }
 
     func retry() async {
         state = .loading
-        apply(await service.report(for: beach, policy: .reloadIgnoringCache))
+        await load(.reloadIgnoringCache)
     }
+
+    private func load(_ policy: RefreshPolicy) async {
+        let report = await service.report(for: beach, activity: activity, includesSafety: showsSafety, policy: policy)
+        // The activity may have changed while loading.
+        apply(report.activity == activity ? report : report.rescored(for: activity))
+    }
+
+    // MARK: - Activity
+
+    var showsActivities: Bool { showsScore && flags.isEnabled(.activityModes) }
+    var activity: BeachActivity { showsActivities ? activities.activity : .walk }
+
+    func select(_ activity: BeachActivity) {
+        activities.select(activity)
+        if let report { state = .loaded(report.rescored(for: activity)) }
+    }
+
+    // MARK: - Safety
+
+    var showsSafety: Bool { flags.isEnabled(.safetyAlerts) }
+    var alerts: [HazardAlert] { report?.alerts(notEndedBy: now) ?? [] }
+    var ripCurrentRisk: RipCurrentRisk? { report?.ripCurrentRisk(at: now) }
+    var alertsAreUnverified: Bool { report?.alertsAreUnverified ?? false }
+    /// Something to read before the score, so the card goes first.
+    var safetyComesFirst: Bool { !alerts.isEmpty || ripCurrentRisk == .high || alertsAreUnverified }
 
     /// Tides are the core of the screen: without them (and with nothing else) show the error.
     private func apply(_ report: BeachReport) {
@@ -73,7 +101,12 @@ final class BeachDetailViewModel {
 
     var currentConditions: HourlyConditions? { report?.conditions(at: now) }
     var currentScore: HourScore? { showsScore ? report?.score(at: now) : nil }
-    var bestWindow: BeachWindow? { showsScore ? report?.bestWindow : nil }
+    /// Skips windows that are already over, like the widget and Siri. Alerts that have ended leave
+    /// the feed, so earlier hours can also look better than they were.
+    var bestWindow: BeachWindow? {
+        guard showsScore, let report else { return nil }
+        return BeachWindowScorer(activity: report.activity).bestWindow(in: report.scores, notBefore: now)
+    }
     var daylightScores: [HourScore] { report?.scores.filter { !$0.factors.contains(.dark) } ?? [] }
     var conditionsUnavailable: Bool {
         guard let report else { return false }

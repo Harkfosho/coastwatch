@@ -118,8 +118,11 @@ public struct WeatherHour: Codable, Hashable, Sendable {
     public let time: Date
     public let airTemperatureCelsius: Double?
     public let windSpeedKph: Double?
+    /// Added in 1.1. Optional so cache entries written without it still decode.
+    public let uvIndex: Double?
 
-    public init(time: Date, airTemperatureCelsius: Double?, windSpeedKph: Double?) {
+    public init(time: Date, airTemperatureCelsius: Double?, windSpeedKph: Double?, uvIndex: Double? = nil) {
+        self.uvIndex = uvIndex
         self.time = time
         self.airTemperatureCelsius = airTemperatureCelsius
         self.windSpeedKph = windSpeedKph

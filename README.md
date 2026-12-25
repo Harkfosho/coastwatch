@@ -14,6 +14,8 @@ Coastwatch pulls NOAA tides, Open-Meteo waves and weather, and USGS earthquakes 
 ## Features
 
 - **Beach score and best window.** Every daylight hour is scored from tide, waves and wind, for example "Best today: 9 AM–5 PM · Low tide · Light wind".
+- **Five activities.** Score a beach for walking, swimming, surfing, tide pools or a family day. Surfers and swimmers want opposite waves, so each has its own ranges.
+- **Safety first.** National Weather Service alerts and rip current risk appear on the beach screen and limit the score, so a dangerous hour is never the "best window" for swimming.
 - **Swell.** Height, period and compass direction, with a fallback to overall wave height when swell is missing.
 - **Interactive tide chart.** Scrub the curve, with night shading, a highlighted best window, labelled highs and lows, and a VoiceOver Audio Graph.
 - **Earthquakes near San Diego.** List or map, filter by magnitude and time, open any quake for details.
@@ -36,6 +38,7 @@ A local Swift package (`CoastwatchKit`) owns models, networking, caching, scorin
 
 - Tides: [NOAA CO-OPS](https://tidesandcurrents.noaa.gov), public domain.
 - Marine and weather forecasts: [Open-Meteo.com](https://open-meteo.com), licensed under CC BY 4.0.
+- Alerts and rip current risk: [National Weather Service](https://www.weather.gov/sgx/), public domain.
 - Earthquakes: [USGS Earthquake Hazards Program](https://earthquake.usgs.gov), public domain.
 
 ## Disclaimer

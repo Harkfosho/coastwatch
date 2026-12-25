@@ -66,6 +66,12 @@ struct BeachWindowCard: View {
                         .font(.title3.weight(.semibold))
                 }
             }
+            if currentScore?.factors.contains(.safetyAlert) == true {
+                Label("Limited by a safety alert", systemImage: "exclamationmark.triangle.fill")
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(.orange)
+                    .accessibilityIdentifier("scoreLimited")
+            }
             if let bestWindow {
                 Text("Best today: \(Format.timeRange(bestWindow.start, bestWindow.end))")
                     .font(.body.weight(.medium))
@@ -75,13 +81,22 @@ struct BeachWindowCard: View {
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }
+            } else if daylightScores.isEmpty {
+                Text("There isn't enough data to score this activity right now.")
+                    .font(.body.weight(.medium))
             } else {
-                Text("No great window today.")
+                Text("No great window left today.")
                     .font(.body.weight(.medium))
                     .accessibilityIdentifier("bestWindow")
-                Text("Waves, wind or tide stay outside the comfortable range.")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                Group {
+                    if daylightScores.contains(where: { $0.factors.contains(.safetyAlert) }) {
+                        Text("A safety alert affects this activity today.")
+                    } else {
+                        Text("Conditions stay outside the good range for this activity.")
+                    }
+                }
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
             }
         }
     }
