@@ -2,6 +2,9 @@ import CoastwatchCore
 import Foundation
 
 /// Serves API responses recorded on 6 Dec 2026, so tests, previews and UI tests never hit the network.
+/// Days after 7 Dec, and the chance of rain, were fetched on 26 Dec 2026 for the same dates.
+/// The two National Weather Service responses for that day are hand-written in the recorded format;
+/// `nws-alerts-high-surf` and `nws-surf-zone-high` are real, recorded on 25 Dec 2026 during a High Surf Advisory.
 public struct FixtureHTTPClient: HTTPClient {
     public enum FixtureError: Error, Equatable {
         case noFixture(String)
@@ -31,6 +34,8 @@ public struct FixtureHTTPClient: HTTPClient {
             return "open-meteo-marine"
         case "api.open-meteo.com":
             return "open-meteo-forecast"
+        case "api.weather.gov":
+            return url.path().contains("/alerts/") ? "nws-alerts" : "nws-surf-zone"
         case "earthquake.usgs.gov":
             return "usgs-quakes"
         default:

@@ -11,6 +11,7 @@ final class AppEnvironment {
     let services: CoastwatchServices
     let flags: FeatureFlagStore
     let favorites: FavoritesStore
+    let activities: ActivityStore
     let location: any LocationProviding
     let notifications: any NotificationPosting
     let alertPreferences: QuakeAlertPreferences
@@ -35,6 +36,7 @@ final class AppEnvironment {
         self.services = services
         self.flags = FeatureFlagStore(resolver: resolver)
         self.favorites = FavoritesStore(defaults: defaults)
+        self.activities = ActivityStore(defaults: defaults)
         self.location = location
         self.notifications = notifications
         self.alertPreferences = QuakeAlertPreferences(defaults: defaults)

@@ -29,6 +29,8 @@ struct TideEntry: TimelineEntry {
     let tides: TideForecast?
     let score: HourScore?
     let bestWindow: BeachWindow?
+    /// The activity being scored, when the user can choose one.
+    var activity: BeachActivity?
 
     var nextExtreme: TideExtreme? { tides?.nextExtreme(after: date) }
     var todaysPoints: [TidePoint] { tides?.points(onDayContaining: date) ?? [] }
@@ -65,8 +67,11 @@ struct TideTimelineProvider: AppIntentTimelineProvider {
     /// One entry now and one at the start of each of the next few hours, from a single report.
     static func entries(for beach: Beach) async -> [TideEntry] {
         let services = CoastwatchServices.live()
-        let report = await services.forecast.report(for: beach)
-        let showsScore = FeatureFlagResolver.shared.isEnabled(.beachWindowScore)
+        let flags = FeatureFlagResolver.shared
+        let showsScore = flags.isEnabled(.beachWindowScore)
+        let activity = flags.isEnabled(.activityModes) ? ActivityStore.stored(in: AppGroup.userDefaults) : nil
+        let report = await services.forecast.report(for: beach, activity: activity ?? .walk,
+                                                    includesSafety: flags.isEnabled(.safetyAlerts))
         let tides = try? report.tides.get().value
         let scorer = BeachWindowScorer()
 
@@ -81,7 +86,8 @@ struct TideTimelineProvider: AppIntentTimelineProvider {
                 beach: beach,
                 tides: tides,
                 score: showsScore ? report.score(at: date) : nil,
-                bestWindow: showsScore ? scorer.bestWindow(in: report.scores, notBefore: date) : nil
+                bestWindow: showsScore ? scorer.bestWindow(in: report.scores, notBefore: date) : nil,
+                activity: showsScore ? activity : nil
             )
         }
     }
@@ -167,9 +173,12 @@ struct TideWidgetView: View {
                 nextTide
                 Spacer(minLength: 0)
                 if let window = entry.bestWindow {
-                    Text("Best \(Format.timeRange(window.start, window.end))")
-                        .font(.caption.weight(.medium))
-                        .foregroundStyle(.green)
+                    HStack(spacing: 4) {
+                        activityIcon
+                        Text("Best \(Format.timeRange(window.start, window.end))")
+                    }
+                    .font(.caption.weight(.medium))
+                    .foregroundStyle(.green)
                 } else if let score = entry.score, !score.factors.contains(.dark) {
                     scoreLabel(score)
                 }
@@ -252,12 +261,27 @@ struct TideWidgetView: View {
     private func scoreLabel(_ score: HourScore) -> some View {
         let rating = ScoreRating(score.value)
         return HStack(spacing: 4) {
-            Circle().fill(rating.color).frame(width: 8, height: 8)
+            if score.factors.contains(.safetyAlert) {
+                Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+            } else {
+                Circle().fill(rating.color).frame(width: 8, height: 8)
+            }
+            activityIcon
             Text("\(Text(rating.label)) · \(score.value)")
                 .font(.caption.weight(.medium))
         }
+        .font(.caption.weight(.medium))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("Beach score \(score.value), \(Text(rating.label))"))
+    }
+
+    /// Says what the score is for.
+    @ViewBuilder
+    private var activityIcon: some View {
+        if let activity = entry.activity {
+            Image(systemName: activity.symbolName)
+                .accessibilityLabel(Text(activity.label))
+        }
     }
 
     private var miniChart: some View {

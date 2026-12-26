@@ -9,18 +9,83 @@ import Testing
 struct BeachListViewModelTests {
     private func makeViewModel(
         flags: FeatureFlagStore = makeFlags(),
-        location: any LocationProviding = FixedLocationProvider(coordinate: Coordinate(latitude: 32.58, longitude: -117.12))
+        location: any LocationProviding = FixedLocationProvider(coordinate: Coordinate(latitude: 32.58, longitude: -117.12)),
+        http: any HTTPClient = FixtureHTTPClient(),
+        activities: ActivityStore = ActivityStore(defaults: freshDefaults())
     ) -> BeachListViewModel {
-        BeachListViewModel(favorites: FavoritesStore(defaults: freshDefaults()), flags: flags, location: location)
+        let services = CoastwatchServices(http: http, cache: InMemoryCacheStore(), clock: FixedDateProvider(Fixtures.referenceDate))
+        return BeachListViewModel(favorites: FavoritesStore(defaults: freshDefaults()), flags: flags, location: location,
+                                  activities: activities, service: services.forecast, clock: services.clock)
+    }
+
+    @Test("Ranks beaches after loading, and again for another activity without a request")
+    func ranking() async throws {
+        let http = CountingFixtureClient()
+        let viewModel = makeViewModel(http: http)
+        #expect(viewModel.ranking == nil)
+        await viewModel.loadRanking()
+        #expect(try #require(viewModel.ranking).picks.count == BeachCatalog.all.count)
+
+        let requests = http.requestCount
+        viewModel.select(.tidePools)
+        let pools = try #require(viewModel.ranking).picks
+        #expect(!pools.isEmpty)
+        #expect(pools.allSatisfy { $0.beach.amenities.tidePools })
+        #expect(http.requestCount == requests)
+    }
+
+    @Test("Offline with nothing saved, the ranking says data is missing")
+    func rankingOffline() async throws {
+        let viewModel = makeViewModel(http: OfflineHTTPClient())
+        await viewModel.loadRanking()
+        #expect(try #require(viewModel.ranking).isMissingData)
+    }
+
+    @Test("The ranking hides while searching, and loads nothing when its flag is off")
+    func rankingHidden() async {
+        let viewModel = makeViewModel()
+        #expect(viewModel.showsBestToday)
+        viewModel.searchText = "jolla"
+        #expect(!viewModel.showsBestToday)
+
+        let http = CountingFixtureClient()
+        let off = makeViewModel(flags: makeFlags([.bestBeachToday: false]), http: http)
+        await off.loadRanking()
+        #expect(!off.showsBestToday)
+        #expect(http.requestCount == 0)
     }
 
     @Test("Search matches name or neighbourhood, ignoring case")
     func search() {
         let viewModel = makeViewModel()
         viewModel.searchText = "la jolla"
-        #expect(viewModel.visibleBeaches.map(\.id) == ["la-jolla-shores", "windansea"])
+        #expect(viewModel.visibleBeaches.map(\.id) == ["la-jolla-shores", "la-jolla-cove", "windansea"])
         viewModel.searchText = "nowhere"
         #expect(viewModel.visibleBeaches.isEmpty)
+    }
+
+    @Test("Filters narrow the list and the ranking to beaches with every chosen feature")
+    func filters() async throws {
+        let viewModel = makeViewModel()
+        await viewModel.loadRanking()
+        viewModel.setFilter(.dogs, isOn: true)
+        viewModel.setFilter(.tidePools, isOn: true)
+        #expect(viewModel.visibleBeaches.map(\.id) == ["ocean-beach"])
+        #expect(try #require(viewModel.ranking).picks.map(\.beach.id) == ["ocean-beach"])
+
+        viewModel.searchText = "la jolla"
+        #expect(viewModel.visibleBeaches.isEmpty)
+        viewModel.searchText = ""
+        viewModel.clearFilters()
+        #expect(viewModel.visibleBeaches == BeachCatalog.all)
+    }
+
+    @Test("Equal beaches rank nearest first when sorted by distance")
+    func rankingTiesByDistance() async throws {
+        let viewModel = makeViewModel()
+        await viewModel.loadRanking()
+        await viewModel.toggleNearest()
+        #expect(try #require(viewModel.ranking).picks.first?.beach.id == "imperial-beach")
     }
 
     @Test("Favourites are listed separately")
@@ -42,7 +107,7 @@ struct BeachListViewModelTests {
 
         await viewModel.toggleNearest()
         #expect(viewModel.locationStatus == .idle)
-        #expect(viewModel.visibleBeaches.first?.id == "torrey-pines")
+        #expect(viewModel.visibleBeaches == BeachCatalog.all)
     }
 
     @Test("Denied permission is reported, not swallowed")
@@ -68,9 +133,20 @@ struct BeachListViewModelTests {
 struct BeachDetailViewModelTests {
     let clock = FixedDateProvider(Fixtures.referenceDate)
 
-    private func makeViewModel(http: any HTTPClient, flags: FeatureFlagStore = makeFlags()) -> BeachDetailViewModel {
+    private func makeViewModel(http: any HTTPClient, flags: FeatureFlagStore = makeFlags(),
+                               activities: ActivityStore = ActivityStore(defaults: freshDefaults())) -> BeachDetailViewModel {
         let services = CoastwatchServices(http: http, cache: InMemoryCacheStore(), clock: clock)
-        return BeachDetailViewModel(beach: BeachCatalog.defaultBeach, service: services.forecast, flags: flags, clock: clock)
+        return BeachDetailViewModel(beach: BeachCatalog.defaultBeach, service: services.forecast, flags: flags,
+                                    activities: activities, clock: clock)
+    }
+
+    @Test("Says when the beach doesn't suit the chosen activity")
+    func unsuitable() async {
+        let viewModel = makeViewModel(http: FixtureHTTPClient())
+        await viewModel.loadIfNeeded()
+        #expect(viewModel.unsuitableNote == nil)
+        viewModel.select(.tidePools)
+        #expect(viewModel.unsuitableNote != nil)
     }
 
     @Test("Loads tides, conditions and a score from all three sources")
@@ -100,6 +176,110 @@ struct BeachDetailViewModelTests {
         #expect(http.requestCount == afterFirst)
         await viewModel.refresh()
         #expect(http.requestCount == afterFirst * 2)
+    }
+
+    @Test("Choosing an activity rescores without loading, and is saved")
+    func activity() async {
+        let defaults = freshDefaults()
+        let http = CountingFixtureClient()
+        let viewModel = makeViewModel(http: http, activities: ActivityStore(defaults: defaults))
+        await viewModel.loadIfNeeded()
+        let walking = viewModel.daylightScores
+        let requests = http.requestCount
+
+        viewModel.select(.surf)
+
+        #expect(viewModel.report?.activity == .surf)
+        #expect(viewModel.daylightScores != walking)
+        #expect(http.requestCount == requests)
+        #expect(ActivityStore.stored(in: defaults) == .surf)
+    }
+
+    @Test("The week outlook follows the activity without a request, and marks no best day for an unsuitable one")
+    func weekOutlook() async {
+        let http = CountingFixtureClient()
+        let viewModel = makeViewModel(http: http)
+        #expect(viewModel.weekOutlook.isEmpty)
+        await viewModel.loadIfNeeded()
+        #expect(viewModel.showsWeekOutlook)
+        let walking = viewModel.weekOutlook
+        #expect(walking.count == 7)
+        #expect(viewModel.bestOutlookDay != nil)
+
+        let requests = http.requestCount
+        viewModel.select(.surf)
+        #expect(viewModel.weekOutlook != walking)
+        viewModel.select(.tidePools) // La Jolla Shores has none.
+        #expect(viewModel.bestOutlookDay == nil)
+        #expect(http.requestCount == requests)
+    }
+
+    @Test("The week outlook hides with its own flag or the score's", arguments: [FeatureFlag.weekOutlook, .beachWindowScore])
+    func weekOutlookFlag(_ flag: FeatureFlag) {
+        #expect(!makeViewModel(http: FixtureHTTPClient(), flags: makeFlags([flag: false])).showsWeekOutlook)
+    }
+
+    @Test("A best window that has already ended isn't recommended")
+    func finishedWindow() async throws {
+        func viewModel(at time: String) async -> BeachDetailViewModel {
+            let clock = FixedDateProvider(pacific(time))
+            let services = CoastwatchServices(http: FixtureHTTPClient(), cache: InMemoryCacheStore(), clock: clock)
+            let viewModel = BeachDetailViewModel(beach: BeachCatalog.defaultBeach, service: services.forecast, flags: makeFlags(),
+                                                 activities: ActivityStore(defaults: freshDefaults()), clock: clock)
+            await viewModel.loadIfNeeded()
+            return viewModel
+        }
+        let morning = try #require(await viewModel(at: "2026-12-06 06:00").bestWindow)
+        #expect(morning.end > pacific("2026-12-06 12:00"))
+        #expect(await viewModel(at: "2026-12-06 18:00").bestWindow == nil)
+    }
+
+    @Test("With the activities flag off, a saved choice is ignored")
+    func activitiesFlagOff() async {
+        let activities = ActivityStore(defaults: freshDefaults())
+        activities.select(.surf)
+        let viewModel = makeViewModel(http: FixtureHTTPClient(), flags: makeFlags([.activityModes: false]), activities: activities)
+        await viewModel.loadIfNeeded()
+        #expect(!viewModel.showsActivities)
+        #expect(viewModel.report?.activity == .walk)
+    }
+
+    @Test("A quiet day shows low rip current risk and keeps the score first")
+    func quietDay() async {
+        let viewModel = makeViewModel(http: FixtureHTTPClient())
+        await viewModel.loadIfNeeded()
+        #expect(viewModel.alerts.isEmpty)
+        #expect(viewModel.ripCurrentRisk == .low)
+        #expect(!viewModel.alertsAreUnverified)
+        #expect(!viewModel.safetyComesFirst)
+    }
+
+    @Test("Alerts move the safety card to the top, including ones that start later")
+    func hazards() async {
+        let viewModel = makeViewModel(http: HazardFixtureClient())
+        await viewModel.loadIfNeeded()
+        #expect(viewModel.alerts.map(\.event) == ["Coastal Flood Advisory", "High Surf Advisory"])
+        #expect(viewModel.safetyComesFirst)
+        // The recorded forecast is for 25-27 December, so on the 6th the risk is unknown, not low.
+        #expect(viewModel.ripCurrentRisk == nil)
+    }
+
+    @Test("When alerts can't be loaded the screen says so")
+    func alertsOutage() async {
+        let viewModel = makeViewModel(http: HazardFixtureClient(alertsFail: true))
+        await viewModel.loadIfNeeded()
+        #expect(viewModel.alertsAreUnverified)
+        #expect(viewModel.safetyComesFirst)
+        #expect(viewModel.currentScore != nil)
+    }
+
+    @Test("With the safety flag off, no safety information is shown")
+    func safetyFlagOff() async {
+        let viewModel = makeViewModel(http: HazardFixtureClient(), flags: makeFlags([.safetyAlerts: false]))
+        await viewModel.loadIfNeeded()
+        #expect(!viewModel.showsSafety)
+        #expect(viewModel.alerts.isEmpty)
+        #expect(!viewModel.alertsAreUnverified)
     }
 
     @Test("With the score flag off, no score or window is shown")
@@ -146,7 +326,7 @@ struct LowTideCountdownTests {
         let clock = FixedDateProvider(pacific(time))
         let services = CoastwatchServices(http: FixtureHTTPClient(), cache: InMemoryCacheStore(), clock: clock)
         let viewModel = BeachDetailViewModel(beach: BeachCatalog.defaultBeach, service: services.forecast, flags: flags,
-                                             clock: clock, liveActivities: activities)
+                                             activities: ActivityStore(defaults: freshDefaults()), clock: clock, liveActivities: activities)
         await viewModel.loadIfNeeded()
         return viewModel
     }

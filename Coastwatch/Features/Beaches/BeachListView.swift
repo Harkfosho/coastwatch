@@ -3,6 +3,7 @@ import SwiftUI
 
 struct BeachListView: View {
     @Bindable var viewModel: BeachListViewModel
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         List {
@@ -13,23 +14,43 @@ struct BeachListView: View {
                         .foregroundStyle(.secondary)
                 }
             }
+            if viewModel.showsBestToday { BestTodaySection(viewModel: viewModel) }
             if !viewModel.favoriteBeaches.isEmpty {
                 Section("Favorites") {
                     ForEach(viewModel.favoriteBeaches) { row(for: $0) }
                 }
             }
-            Section(viewModel.isSortedByDistance ? "Nearest first" : "San Diego, north to south") {
-                ForEach(viewModel.otherBeaches) { row(for: $0) }
+            if !viewModel.otherBeaches.isEmpty {
+                Section(viewModel.isSortedByDistance ? "Nearest first" : "San Diego, north to south") {
+                    ForEach(viewModel.otherBeaches) { row(for: $0) }
+                }
             }
         }
         .overlay {
             if viewModel.visibleBeaches.isEmpty {
-                ContentUnavailableView.search(text: viewModel.searchText)
+                if viewModel.filters.isEmpty {
+                    ContentUnavailableView.search(text: viewModel.searchText)
+                } else {
+                    ContentUnavailableView {
+                        Label("No Matching Beaches", systemImage: "line.3.horizontal.decrease")
+                    } actions: {
+                        Button("Clear Filters") { viewModel.clearFilters() }
+                    }
+                }
             }
         }
         .navigationTitle("Beaches")
+        .task { await viewModel.loadRanking() }
+        .refreshable { await viewModel.refresh() }
+        .onChange(of: scenePhase) { _, phase in
+            // The app can come back hours later with this screen still open.
+            if phase == .active { Task { await viewModel.loadRanking() } }
+        }
         .searchable(text: $viewModel.searchText, prompt: Text("Search beaches"))
         .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                filterMenu
+            }
             if viewModel.isNearestAvailable {
                 ToolbarItem(placement: .topBarTrailing) {
                     nearestButton
@@ -48,6 +69,28 @@ struct BeachListView: View {
             )
         }
         .accessibilityIdentifier("beachRow.\(beach.id)")
+    }
+
+    private var filterMenu: some View {
+        Menu {
+            ForEach(BeachFeature.allCases) { feature in
+                Toggle(isOn: Binding(
+                    get: { viewModel.filters.contains(feature) },
+                    set: { viewModel.setFilter(feature, isOn: $0) }
+                )) {
+                    Label { Text(feature.label) } icon: { Image(systemName: feature.symbolName) }
+                }
+            }
+            if !viewModel.filters.isEmpty {
+                Divider()
+                Button("Clear Filters", systemImage: "xmark") { viewModel.clearFilters() }
+            }
+        } label: {
+            Label("Filter beaches", systemImage: viewModel.filters.isEmpty
+                ? "line.3.horizontal.decrease.circle" : "line.3.horizontal.decrease.circle.fill")
+        }
+        .accessibilityValue(viewModel.filters.isEmpty ? Text("Off") : Text("On"))
+        .accessibilityIdentifier("filterMenu")
     }
 
     @ViewBuilder
@@ -117,6 +160,8 @@ struct BeachRow: View {
 #Preview {
     let environment = AppEnvironment.preview()
     NavigationStack {
-        BeachListView(viewModel: BeachListViewModel(favorites: environment.favorites, flags: environment.flags, location: environment.location))
+        BeachListView(viewModel: BeachListViewModel(
+            favorites: environment.favorites, flags: environment.flags, location: environment.location,
+            activities: environment.activities, service: environment.services.forecast, clock: environment.services.clock))
     }
 }

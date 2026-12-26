@@ -5,5 +5,9 @@
   "nearestBeach": true,
   "lowTideAlerts": true,
   "lowTideLiveActivity": true,
+  "safetyAlerts": true,
+  "activityModes": true,
+  "bestBeachToday": true,
+  "weekOutlook": true,
   "alertsKillSwitch": false
 }

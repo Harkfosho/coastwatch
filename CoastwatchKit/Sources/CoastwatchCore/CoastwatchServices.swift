@@ -9,6 +9,7 @@ public struct CoastwatchServices: Sendable {
     public let marine: any MarineRepository
     public let weather: any WeatherRepository
     public let quakes: any QuakeRepository
+    public let safety: any SafetyRepository
     public let forecast: BeachForecastService
 
     public init(http: any HTTPClient, cache: any CacheStore, clock: any DateProviding) {
@@ -19,7 +20,8 @@ public struct CoastwatchServices: Sendable {
         self.marine = OpenMeteoMarineRepository(http: http, loader: loader)
         self.weather = OpenMeteoWeatherRepository(http: http, loader: loader)
         self.quakes = USGSQuakeRepository(http: http, loader: loader)
-        self.forecast = BeachForecastService(tides: tides, marine: marine, weather: weather, clock: clock)
+        self.safety = NWSSafetyRepository(http: http, loader: loader)
+        self.forecast = BeachForecastService(tides: tides, marine: marine, weather: weather, safety: safety, clock: clock)
     }
 
     /// Real network, disk cache in the App Group container, real clock.

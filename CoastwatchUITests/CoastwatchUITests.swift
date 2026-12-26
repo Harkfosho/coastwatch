@@ -22,13 +22,27 @@ final class CoastwatchUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Conditions now"].exists)
     }
 
+    func testBeachDetailShowsTheNextSevenDays() {
+        launch()
+        openBeach("la-jolla-shores")
+
+        let days = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'outlook.'"))
+        XCTAssertTrue(element("outlook.20261207").waitForExistence(timeout: 10))
+        XCTAssertTrue(element("outlook.20261213").exists)
+        XCTAssertEqual(days.count, 7)
+    }
+
     func testFavoritingMovesBeachIntoFavoritesSection() {
         launch()
         XCTAssertFalse(app.staticTexts["Favorites"].exists)
 
-        app.buttons["favorite.coronado"].tap()
+        let star = app.buttons["favorite.coronado"]
+        scrollTo(star)
+        star.tap()
+        let favorites = app.staticTexts["Favorites"]
+        for _ in 0..<8 where !favorites.exists { app.swipeDown() }
 
-        XCTAssertTrue(app.staticTexts["Favorites"].waitForExistence(timeout: 3))
+        XCTAssertTrue(favorites.waitForExistence(timeout: 3))
         XCTAssertEqual(app.buttons["favorite.coronado"].label, "Remove Coronado from favorites")
     }
 
@@ -39,6 +53,17 @@ final class CoastwatchUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Nearest first"].waitForExistence(timeout: 5))
         let firstRow = app.collectionViews.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'beachRow.'")).firstMatch
         XCTAssertEqual(firstRow.identifier, "beachRow.imperial-beach")
+    }
+
+    func testFilteringShowsOnlyMatchingBeaches() {
+        launch()
+        XCTAssertTrue(app.buttons["bestBeach.1"].waitForExistence(timeout: 10))
+        app.buttons["filterMenu"].tap()
+        app.buttons["Tide pools"].firstMatch.tap()
+
+        let rows = app.collectionViews.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'beachRow.'"))
+        XCTAssertTrue(app.buttons["beachRow.ocean-beach"].waitForExistence(timeout: 5))
+        XCTAssertEqual(rows.count, 3)
     }
 
     func testQuakesListOpensDetail() {
@@ -72,6 +97,29 @@ final class CoastwatchUITests: XCTestCase {
         XCTAssertFalse(element("beachScoreCard").exists)
     }
 
+    func testBestTodayOpensTheTopBeach() {
+        launch()
+        let top = app.buttons["bestBeach.1"]
+        XCTAssertTrue(top.waitForExistence(timeout: 10))
+        top.tap()
+        XCTAssertTrue(element("beachDetail").waitForExistence(timeout: 5))
+    }
+
+    func testChoosingAnActivityKeepsItForTheNextBeach() {
+        launch()
+        openBeach("la-jolla-shores")
+        XCTAssertTrue(element("safetyCard").waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["activity.walk"].isSelected)
+
+        app.buttons["activity.swim"].tap()
+        XCTAssertTrue(app.buttons["activity.swim"].isSelected)
+
+        app.navigationBars.buttons.firstMatch.tap()
+        openBeach("coronado")
+        XCTAssertTrue(app.buttons["activity.swim"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["activity.swim"].isSelected)
+    }
+
     func testSpanishLocalization() {
         launch(["-AppleLanguages", "(es)", "-AppleLocale", "es_MX"])
 
@@ -79,6 +127,7 @@ final class CoastwatchUITests: XCTestCase {
         XCTAssertTrue(app.tabBars.buttons["Sismos"].exists)
         openBeach("la-jolla-shores")
         XCTAssertTrue(app.staticTexts["Condiciones ahora"].waitForExistence(timeout: 10))
+        XCTAssertEqual(app.buttons["activity.swim"].label, "Nadar")
     }
 
     /// Taps a beach row and waits for its detail screen. A tap that lands while a tab
@@ -86,6 +135,7 @@ final class CoastwatchUITests: XCTestCase {
     /// and taps once more if the detail screen hasn't appeared.
     private func openBeach(_ id: String, file: StaticString = #filePath, line: UInt = #line) {
         let row = app.buttons["beachRow.\(id)"]
+        scrollTo(row)
         let hittable = expectation(for: NSPredicate(format: "isHittable == true"), evaluatedWith: row)
         wait(for: [hittable], timeout: 5)
         row.tap()
@@ -96,16 +146,26 @@ final class CoastwatchUITests: XCTestCase {
         XCTAssertTrue(detail.waitForExistence(timeout: 5), "Beach detail for \(id) did not open", file: file, line: line)
     }
 
+    /// The list only creates rows near the screen, so scroll until this one can be tapped.
+    private func scrollTo(_ target: XCUIElement) {
+        XCTAssertTrue(app.collectionViews.firstMatch.waitForExistence(timeout: 5))
+        // Wait for the ranking, which moves the rows below it when it arrives.
+        _ = app.buttons["bestBeach.1"].waitForExistence(timeout: 5)
+        for _ in 0..<8 where !(target.exists && target.isHittable) { app.swipeUp() }
+    }
+
     /// Turns a switch off and confirms it changed. Like a row tap, a switch tap that lands while
-    /// the tab switch is still settling can be dropped, so it taps once more if the value hasn't changed.
+    /// the tab switch is still settling can be dropped, so it taps once more if the switch is still on.
+    /// Slow machines can take seconds to report a tap that did land, and a second tap would undo it.
     private func turnOff(_ toggle: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
         XCTAssertTrue(toggle.waitForExistence(timeout: 3), file: file, line: line)
         let off = NSPredicate(format: "value == '0'")
         toggle.switches.firstMatch.tap()
-        if XCTWaiter.wait(for: [expectation(for: off, evaluatedWith: toggle)], timeout: 2) != .completed {
+        if XCTWaiter.wait(for: [expectation(for: off, evaluatedWith: toggle)], timeout: 10) != .completed,
+           toggle.value as? String == "1" {
             toggle.switches.firstMatch.tap()
         }
-        wait(for: [expectation(for: off, evaluatedWith: toggle)], timeout: 3)
+        wait(for: [expectation(for: off, evaluatedWith: toggle)], timeout: 10)
     }
 
     private func element(_ identifier: String) -> XCUIElement {

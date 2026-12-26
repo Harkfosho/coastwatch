@@ -56,6 +56,30 @@ public final class FavoritesStore {
     }
 }
 
+/// The activity to score beaches for, in shared defaults so the widget and Siri use it too.
+@MainActor
+@Observable
+public final class ActivityStore {
+    public nonisolated static let key = "selectedActivity"
+
+    public private(set) var activity: BeachActivity
+    @ObservationIgnored private let defaults: UserDefaults
+
+    public init(defaults: UserDefaults) {
+        self.defaults = defaults
+        self.activity = Self.stored(in: defaults)
+    }
+
+    public func select(_ activity: BeachActivity) {
+        self.activity = activity
+        defaults.set(activity.rawValue, forKey: Self.key)
+    }
+
+    public nonisolated static func stored(in defaults: UserDefaults) -> BeachActivity {
+        defaults.string(forKey: key).flatMap(BeachActivity.init) ?? .walk
+    }
+}
+
 /// Quake alert preferences and the IDs already notified, so a quake never alerts twice.
 public struct QuakeAlertPreferences: Sendable {
     private static let settingsKey = "quakeAlertSettings"

@@ -45,3 +45,13 @@ func pacific(_ text: String) -> Date {
 func makeTemporaryDirectory() -> URL {
     FileManager.default.temporaryDirectory.appending(path: "CoastwatchTests-\(UUID().uuidString)", directoryHint: .isDirectory)
 }
+
+/// A Boolean a test can change while a stub reads it.
+final class MutableFlag: Sendable {
+    private let state: Mutex<Bool>
+    init(_ value: Bool) { state = Mutex(value) }
+    var value: Bool {
+        get { state.withLock { $0 } }
+        set { state.withLock { $0 = newValue } }
+    }
+}

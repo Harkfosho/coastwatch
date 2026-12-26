@@ -4,6 +4,9 @@ import Foundation
 public enum PacificTime {
     public static let timeZone: TimeZone = TimeZone(identifier: "America/Los_Angeles") ?? .current
 
+    /// Days to request from every forecast source: today plus the seven in the outlook.
+    static let forecastDays = 8
+
     public static var calendar: Calendar {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = timeZone

@@ -15,6 +15,14 @@ public enum FeatureFlag: String, CaseIterable, Codable, Sendable {
     case lowTideAlerts
     /// The "Count down to low tide" Live Activity on the beach screen.
     case lowTideLiveActivity
+    /// Weather Service alerts and rip current risk, shown on the beach screen and limiting the score.
+    case safetyAlerts
+    /// Choosing an activity to score for. Off means everyone gets the walking score.
+    case activityModes
+    /// The "Best today" ranking on the Beaches screen, which loads every beach.
+    case bestBeachToday
+    /// The "Next 7 days" card on the beach screen.
+    case weekOutlook
 
     /// Used when the flag source does not mention the flag.
     public var fallbackValue: Bool { true }

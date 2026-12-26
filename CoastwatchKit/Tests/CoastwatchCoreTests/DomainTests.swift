@@ -345,6 +345,20 @@ struct BeachCatalogTests {
         #expect(abs(Coordinate.sanDiego.distanceKilometers(to: la) - 179) < 1)
     }
 
+    @Test("The catalog runs north to south along the San Diego County coast")
+    func catalogOrder() {
+        let latitudes = BeachCatalog.all.map(\.coordinate.latitude)
+        #expect(latitudes == latitudes.sorted(by: >))
+        #expect(BeachCatalog.all.allSatisfy { Coordinate.sanDiego.distanceKilometers(to: $0.coordinate) < 65 })
+    }
+
+    @Test("Dogs count as allowed only where an official rule says so")
+    func dogs() throws {
+        #expect(try #require(BeachCatalog.beach(id: "del-mar")).has(.dogs))
+        #expect(!(try #require(BeachCatalog.beach(id: "torrey-pines")).has(.dogs)))
+        #expect(!(try #require(BeachCatalog.beach(id: "moonlight")).has(.dogs))) // Unconfirmed.
+    }
+
     @Test("Every beach has a unique ID and the favourite fallback is La Jolla Shores")
     @MainActor
     func favorites() throws {

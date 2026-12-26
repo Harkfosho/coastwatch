@@ -21,6 +21,8 @@ struct ConditionsCard: View {
                          detail: conditions?.wavePeriodSeconds.map { String(localized: "every \(Format.seconds($0))") })
                     swellTile
                     tile("Wind", "wind", conditions?.windSpeedKph.map(Format.windSpeed))
+                    tile("UV index", "sun.max.trianglebadge.exclamationmark", conditions?.uvIndex.map(Format.uvIndex),
+                         detail: conditions?.uvIndex.map { String(localized: UVLevel($0).label) })
                     tile("Sunrise", "sunrise", sunTimes.map { Format.time($0.sunrise) })
                     tile("Sunset", "sunset", sunTimes.map { Format.time($0.sunset) })
                 }

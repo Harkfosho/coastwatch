@@ -20,6 +20,18 @@ enum Format {
             .formatted(.measurement(width: .abbreviated, usage: .asProvided, numberFormatStyle: .number.precision(.fractionLength(1))))
     }
 
+    /// "2.9–3.6 ft", or one height when both ends round to the same number.
+    static func heightRange(_ meters: ClosedRange<Double>) -> String {
+        let low = displayHeight(meters.lowerBound).formatted(.number.precision(.fractionLength(1)))
+        let high = displayHeight(meters.upperBound).formatted(.number.precision(.fractionLength(1)))
+        return low == high ? height(meters.upperBound) : "\(low)–\(height(meters.upperBound))"
+    }
+
+    /// "40%" for 40.
+    static func percent(_ value: Double) -> String {
+        (value / 100).formatted(.percent.precision(.fractionLength(0)))
+    }
+
     static func temperature(_ celsius: Double) -> String {
         Measurement(value: celsius, unit: UnitTemperature.celsius)
             .formatted(.measurement(width: .narrow, usage: .weather, numberFormatStyle: .number.precision(.fractionLength(0))))
@@ -69,6 +81,13 @@ enum Format {
         return date.formatted(style)
     }
 
+    /// "Mon, Dec 7"
+    static func weekdayAndDate(_ date: Date) -> String {
+        var style = Date.FormatStyle.dateTime.weekday(.abbreviated).month(.abbreviated).day()
+        style.timeZone = PacificTime.timeZone
+        return date.formatted(style)
+    }
+
     /// "2 hr. ago", measured from the injected clock rather than the wall clock.
     static func relative(_ date: Date, to now: Date) -> String {
         let formatter = RelativeDateTimeFormatter()
@@ -80,6 +99,10 @@ enum Format {
     /// "WSW" for a bearing the swell comes from.
     static func compass(_ degrees: Double) -> String? {
         CompassPoint(degrees: degrees).map { String(localized: $0.abbreviation) }
+    }
+
+    static func uvIndex(_ value: Double) -> String {
+        value.formatted(.number.precision(.fractionLength(0)))
     }
 
     static func magnitude(_ value: Double) -> String {
@@ -135,6 +158,96 @@ extension ScoreFactor {
         case .bigWaves: "Big waves"
         case .strongWind: "Strong wind"
         case .dark: "After dark"
+        case .goodSurf: "Good surf"
+        case .longPeriod: "Long-period swell"
+        case .warmWater: "Warm water"
+        case .smallSurf: "Small surf"
+        case .coldWater: "Cold water"
+        case .highUV: "High UV"
+        case .safetyAlert: "Safety alert"
+        }
+    }
+}
+
+extension BeachActivity {
+    var label: LocalizedStringResource {
+        switch self {
+        case .walk: "Walk"
+        case .swim: "Swim"
+        case .surf: "Surf"
+        case .tidePools: "Tide pools"
+        case .family: "Family"
+        }
+    }
+
+    var symbolName: String {
+        switch self {
+        case .walk: "figure.walk"
+        case .swim: "figure.pool.swim"
+        case .surf: "figure.surfing"
+        case .tidePools: "fish"
+        case .family: "figure.and.child.holdinghands"
+        }
+    }
+}
+
+extension RipCurrentRisk {
+    var label: LocalizedStringResource {
+        switch self {
+        case .low: "Low"
+        case .moderate: "Moderate"
+        case .high: "High"
+        }
+    }
+
+    var color: Color {
+        switch self {
+        case .low: .green
+        case .moderate: .orange
+        case .high: .red
+        }
+    }
+}
+
+/// The World Health Organization's bands for the UV index.
+enum UVLevel {
+    case low, moderate, high, veryHigh, extreme
+
+    init(_ index: Double) {
+        switch index.rounded() {
+        case 11...: self = .extreme
+        case 8..<11: self = .veryHigh
+        case 6..<8: self = .high
+        case 3..<6: self = .moderate
+        default: self = .low
+        }
+    }
+
+    var label: LocalizedStringResource {
+        switch self {
+        case .low: "Low"
+        case .moderate: "Moderate"
+        case .high: "High"
+        case .veryHigh: "Very high"
+        case .extreme: "Extreme"
+        }
+    }
+}
+
+extension HazardAlert {
+    /// Translated for the alerts beaches see most; anything else keeps the official English name.
+    var title: LocalizedStringResource {
+        switch event {
+        case "High Surf Advisory": "High Surf Advisory"
+        case "High Surf Warning": "High Surf Warning"
+        case "Rip Current Statement": "Rip Current Statement"
+        case "Beach Hazards Statement": "Beach Hazards Statement"
+        case "Coastal Flood Advisory": "Coastal Flood Advisory"
+        case "Coastal Flood Warning": "Coastal Flood Warning"
+        case "Tsunami Warning": "Tsunami Warning"
+        case "Tsunami Advisory": "Tsunami Advisory"
+        case "Tsunami Watch": "Tsunami Watch"
+        default: "\(event)"
         }
     }
 }

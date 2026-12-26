@@ -7,6 +7,10 @@ public struct BeachReport: Sendable {
     public let tides: Result<Cached<TideForecast>, LoadFailure>
     public let marine: Result<Cached<MarineForecast>, LoadFailure>
     public let weather: Result<Cached<WeatherForecast>, LoadFailure>
+    /// Nil when safety information is turned off.
+    public let alerts: Result<Cached<[HazardAlert]>, LoadFailure>?
+    public let surfZone: Result<Cached<SurfZoneForecast>, LoadFailure>?
+    public let activity: BeachActivity
     public let conditions: [HourlyConditions]
     public let scores: [HourScore]
     public let bestWindow: BeachWindow?
@@ -16,13 +20,18 @@ public struct BeachReport: Sendable {
         tides: Result<Cached<TideForecast>, LoadFailure>,
         marine: Result<Cached<MarineForecast>, LoadFailure>,
         weather: Result<Cached<WeatherForecast>, LoadFailure>,
-        scorer: BeachWindowScorer = BeachWindowScorer()
+        alerts: Result<Cached<[HazardAlert]>, LoadFailure>? = nil,
+        surfZone: Result<Cached<SurfZoneForecast>, LoadFailure>? = nil,
+        activity: BeachActivity = .walk
     ) {
         self.beach = beach
         self.day = day
         self.tides = tides
         self.marine = marine
         self.weather = weather
+        self.alerts = alerts
+        self.surfZone = surfZone
+        self.activity = activity
 
         let tideForecast = try? tides.get().value
         let marineForecast = try? marine.get().value
@@ -44,13 +53,45 @@ public struct BeachReport: Sendable {
                 waveDirectionDegrees: sea?.waveDirectionDegrees,
                 swellHeightMeters: sea?.swellHeightMeters,
                 swellPeriodSeconds: sea?.swellPeriodSeconds,
-                swellDirectionDegrees: sea?.swellDirectionDegrees
+                swellDirectionDegrees: sea?.swellDirectionDegrees,
+                uvIndex: air?.uvIndex,
+                rainChancePercent: air?.rainChancePercent
             )
         }
         self.conditions = conditions
-        let scores = scorer.score(conditions)
+        let scorer = BeachWindowScorer(activity: activity)
+        let scores = scorer.score(conditions, safety: SafetyOutlook(
+            alerts: (try? alerts?.get().value) ?? [],
+            surfZone: try? surfZone?.get().value,
+            hasPoorWaterHistory: alerts != nil && beach.hasPoorWaterHistory
+        ))
         self.scores = scores
         self.bestWindow = scorer.bestWindow(in: scores)
+    }
+
+    /// The same data scored for another activity, without loading anything.
+    public func rescored(for activity: BeachActivity) -> BeachReport {
+        BeachReport(beach: beach, day: day, tides: tides, marine: marine, weather: weather,
+                    alerts: alerts, surfZone: surfZone, activity: activity)
+    }
+
+    /// Alerts in effect or still to come, soonest first.
+    public func alerts(notEndedBy date: Date) -> [HazardAlert] {
+        ((try? alerts?.get().value) ?? []).filter { !$0.hasEnded(by: date) }
+    }
+
+    public func ripCurrentRisk(at date: Date) -> RipCurrentRisk? {
+        (try? surfZone?.get().value)?.ripCurrentRisk(onDayContaining: date)
+    }
+
+    /// True when alerts couldn't be loaded, or only an old copy could: having none to show
+    /// then doesn't mean there are none.
+    public var alertsAreUnverified: Bool {
+        switch alerts {
+        case .failure: true
+        case .success(let cached): cached.origin == .staleCache
+        case nil: false
+        }
     }
 
     public var sunTimes: SunTimes? {
@@ -97,28 +138,49 @@ public struct BeachForecastService: Sendable {
     private let tides: any TideRepository
     private let marine: any MarineRepository
     private let weather: any WeatherRepository
+    private let safety: any SafetyRepository
     private let clock: any DateProviding
-    private let scorer: BeachWindowScorer
 
     public init(tides: any TideRepository, marine: any MarineRepository, weather: any WeatherRepository,
-                clock: any DateProviding, scorer: BeachWindowScorer = BeachWindowScorer()) {
+                safety: any SafetyRepository, clock: any DateProviding) {
         self.tides = tides
         self.marine = marine
         self.weather = weather
+        self.safety = safety
         self.clock = clock
-        self.scorer = scorer
     }
 
-    public func report(for beach: Beach, policy: RefreshPolicy = .returnCacheElseLoad) async -> BeachReport {
+    /// `includesSafety` is false when the `safetyAlerts` flag is off: nothing is fetched or limited.
+    public func report(for beach: Beach, activity: BeachActivity = .walk, includesSafety: Bool = true,
+                       policy: RefreshPolicy = .returnCacheElseLoad) async -> BeachReport {
         let day = clock.now()
         async let tideResult = Self.capture { try await tides.tides(for: beach.tideStation, startingOn: day, policy: policy) }
         async let marineResult = Self.capture { try await marine.marine(at: beach.coordinate, day: day, policy: policy) }
         async let weatherResult = Self.capture { try await weather.weather(at: beach.coordinate, day: day, policy: policy) }
+        async let alertResult = includesSafety
+            ? Self.capture { try await safety.alerts(at: beach.coordinate, policy: policy) } : nil
+        async let surfZoneResult = includesSafety
+            ? Self.capture { try await safety.surfZone(policy: policy) } : nil
         return await BeachReport(
             beach: beach, day: day,
             tides: tideResult, marine: marineResult, weather: weatherResult,
-            scorer: scorer
+            alerts: alertResult, surfZone: surfZoneResult, activity: activity
         )
+    }
+
+    /// Reports for several beaches, loaded at the same time and returned in the same order.
+    public func reports(for beaches: [Beach], activity: BeachActivity = .walk, includesSafety: Bool = true,
+                        policy: RefreshPolicy = .returnCacheElseLoad) async -> [BeachReport] {
+        await withTaskGroup(of: (Int, BeachReport).self) { group in
+            for (index, beach) in beaches.enumerated() {
+                group.addTask {
+                    (index, await report(for: beach, activity: activity, includesSafety: includesSafety, policy: policy))
+                }
+            }
+            var reports: [(Int, BeachReport)] = []
+            for await result in group { reports.append(result) }
+            return reports.sorted { $0.0 < $1.0 }.map(\.1)
+        }
     }
 
     private static func capture<T: Sendable>(_ work: @Sendable () async throws -> T) async -> Result<T, LoadFailure> {

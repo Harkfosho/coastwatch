@@ -27,6 +27,38 @@
         }
       }
     },
+    "%@ The best time at %@ today is %@, scoring %lld out of 100.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ The best time at %2$@ today is %3$@, scoring %4$lld out of 100."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ La mejor hora en %2$@ hoy es %3$@, con %4$lld de 100."
+          }
+        }
+      }
+    },
+    "%@ There's no great window left at %@ today.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ There's no great window left at %2$@ today."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ Hoy ya no queda un buen momento en %2$@."
+          }
+        }
+      }
+    },
     "%@ at %@": {
       "localizations": {
         "es": {
@@ -59,6 +91,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "a %@ · %@"
+          }
+        }
+      }
+    },
+    "%@ in effect": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ en vigor"
           }
         }
       }
@@ -191,6 +233,36 @@
         }
       }
     },
+    "7-day outlook": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pronóstico de 7 días"
+          }
+        }
+      }
+    },
+    "Activities": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actividades"
+          }
+        }
+      }
+    },
+    "Activity": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actividad"
+          }
+        }
+      }
+    },
     "Add %@ to favorites": {
       "localizations": {
         "es": {
@@ -241,6 +313,16 @@
         }
       }
     },
+    "Alerts and rip current risk from the National Weather Service.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alertas y riesgo de corrientes de resaca del Servicio Meteorológico Nacional."
+          }
+        }
+      }
+    },
     "Alerts are temporarily paused. Your settings are kept.": {
       "localizations": {
         "es": {
@@ -251,12 +333,32 @@
         }
       }
     },
+    "At this beach": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En esta playa"
+          }
+        }
+      }
+    },
     "Beach": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Playa"
+          }
+        }
+      }
+    },
+    "Beach Hazards Statement": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comunicado de peligros en la playa"
           }
         }
       }
@@ -307,6 +409,16 @@
         }
       }
     },
+    "Beach wheelchairs to borrow": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sillas de ruedas de playa en préstamo"
+          }
+        }
+      }
+    },
     "Beaches": {
       "localizations": {
         "es": {
@@ -347,6 +459,26 @@
         }
       }
     },
+    "Best beach today": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mejor playa hoy"
+          }
+        }
+      }
+    },
+    "Best day": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mejor día"
+          }
+        }
+      }
+    },
     "Best end": {
       "localizations": {
         "es": {
@@ -363,6 +495,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Inicio del mejor rato"
+          }
+        }
+      }
+    },
+    "Best today": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo mejor de hoy"
           }
         }
       }
@@ -387,12 +529,42 @@
         }
       }
     },
+    "California Coastal Commission": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comisión Costera de California"
+          }
+        }
+      }
+    },
     "Calm waves": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Olas tranquilas"
+          }
+        }
+      }
+    },
+    "Check for closures before going in": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consulta los cierres antes de entrar al agua"
+          }
+        }
+      }
+    },
+    "Check the National Weather Service": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consultar el Servicio Meteorológico Nacional"
           }
         }
       }
@@ -427,6 +599,16 @@
         }
       }
     },
+    "Clear Filters": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitar filtros"
+          }
+        }
+      }
+    },
     "Clear Saved Data": {
       "localizations": {
         "es": {
@@ -443,6 +625,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "¿Borrar los datos guardados?"
+          }
+        }
+      }
+    },
+    "Coastal Flood Advisory": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aviso de inundación costera"
+          }
+        }
+      }
+    },
+    "Coastal Flood Warning": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alerta de inundación costera"
           }
         }
       }
@@ -487,6 +689,26 @@
         }
       }
     },
+    "Cold water": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agua fría"
+          }
+        }
+      }
+    },
+    "Comparing beaches…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comparando playas…"
+          }
+        }
+      }
+    },
     "Conditions now": {
       "localizations": {
         "es": {
@@ -497,12 +719,42 @@
         }
       }
     },
+    "Conditions stay outside the good range for this activity.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las condiciones quedan fuera del rango bueno para esta actividad."
+          }
+        }
+      }
+    },
     "Connect to the internet and try again.": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Conéctate a internet e inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "Couldn't check for current alerts.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudieron consultar las alertas actuales."
+          }
+        }
+      }
+    },
+    "Couldn't compare beaches right now.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudieron comparar las playas en este momento."
           }
         }
       }
@@ -597,6 +849,36 @@
         }
       }
     },
+    "Dog rules not confirmed. Check the signs.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reglas para perros sin confirmar. Consulta los letreros."
+          }
+        }
+      }
+    },
+    "Dogs allowed": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se permiten perros"
+          }
+        }
+      }
+    },
+    "Dogs allowed at the dog beach at the north end. Check the signs elsewhere.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se permiten perros en la playa para perros del extremo norte. En el resto, consulta los letreros."
+          }
+        }
+      }
+    },
     "E": {
       "localizations": {
         "es": {
@@ -677,12 +959,32 @@
         }
       }
     },
+    "Extreme": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Extremo"
+          }
+        }
+      }
+    },
     "Fair": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Regular"
+          }
+        }
+      }
+    },
+    "Family": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Familia"
           }
         }
       }
@@ -707,12 +1009,32 @@
         }
       }
     },
+    "Fee to park or enter": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se paga por estacionar o entrar"
+          }
+        }
+      }
+    },
     "Filter": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Filtrar"
+          }
+        }
+      }
+    },
+    "Filter beaches": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filtrar playas"
           }
         }
       }
@@ -767,6 +1089,16 @@
         }
       }
     },
+    "Good surf": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buen oleaje"
+          }
+        }
+      }
+    },
     "Great": {
       "localizations": {
         "es": {
@@ -777,12 +1109,92 @@
         }
       }
     },
+    "Heads up: %@ in effect.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atención: %@ en vigor."
+          }
+        }
+      }
+    },
+    "Heads up: high rip current risk today.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atención: hoy hay riesgo alto de corrientes de resaca."
+          }
+        }
+      }
+    },
     "Height": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Altura"
+          }
+        }
+      }
+    },
+    "High": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alto"
+          }
+        }
+      }
+    },
+    "High %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Máx. %@"
+          }
+        }
+      }
+    },
+    "High Surf Advisory": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aviso de oleaje alto"
+          }
+        }
+      }
+    },
+    "High Surf Warning": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alerta de oleaje alto"
+          }
+        }
+      }
+    },
+    "High UV": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "UV alto"
+          }
+        }
+      }
+    },
+    "High rip current risk": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riesgo alto de corrientes de resaca"
           }
         }
       }
@@ -817,6 +1229,26 @@
         }
       }
     },
+    "I couldn't check for weather alerts.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No pude consultar las alertas meteorológicas."
+          }
+        }
+      }
+    },
+    "In effect now": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vigente ahora"
+          }
+        }
+      }
+    },
     "It's dark out right now.": {
       "localizations": {
         "es": {
@@ -827,12 +1259,102 @@
         }
       }
     },
+    "Later days are less certain.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El pronóstico es menos certero para los días más lejanos."
+          }
+        }
+      }
+    },
+    "Leashed dogs allowed in some areas. Check the signs.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se permiten perros con correa en algunas zonas. Consulta los letreros."
+          }
+        }
+      }
+    },
+    "Leashed dogs allowed, but not near the pier": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se permiten perros con correa, pero no cerca del muelle"
+          }
+        }
+      }
+    },
+    "Leashed dogs allowed, except from June 16 to Labor Day": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se permiten perros con correa, excepto del 16 de junio al Día del Trabajo (principios de septiembre)"
+          }
+        }
+      }
+    },
+    "Leashed dogs only, before 9 AM or after 4 PM (after 6 PM from April to October)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo perros con correa, antes de las 9 a. m. o después de las 4 p. m. (después de las 6 p. m. de abril a octubre)"
+          }
+        }
+      }
+    },
+    "Life-threatening rip currents are likely. Ask a lifeguard before going in.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es probable que haya corrientes de resaca mortales. Consulta a un socorrista antes de entrar."
+          }
+        }
+      }
+    },
+    "Lifeguard hours and seasons vary. Rules can change, so check the signs. Data from the California Coastal Commission, cities and state parks.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los horarios y las temporadas de los salvavidas varían. Las reglas pueden cambiar, así que consulta los letreros. Datos de la Comisión Costera de California, las ciudades y los parques estatales."
+          }
+        }
+      }
+    },
+    "Lifeguards": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salvavidas"
+          }
+        }
+      }
+    },
     "Light wind": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Viento suave"
+          }
+        }
+      }
+    },
+    "Limited for safety": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limitada por seguridad"
           }
         }
       }
@@ -893,6 +1415,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "El acceso a la ubicación está desactivado. Actívalo en Ajustes para ordenar las playas por distancia."
+          }
+        }
+      }
+    },
+    "Long-period swell": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oleaje de periodo largo"
+          }
+        }
+      }
+    },
+    "Low": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bajo"
           }
         }
       }
@@ -1039,6 +1581,16 @@
         }
       }
     },
+    "Moderate": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moderado"
+          }
+        }
+      }
+    },
     "N": {
       "localizations": {
         "es": {
@@ -1099,6 +1651,16 @@
         }
       }
     },
+    "National Weather Service San Diego": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Servicio Meteorológico Nacional de San Diego"
+          }
+        }
+      }
+    },
     "Nearby Earthquakes": {
       "localizations": {
         "es": {
@@ -1125,6 +1687,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Más cercanas primero"
+          }
+        }
+      }
+    },
+    "Next 7 days": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Próximos 7 días"
           }
         }
       }
@@ -1175,6 +1747,46 @@
         }
       }
     },
+    "No Matching Beaches": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ninguna playa coincide"
+          }
+        }
+      }
+    },
+    "No beach has a good window left for this activity today.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoy ya no queda un buen momento para esta actividad en ninguna playa."
+          }
+        }
+      }
+    },
+    "No daylight left today. Check back in the morning.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoy ya no queda luz de día. Vuelve a mirar por la mañana."
+          }
+        }
+      }
+    },
+    "No dogs on the beach": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se permiten perros en la playa"
+          }
+        }
+      }
+    },
     "No earthquakes": {
       "localizations": {
         "es": {
@@ -1195,12 +1807,82 @@
         }
       }
     },
-    "No great window today.": {
+    "No good window": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hoy no hay un buen rato."
+            "value": "Sin un buen momento"
+          }
+        }
+      }
+    },
+    "No great window left today.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoy ya no queda un buen momento."
+          }
+        }
+      }
+    },
+    "No tide pools are listed at this beach.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No constan pozas de marea en esta playa."
+          }
+        }
+      }
+    },
+    "No weather alerts for this beach.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay alertas meteorológicas para esta playa."
+          }
+        }
+      }
+    },
+    "None of these beaches suit this activity.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ninguna de estas playas es adecuada para esta actividad."
+          }
+        }
+      }
+    },
+    "Not enough data": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datos insuficientes"
+          }
+        }
+      }
+    },
+    "Not recommended for safety": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No recomendado por seguridad"
+          }
+        }
+      }
+    },
+    "Not recommended today. Safety concerns affect this activity.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se recomienda hoy. Hay motivos de seguridad que afectan a esta actividad."
           }
         }
       }
@@ -1235,6 +1917,16 @@
         }
       }
     },
+    "Off": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desactivado"
+          }
+        }
+      }
+    },
     "Offline data": {
       "localizations": {
         "es": {
@@ -1255,12 +1947,42 @@
         }
       }
     },
+    "Often closed for sewage. Check its status before going in the water.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suele estar cerrada por aguas residuales. Consulta su estado antes de entrar al agua."
+          }
+        }
+      }
+    },
+    "Often under a bacteria advisory. Check its status before going in the water.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suele tener avisos por bacterias. Consulta su estado antes de entrar al agua."
+          }
+        }
+      }
+    },
     "Oldest": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Más antiguo"
+          }
+        }
+      }
+    },
+    "On": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activado"
           }
         }
       }
@@ -1335,6 +2057,16 @@
         }
       }
     },
+    "Possible rain runoff": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Posible escurrimiento por lluvia"
+          }
+        }
+      }
+    },
     "Previous beach": {
       "localizations": {
         "es": {
@@ -1351,6 +2083,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sismos"
+          }
+        }
+      }
+    },
+    "Rain %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lluvia %@"
+          }
+        }
+      }
+    },
+    "Rain washes bacteria into the ocean. San Diego County advises staying out of the water for 3 days after it.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La lluvia arrastra bacterias al mar. El condado de San Diego aconseja no entrar al agua durante los 3 días siguientes."
           }
         }
       }
@@ -1385,12 +2137,62 @@
         }
       }
     },
+    "Restrooms": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baños"
+          }
+        }
+      }
+    },
     "Right now: %@": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Ahora: %@"
+          }
+        }
+      }
+    },
+    "Rip Current Statement": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comunicado de corrientes de resaca"
+          }
+        }
+      }
+    },
+    "Rip current risk is only forecast a day or two ahead, and new alerts can be issued at any time.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El riesgo de corrientes de resaca solo se pronostica con uno o dos días de anticipación, y pueden emitirse nuevas alertas en cualquier momento."
+          }
+        }
+      }
+    },
+    "Rip current risk today: %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riesgo de corrientes de resaca hoy: %@"
+          }
+        }
+      }
+    },
+    "Rip current risk today: unavailable": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riesgo de corrientes de resaca hoy: no disponible"
           }
         }
       }
@@ -1441,6 +2243,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "SO"
+          }
+        }
+      }
+    },
+    "Safety": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seguridad"
+          }
+        }
+      }
+    },
+    "Safety alert": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alerta de seguridad"
+          }
+        }
+      }
+    },
+    "Safety alerts": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alertas de seguridad"
+          }
+        }
+      }
+    },
+    "Safety concerns affect this activity today.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoy hay motivos de seguridad que afectan a esta actividad."
           }
         }
       }
@@ -1535,12 +2377,42 @@
         }
       }
     },
+    "Showers": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duchas"
+          }
+        }
+      }
+    },
     "Size": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Tamaño"
+          }
+        }
+      }
+    },
+    "Small surf": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oleaje pequeño"
+          }
+        }
+      }
+    },
+    "Some wheelchair access": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acceso parcial en silla de ruedas"
           }
         }
       }
@@ -1581,6 +2453,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Inicio"
+          }
+        }
+      }
+    },
+    "Starts %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empieza: %@"
           }
         }
       }
@@ -1645,6 +2527,16 @@
         }
       }
     },
+    "Surf": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Surf"
+          }
+        }
+      }
+    },
     "Swell": {
       "localizations": {
         "es": {
@@ -1681,6 +2573,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mar de fondo no disponible"
+          }
+        }
+      }
+    },
+    "Swim": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nadar"
           }
         }
       }
@@ -1803,6 +2705,26 @@
         }
       }
     },
+    "There isn't enough data to score the coming days.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay suficientes datos para calificar los próximos días."
+          }
+        }
+      }
+    },
+    "There isn't enough data to score this activity right now.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay datos suficientes para puntuar esta actividad ahora."
+          }
+        }
+      }
+    },
     "There's no great window left at %@ today.": {
       "localizations": {
         "es": {
@@ -1819,6 +2741,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ahora no hay predicción de marea para %@."
+          }
+        }
+      }
+    },
+    "This beach isn't a usual choice for this activity.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta playa no suele elegirse para esta actividad."
           }
         }
       }
@@ -1859,6 +2791,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Altura de la marea hoy"
+          }
+        }
+      }
+    },
+    "Tide pools": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pozas de marea"
           }
         }
       }
@@ -1943,12 +2885,52 @@
         }
       }
     },
+    "Tsunami Advisory": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aviso de tsunami"
+          }
+        }
+      }
+    },
+    "Tsunami Warning": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alerta de tsunami"
+          }
+        }
+      }
+    },
+    "Tsunami Watch": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vigilancia de tsunami"
+          }
+        }
+      }
+    },
     "USGS Earthquake Hazards Program": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Programa de Riesgos Sísmicos del USGS"
+          }
+        }
+      }
+    },
+    "UV index": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Índice UV"
           }
         }
       }
@@ -1973,12 +2955,32 @@
         }
       }
     },
+    "Until %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hasta: %@"
+          }
+        }
+      }
+    },
     "Updated %@": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Actualizado a las %@"
+          }
+        }
+      }
+    },
+    "Very high": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muy alto"
           }
         }
       }
@@ -2023,12 +3025,52 @@
         }
       }
     },
+    "Walk": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caminar"
+          }
+        }
+      }
+    },
+    "Warm water": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agua cálida"
+          }
+        }
+      }
+    },
     "Water": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Agua"
+          }
+        }
+      }
+    },
+    "Water quality and closures (San Diego County)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calidad del agua y cierres (Condado de San Diego)"
+          }
+        }
+      }
+    },
+    "Water quality isn't included.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No incluye la calidad del agua."
           }
         }
       }
@@ -2053,12 +3095,12 @@
         }
       }
     },
-    "Waves, wind or tide stay outside the comfortable range.": {
+    "Waves %@": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Las olas, el viento o la marea quedan fuera del rango cómodo."
+            "value": "Olas %@"
           }
         }
       }
