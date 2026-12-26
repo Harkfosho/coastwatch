@@ -1,4 +1,4 @@
-# App Store listing: Coastwatch 1.0
+# App Store listing: Coastwatch 1.1
 
 Draft copy for App Store Connect. Character limits: name 30, subtitle 30, promotional text 170, keywords 100, description 4000. Run `python3 -I docs/appstore/check_limits.py` to re-check them after edits.
 
@@ -24,7 +24,7 @@ San Diego tides and quakes
 
 **Promotional text**
 
-Check the tide, waves and wind before you head out, and get a heads-up for nearby earthquakes and daylight low tides. Works offline.
+Find the best San Diego beach and time for a walk, swim, surf or tide pools, today or this week, with weather alerts and rip current risk built in.
 
 **Keywords**
 
@@ -35,7 +35,16 @@ tide,tides,surf,swell,waves,beach,low tide,tide pool,earthquake,quake,seismic,fo
 Coastwatch shows San Diego beach conditions and nearby earthquakes in one simple app, so you can decide when to go and know what's happening before you leave.
 
 BEACH SCORE AND BEST TIME TO GO
-Every daylight hour is scored from the tide, waves and wind. You see the score right now and the best window for the day, for example "Best today: 9 AM–5 PM · Low tide · Light wind".
+Choose walking, swimming, surfing, tide pools or a family day, and every daylight hour is scored for it from the tide, waves, wind and more. You see the score right now and the best window for the day, for example "Best today: 9 AM–5 PM · Low tide · Light wind".
+
+BEST BEACH TODAY
+Compare 20 beaches from Oceanside to Imperial Beach and see which are best for your activity in the daylight still left. Filter by dogs, restrooms, showers, lifeguards, wheelchair access or tide pools.
+
+NEXT 7 DAYS
+Plan ahead with the best time each day, wave heights, temperature and chance of rain.
+
+SAFETY IN VIEW
+National Weather Service alerts and today's rip current risk appear on each beach and hold down its score. A link opens San Diego County's water quality and closures page.
 
 TIDES YOU CAN SCRUB
 Drag along the tide curve to see the height at any time. Night is shaded, the best window is highlighted, and the highs and lows are labelled. VoiceOver users get an Audio Graph.
@@ -53,7 +62,7 @@ WIDGETS, LIVE ACTIVITY AND SIRI
 Add a tide widget to your Home Screen or Lock Screen, or a beach-switcher widget with arrows to flip between your favorites. A Live Activity counts down to the next low tide on your Lock Screen and in the Dynamic Island. Ask Siri or use Shortcuts, in English and Spanish.
 
 BUILT FOR REAL LIFE
-• Eight beaches from Torrey Pines to Imperial Beach, sorted by distance if you allow location
+• Sort beaches by distance if you allow location
 • Offline-first: the last data you downloaded is still there when the signal isn't
 • Dynamic Type, VoiceOver and dark mode
 • English and Spanish
@@ -63,13 +72,18 @@ PRIVACY
 Coastwatch collects no personal information. If you allow location, it's used on your device only to sort beaches by distance and is never sent anywhere.
 
 DATA SOURCES
-Tides: NOAA CO-OPS. Marine and weather forecasts: Open-Meteo.com (CC BY 4.0). Earthquakes: USGS Earthquake Hazards Program.
+Tides: NOAA CO-OPS. Marine and weather forecasts: Open-Meteo.com (CC BY 4.0). Alerts and rip current risk: National Weather Service. Earthquakes: USGS Earthquake Hazards Program. Beach amenities: California Coastal Commission.
 
 Coastwatch's information is not for navigation, swimming safety or emergency decisions. Always check official sources and lifeguard guidance.
 
-**What's New (1.0)**
+**What's New (1.1)**
 
-Welcome to Coastwatch.
+• Best today: see which beach is best for your activity right now
+• Next 7 days: the best time each day at every beach
+• Five activities: walk, swim, surf, tide pools or family
+• Weather alerts and rip current risk on every beach, and in the score
+• 12 more beaches, now from Oceanside to Imperial Beach
+• Restrooms, showers, lifeguards, access and dog rules, with filters
 
 ## Español (México)
 
@@ -81,7 +95,7 @@ Mareas y sismos en San Diego
 
 **Texto promocional**
 
-Consulta la marea, el oleaje y el viento antes de salir, y recibe avisos de sismos cercanos y de mareas bajas de día. Funciona sin conexión.
+Encuentra la mejor playa y hora en San Diego para caminar, nadar, surfear o ver pozas de marea, hoy o esta semana, con alertas del tiempo incluidas.
 
 **Palabras clave**
 
@@ -92,7 +106,16 @@ marea,mareas,surf,oleaje,playa,marea baja,pozas de marea,sismo,temblor,terremoto
 Coastwatch reúne en una sola app sencilla las condiciones de las playas de San Diego y los sismos cercanos, para que decidas cuándo ir y sepas qué está pasando antes de salir.
 
 PUNTUACIÓN DE PLAYA Y MEJOR HORA PARA IR
-Cada hora de luz se puntúa según la marea, las olas y el viento. Ves la puntuación de ahora y la mejor franja del día, por ejemplo "Mejor hoy: 9 AM–5 PM · Marea baja · Viento ligero".
+Elige caminar, nadar, surfear, pozas de marea o un día en familia, y cada hora de luz se puntúa para eso según la marea, las olas, el viento y más. Ves la puntuación de ahora y la mejor franja del día, por ejemplo "Mejor hoy: 9 AM–5 PM · Marea baja · Viento ligero".
+
+LA MEJOR PLAYA DE HOY
+Compara 20 playas, de Oceanside a Imperial Beach, y mira cuáles son mejores para tu actividad en las horas de luz que quedan. Filtra por perros, baños, duchas, salvavidas, acceso en silla de ruedas o pozas de marea.
+
+PRÓXIMOS 7 DÍAS
+Planea con la mejor hora de cada día, la altura de las olas, la temperatura y la probabilidad de lluvia.
+
+LA SEGURIDAD A LA VISTA
+Las alertas del Servicio Meteorológico Nacional y el riesgo de corrientes de resaca de hoy aparecen en cada playa y limitan su puntuación. Un enlace abre la página del condado de San Diego sobre calidad del agua y cierres.
 
 MAREAS QUE PUEDES RECORRER
 Desliza el dedo por la curva de la marea para ver la altura a cualquier hora. La noche aparece sombreada, la mejor franja se resalta y las mareas altas y bajas llevan etiqueta. VoiceOver ofrece un Audio Graph.
@@ -110,7 +133,7 @@ WIDGETS, ACTIVIDADES EN DIRECTO Y SIRI
 Añade un widget de mareas a la pantalla de inicio o a la pantalla bloqueada, o un widget con flechas para cambiar entre tus playas favoritas. Una actividad en directo cuenta hacia atrás hasta la próxima marea baja en la pantalla bloqueada y en la Dynamic Island. Pídeselo a Siri o usa Atajos, en español e inglés.
 
 PENSADA PARA EL DÍA A DÍA
-• Ocho playas, de Torrey Pines a Imperial Beach, ordenadas por distancia si permites la ubicación
+• Ordena las playas por distancia si permites la ubicación
 • Primero sin conexión: los últimos datos descargados siguen ahí cuando no hay señal
 • Tamaño de texto dinámico, VoiceOver y modo oscuro
 • En español e inglés
@@ -120,35 +143,41 @@ PRIVACIDAD
 Coastwatch no recopila información personal. Si permites la ubicación, se usa solo en tu dispositivo para ordenar las playas por distancia y nunca se envía a ninguna parte.
 
 FUENTES DE DATOS
-Mareas: NOAA CO-OPS. Pronósticos marinos y del tiempo: Open-Meteo.com (CC BY 4.0). Sismos: USGS Earthquake Hazards Program.
+Mareas: NOAA CO-OPS. Pronósticos marinos y del tiempo: Open-Meteo.com (CC BY 4.0). Alertas y corrientes de resaca: Servicio Meteorológico Nacional. Sismos: USGS Earthquake Hazards Program. Servicios de las playas: California Coastal Commission.
 
 La información de Coastwatch no es para navegación, seguridad al nadar ni decisiones de emergencia. Consulta siempre las fuentes oficiales y las indicaciones de los salvavidas.
 
-**Novedades (1.0)**
+**Novedades (1.1)**
 
-Te damos la bienvenida a Coastwatch.
+• Mejor hoy: mira qué playa es mejor para tu actividad ahora
+• Próximos 7 días: la mejor hora de cada día en cada playa
+• Cinco actividades: caminar, nadar, surfear, pozas de marea o familia
+• Alertas del tiempo y riesgo de corrientes de resaca en cada playa y en la puntuación
+• 12 playas más, ahora de Oceanside a Imperial Beach
+• Baños, duchas, salvavidas, acceso y reglas para perros, con filtros
 
 ## Screenshots (6.3", 1206 × 2622)
 
-English set in `docs/appstore/screenshots/en-1206x2622/`, all 1206 × 2622 with no alpha channel. App Store Connect only offers the 6.1"/6.3" iPhone slot (1179 × 2556 or 1206 × 2622), so these are resized copies of the original 1320 × 2868 captures in `docs/appstore/screenshots/en/` (iPhone 18 Pro Max simulator). Suggested upload order:
+English set in `docs/appstore/screenshots/en-1206x2622/`, all 1206 × 2622 with no alpha channel. App Store Connect only offers the 6.1"/6.3" iPhone slot (1179 × 2556 or 1206 × 2622), so these are resized copies of the original 1320 × 2868 captures in `docs/appstore/screenshots/en/` (iPhone 18 Pro Max simulator). Suggested upload order, which uses all 10 slots:
 
-1. `01-beaches-light.png`: beach list
-2. `02-detail-light.png`: score, best window and tides
-3. `03-tides-light.png`: tide chart and conditions
-4. `04-tides-dark.png`: dark mode
-5. `05-quakes-list-light.png`: quakes list
-6. `06-quakes-map-light.png`: quakes map
-7. `07-alerts-light.png`: quake and low-tide alert settings (Release build, demo mode)
-8. `08-live-activity-lock-screen.png`: low-tide countdown on the Lock Screen (live data)
-9. `09-widget-tides-medium.png`: medium Tides widget in the widget gallery (live data)
+1. `01-beaches-light.png`: the best beaches today for an activity (new in 1.1)
+2. `02-detail-light.png`: activities, score, best window and safety (new in 1.1)
+3. `10-next-7-days-light.png`: the best time each day (new in 1.1)
+4. `03-tides-light.png`: tide chart and conditions (updated)
+5. `04-tides-dark.png`: dark mode (updated)
+6. `05-quakes-list-light.png`: quakes list
+7. `06-quakes-map-light.png`: quakes map
+8. `07-alerts-light.png`: quake and low-tide alert settings (Release build, demo mode)
+9. `08-live-activity-lock-screen.png`: low-tide countdown on the Lock Screen (live data)
+10. `09-widget-tides-medium.png`: medium Tides widget in the widget gallery (live data)
 
 How they were captured:
-- **Screenshots 1 to 7** use demo mode (`-ui-testing`, clock fixed at noon on 6 Dec 2026) with a 9:41 status bar.
-- **Screenshots 8 and 9** use live data and the real clock, because a Live Activity countdown follows the real time. They show the simulator's normal status bar and the date they were taken (Sun 13 Dec).
+- **Files 01 to 07 and 10** use demo mode (`-ui-testing`, clock fixed at noon on 6 Dec 2026) with a 9:41 status bar.
+- **Files 08 and 09** use live data and the real clock, because a Live Activity countdown follows the real time. They show the simulator's normal status bar and the date they were taken (Sun 13 Dec).
 - **Widget shot:** it was taken at night, so the widget shows the next tide but no beach score.
 
-Not covered yet: the small and Lock Screen widgets, the beach-switcher widget, and a Spanish set. App Store Connect uses the English screenshots for Spanish until a Spanish set is uploaded. Apple allows up to 10 screenshots per size, and you don't have to use all of these.
+Not covered yet: the small and Lock Screen widgets, the beach-switcher widget, and a Spanish set. App Store Connect uses the English screenshots for Spanish until a Spanish set is uploaded. Apple allows up to 10 screenshots per size.
 
 ## App Review notes
 
-Coastwatch needs no sign-in. It reads public data from NOAA, Open-Meteo and USGS. Location is optional and only sorts beaches by distance; every beach works without it. Quake and low-tide alerts are local notifications that depend on real-world quakes and tides, so a reviewer may not see one during review. The alert toggles are in the Settings tab and ask for notification permission when switched on. The app has no accounts, purchases or user-generated content.
+Coastwatch needs no sign-in. It reads public data from NOAA, the National Weather Service, Open-Meteo and USGS. Location is optional and only sorts beaches by distance; every beach works without it. Quake and low-tide alerts are local notifications that depend on real-world quakes and tides, so a reviewer may not see one during review. The alert toggles are in the Settings tab and ask for notification permission when switched on. The app has no accounts, purchases or user-generated content.

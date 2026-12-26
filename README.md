@@ -4,6 +4,8 @@
 
 Coastwatch pulls NOAA tides, Open-Meteo waves and weather, and USGS earthquakes into a daily beach score and the best time to go. It works offline, sends quake and low-tide alerts, and ships with widgets, a Live Activity countdown, and Siri shortcuts in English and Spanish.
 
+**[Download on the App Store](https://apps.apple.com/app/id6846633405)**
+
 [![CI](https://github.com/Harkfosho/coastwatch/actions/workflows/ci.yml/badge.svg)](https://github.com/Harkfosho/coastwatch/actions/workflows/ci.yml)
 ![Swift 6](https://img.shields.io/badge/Swift-6-orange) ![iOS 27+](https://img.shields.io/badge/iOS-27%2B-blue) ![No app dependencies](https://img.shields.io/badge/app%20dependencies-0-brightgreen) ![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey)
 
