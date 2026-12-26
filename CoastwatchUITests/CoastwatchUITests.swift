@@ -155,15 +155,17 @@ final class CoastwatchUITests: XCTestCase {
     }
 
     /// Turns a switch off and confirms it changed. Like a row tap, a switch tap that lands while
-    /// the tab switch is still settling can be dropped, so it taps once more if the value hasn't changed.
+    /// the tab switch is still settling can be dropped, so it taps once more if the switch is still on.
+    /// Slow machines can take seconds to report a tap that did land, and a second tap would undo it.
     private func turnOff(_ toggle: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
         XCTAssertTrue(toggle.waitForExistence(timeout: 3), file: file, line: line)
         let off = NSPredicate(format: "value == '0'")
         toggle.switches.firstMatch.tap()
-        if XCTWaiter.wait(for: [expectation(for: off, evaluatedWith: toggle)], timeout: 2) != .completed {
+        if XCTWaiter.wait(for: [expectation(for: off, evaluatedWith: toggle)], timeout: 10) != .completed,
+           toggle.value as? String == "1" {
             toggle.switches.firstMatch.tap()
         }
-        wait(for: [expectation(for: off, evaluatedWith: toggle)], timeout: 3)
+        wait(for: [expectation(for: off, evaluatedWith: toggle)], timeout: 10)
     }
 
     private func element(_ identifier: String) -> XCUIElement {
