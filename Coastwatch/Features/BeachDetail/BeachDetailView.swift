@@ -53,6 +53,12 @@ struct BeachDetailView: View {
                 if viewModel.showsActivities {
                     ActivityPicker(selection: viewModel.activity) { viewModel.select($0) }
                 }
+                if let note = viewModel.unsuitableNote {
+                    Label { Text(note) } icon: { Image(systemName: "info.circle") }
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .accessibilityIdentifier("unsuitableNote")
+                }
                 if viewModel.showsScore {
                     BeachWindowCard(
                         currentScore: viewModel.currentScore,
@@ -71,6 +77,7 @@ struct BeachDetailView: View {
                     sunTimes: viewModel.report?.sunTimes,
                     isUnavailable: viewModel.conditionsUnavailable
                 )
+                AmenitiesCard(beach: viewModel.beach)
                 footer
             }
             .padding()
@@ -83,7 +90,8 @@ struct BeachDetailView: View {
     private var safetyCard: some View {
         SafetyCard(alerts: viewModel.alerts, ripCurrentRisk: viewModel.ripCurrentRisk,
                    isUnverified: viewModel.alertsAreUnverified,
-                   isOftenClosed: viewModel.beach.hasFrequentClosures, now: viewModel.now)
+                   isOftenClosed: viewModel.beach.hasFrequentClosures,
+                   isOftenUnderAdvisory: viewModel.beach.hasFrequentAdvisories, now: viewModel.now)
     }
 
     private var footer: some View {

@@ -15,6 +15,7 @@ Coastwatch pulls NOAA tides, Open-Meteo waves and weather, and USGS earthquakes 
 
 - **Beach score and best window.** Every daylight hour is scored from tide, waves and wind, for example "Best today: 9 AM–5 PM · Low tide · Light wind".
 - **Best beach today.** Ranks every beach for your activity and the daylight still left, with the reasons.
+- **20 beaches, Oceanside to Imperial Beach.** Filter by dogs, restrooms, showers, lifeguards, wheelchair access or tide pools. The ranking follows the filters.
 - **Five activities.** Score a beach for walking, swimming, surfing, tide pools or a family day. Surfers and swimmers want opposite waves, so each has its own ranges.
 - **Safety first.** National Weather Service alerts and rip current risk appear on the beach screen and limit the score, so a dangerous hour is never the "best window" for swimming.
 - **Swell.** Height, period and compass direction, with a fallback to overall wave height when swell is missing.
@@ -32,11 +33,11 @@ A local Swift package (`CoastwatchKit`) owns models, networking, caching, scorin
 ## Possible next steps
 
 - Show the swell on the widgets and the Live Activity.
-- More San Diego beaches, and tide stations for each.
 - Snapshot tests for the widgets and the Live Activity.
 
 ## Data sources
 
+- Beach amenities: [California Coastal Commission](https://www.coastal.ca.gov/access/) public access data; dog rules from each city or state park.
 - Tides: [NOAA CO-OPS](https://tidesandcurrents.noaa.gov), public domain.
 - Marine and weather forecasts: [Open-Meteo.com](https://open-meteo.com), licensed under CC BY 4.0.
 - Alerts and rip current risk: [National Weather Service](https://www.weather.gov/sgx/), public domain.

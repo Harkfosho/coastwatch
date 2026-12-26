@@ -29,9 +29,10 @@ final class CoastwatchUITests: XCTestCase {
         let star = app.buttons["favorite.coronado"]
         scrollTo(star)
         star.tap()
-        app.swipeDown()
+        let favorites = app.staticTexts["Favorites"]
+        for _ in 0..<8 where !favorites.exists { app.swipeDown() }
 
-        XCTAssertTrue(app.staticTexts["Favorites"].waitForExistence(timeout: 3))
+        XCTAssertTrue(favorites.waitForExistence(timeout: 3))
         XCTAssertEqual(app.buttons["favorite.coronado"].label, "Remove Coronado from favorites")
     }
 
@@ -42,6 +43,17 @@ final class CoastwatchUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Nearest first"].waitForExistence(timeout: 5))
         let firstRow = app.collectionViews.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'beachRow.'")).firstMatch
         XCTAssertEqual(firstRow.identifier, "beachRow.imperial-beach")
+    }
+
+    func testFilteringShowsOnlyMatchingBeaches() {
+        launch()
+        XCTAssertTrue(app.buttons["bestBeach.1"].waitForExistence(timeout: 10))
+        app.buttons["filterMenu"].tap()
+        app.buttons["Tide pools"].firstMatch.tap()
+
+        let rows = app.collectionViews.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'beachRow.'"))
+        XCTAssertTrue(app.buttons["beachRow.ocean-beach"].waitForExistence(timeout: 5))
+        XCTAssertEqual(rows.count, 3)
     }
 
     func testQuakesListOpensDetail() {
@@ -129,7 +141,7 @@ final class CoastwatchUITests: XCTestCase {
         XCTAssertTrue(app.collectionViews.firstMatch.waitForExistence(timeout: 5))
         // Wait for the ranking, which moves the rows below it when it arrives.
         _ = app.buttons["bestBeach.1"].waitForExistence(timeout: 5)
-        for _ in 0..<4 where !(target.exists && target.isHittable) { app.swipeUp() }
+        for _ in 0..<8 where !(target.exists && target.isHittable) { app.swipeUp() }
     }
 
     /// Turns a switch off and confirms it changed. Like a row tap, a switch tap that lands while

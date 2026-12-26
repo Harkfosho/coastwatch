@@ -14,6 +14,8 @@ final class BeachListViewModel {
     }
 
     var searchText = ""
+    /// A beach must have all of these to be listed or ranked.
+    private(set) var filters: Set<BeachFeature> = []
     private(set) var locationStatus: LocationStatus = .idle
     /// Every beach, for the ranking. Nil until the first load finishes.
     private var reports: [BeachReport]?
@@ -40,13 +42,19 @@ final class BeachListViewModel {
 
     // MARK: - Best today
 
-    /// Hidden while searching, so results start at the top.
-    var showsBestToday: Bool { isRankingEnabled && searchText.trimmingCharacters(in: .whitespaces).isEmpty }
+    /// Hidden while searching, so results start at the top, and when the filters leave nothing to rank.
+    var showsBestToday: Bool {
+        isRankingEnabled && searchText.trimmingCharacters(in: .whitespaces).isEmpty && !visibleBeaches.isEmpty
+    }
     var showsActivities: Bool { flags.isEnabled(.activityModes) }
     var activity: BeachActivity { showsActivities ? activities.activity : .walk }
 
+    /// Ranks the listed beaches, in list order so that ties go to the nearest when sorted by distance.
     var ranking: BeachRanking? {
-        reports.map { BeachRanking(reports: $0.map { $0.rescored(for: activity) }, now: clock.now()) }
+        guard let reports else { return nil }
+        let byID = Dictionary(uniqueKeysWithValues: reports.map { ($0.beach.id, $0) })
+        let listed = visibleBeaches.compactMap { byID[$0.id]?.rescored(for: activity) }
+        return BeachRanking(reports: listed, now: clock.now())
     }
 
     private var isRankingEnabled: Bool { flags.isEnabled(.beachWindowScore) && flags.isEnabled(.bestBeachToday) }
@@ -84,11 +92,20 @@ final class BeachListViewModel {
     var favoriteBeaches: [Beach] { visibleBeaches.filter(favorites.contains) }
     var otherBeaches: [Beach] { visibleBeaches.filter { !favorites.contains($0) } }
 
-    /// Search-filtered, and nearest-first once a location is known.
+    func setFilter(_ feature: BeachFeature, isOn: Bool) {
+        if isOn { filters.insert(feature) } else { filters.remove(feature) }
+    }
+
+    func clearFilters() {
+        filters = []
+    }
+
+    /// Search-filtered, with every chosen feature, and nearest-first once a location is known.
     var visibleBeaches: [Beach] {
         let query = searchText.trimmingCharacters(in: .whitespaces)
-        let matching = query.isEmpty ? beaches : beaches.filter {
-            $0.name.localizedStandardContains(query) || $0.neighborhood.localizedStandardContains(query)
+        let matching = beaches.filter { beach in
+            filters.allSatisfy(beach.has)
+                && (query.isEmpty || beach.name.localizedStandardContains(query) || beach.neighborhood.localizedStandardContains(query))
         }
         if isSortedByDistance, case .located(let origin) = locationStatus {
             return BeachCatalog.sortedByDistance(from: origin, beaches: matching)

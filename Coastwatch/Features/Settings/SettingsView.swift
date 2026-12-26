@@ -155,6 +155,9 @@ struct SettingsView: View {
             Link(destination: SafetyCard.weatherServiceURL) {
                 Label("National Weather Service San Diego", systemImage: "exclamationmark.shield")
             }
+            Link(destination: URL(string: "https://www.coastal.ca.gov/access/")!) {
+                Label("California Coastal Commission", systemImage: "beach.umbrella")
+            }
             Link(destination: URL(string: "https://earthquake.usgs.gov")!) {
                 Label("USGS Earthquake Hazards Program", systemImage: "waveform.path.ecg")
             }

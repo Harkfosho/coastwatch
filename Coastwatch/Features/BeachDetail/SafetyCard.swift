@@ -8,6 +8,7 @@ struct SafetyCard: View {
     /// Alerts couldn't be loaded, or only an old copy could.
     let isUnverified: Bool
     let isOftenClosed: Bool
+    let isOftenUnderAdvisory: Bool
     let now: Date
 
     static let weatherServiceURL = URL(string: "https://www.weather.gov/sgx/")!
@@ -38,6 +39,13 @@ struct SafetyCard: View {
                     .font(.body.weight(.medium))
                     .foregroundStyle(.orange)
                     .accessibilityIdentifier("oftenClosed")
+            }
+            if isOftenUnderAdvisory {
+                Label("Often under a bacteria advisory. Check its status before going in the water.",
+                      systemImage: "exclamationmark.triangle.fill")
+                    .font(.body.weight(.medium))
+                    .foregroundStyle(.orange)
+                    .accessibilityIdentifier("oftenUnderAdvisory")
             }
             Link(destination: Self.waterQualityURL) {
                 Label("Water quality and closures (San Diego County)", systemImage: "drop.triangle")

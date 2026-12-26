@@ -30,7 +30,7 @@ struct BeachListViewModelTests {
         viewModel.select(.tidePools)
         let pools = try #require(viewModel.ranking).picks
         #expect(!pools.isEmpty)
-        #expect(!pools.contains { $0.beach.hasFrequentClosures })
+        #expect(pools.allSatisfy { $0.beach.amenities.tidePools })
         #expect(http.requestCount == requests)
     }
 
@@ -59,9 +59,33 @@ struct BeachListViewModelTests {
     func search() {
         let viewModel = makeViewModel()
         viewModel.searchText = "la jolla"
-        #expect(viewModel.visibleBeaches.map(\.id) == ["la-jolla-shores", "windansea"])
+        #expect(viewModel.visibleBeaches.map(\.id) == ["la-jolla-shores", "la-jolla-cove", "windansea"])
         viewModel.searchText = "nowhere"
         #expect(viewModel.visibleBeaches.isEmpty)
+    }
+
+    @Test("Filters narrow the list and the ranking to beaches with every chosen feature")
+    func filters() async throws {
+        let viewModel = makeViewModel()
+        await viewModel.loadRanking()
+        viewModel.setFilter(.dogs, isOn: true)
+        viewModel.setFilter(.tidePools, isOn: true)
+        #expect(viewModel.visibleBeaches.map(\.id) == ["ocean-beach"])
+        #expect(try #require(viewModel.ranking).picks.map(\.beach.id) == ["ocean-beach"])
+
+        viewModel.searchText = "la jolla"
+        #expect(viewModel.visibleBeaches.isEmpty)
+        viewModel.searchText = ""
+        viewModel.clearFilters()
+        #expect(viewModel.visibleBeaches == BeachCatalog.all)
+    }
+
+    @Test("Equal beaches rank nearest first when sorted by distance")
+    func rankingTiesByDistance() async throws {
+        let viewModel = makeViewModel()
+        await viewModel.loadRanking()
+        await viewModel.toggleNearest()
+        #expect(try #require(viewModel.ranking).picks.first?.beach.id == "imperial-beach")
     }
 
     @Test("Favourites are listed separately")
@@ -83,7 +107,7 @@ struct BeachListViewModelTests {
 
         await viewModel.toggleNearest()
         #expect(viewModel.locationStatus == .idle)
-        #expect(viewModel.visibleBeaches.first?.id == "torrey-pines")
+        #expect(viewModel.visibleBeaches == BeachCatalog.all)
     }
 
     @Test("Denied permission is reported, not swallowed")
@@ -114,6 +138,15 @@ struct BeachDetailViewModelTests {
         let services = CoastwatchServices(http: http, cache: InMemoryCacheStore(), clock: clock)
         return BeachDetailViewModel(beach: BeachCatalog.defaultBeach, service: services.forecast, flags: flags,
                                     activities: activities, clock: clock)
+    }
+
+    @Test("Says when the beach doesn't suit the chosen activity")
+    func unsuitable() async {
+        let viewModel = makeViewModel(http: FixtureHTTPClient())
+        await viewModel.loadIfNeeded()
+        #expect(viewModel.unsuitableNote == nil)
+        viewModel.select(.tidePools)
+        #expect(viewModel.unsuitableNote != nil)
     }
 
     @Test("Loads tides, conditions and a score from all three sources")

@@ -36,7 +36,7 @@ struct BeachRankingTests {
     @Test("Better conditions come first, and beaches without a good window are left out")
     func order() {
         let ranking = BeachRanking(reports: [
-            report("torrey-pines", waves: 0.9), report("windansea", waves: 1.9), report("ocean-beach", waves: 0.5),
+            report("torrey-pines", waves: 0.9), report("la-jolla-shores", waves: 1.9), report("ocean-beach", waves: 0.5),
         ], now: pacific("2026-12-06 12:00"))
         #expect(ranking.picks.map(\.beach.id) == ["ocean-beach", "torrey-pines"])
         #expect(!ranking.isLimitedBySafety)
@@ -44,7 +44,7 @@ struct BeachRankingTests {
 
     @Test("Equal beaches keep their original order")
     func ties() {
-        let ids = ["torrey-pines", "windansea", "ocean-beach"]
+        let ids = ["torrey-pines", "la-jolla-shores", "ocean-beach"]
         let ranking = BeachRanking(reports: ids.map { report($0, waves: 0.5) }, now: pacific("2026-12-06 12:00"))
         #expect(ranking.picks.map(\.beach.id) == ids)
     }
@@ -61,9 +61,9 @@ struct BeachRankingTests {
         #expect(!evening.isMissingData)
     }
 
-    @Test("Often-closed beaches are never recommended for the water, but can be for a walk",
-          arguments: ["imperial-beach", "coronado"])
-    func frequentClosures(id: String) {
+    @Test("Beaches with a poor water record are never recommended for the water, but can be for a walk",
+          arguments: ["imperial-beach", "silver-strand", "coronado", "la-jolla-cove"])
+    func poorWaterHistory(id: String) {
         let now = pacific("2026-12-06 12:00")
         for activity in BeachActivity.allCases where activity.involvesWaterContact {
             #expect(BeachRanking(reports: [report(id, waves: activity == .surf ? 1.5 : 0.4, activity: activity)], now: now).picks.isEmpty)
@@ -87,6 +87,24 @@ struct BeachRankingTests {
         #expect(ranking.activeAlerts.map(\.event) == ["Coastal Flood Advisory"])
     }
 
+    @Test("Beaches that don't suit the activity are left out")
+    func unsuitable() {
+        let now = pacific("2026-12-06 12:00")
+        func picks(_ activity: BeachActivity, waves: Double) -> [String] {
+            BeachRanking(reports: ["swamis", "tide-beach", "la-jolla-cove", "mission-beach"].map {
+                report($0, waves: waves, activity: activity)
+            }, now: now).picks.map(\.beach.id)
+        }
+        #expect(picks(.swim, waves: 0.4) == ["tide-beach", "mission-beach"])
+        #expect(picks(.family, waves: 0.4) == ["mission-beach"])
+        #expect(!picks(.surf, waves: 1.5).contains("la-jolla-cove"))
+        #expect(BeachCatalog.all.filter { $0.suits(.tidePools) }.map(\.id) == ["swamis", "tide-beach", "ocean-beach"])
+
+        let none = BeachRanking(reports: [report("mission-beach", waves: 0.4, activity: .tidePools)], now: now)
+        #expect(!none.hasSuitableBeaches)
+        #expect(!none.isMissingData)
+    }
+
     @Test("Missing data is reported as missing, not as a bad day")
     func missingData() {
         let ranking = BeachRanking(reports: [report("ocean-beach", waves: nil)], now: pacific("2026-12-06 12:00"))
@@ -101,7 +119,7 @@ struct BeachRankingTests {
         let reports = await services.forecast.reports(for: BeachCatalog.all)
         #expect(reports.map(\.beach) == BeachCatalog.all)
         // Per beach: marine, weather and alerts. Shared: hourly and hi/lo tides for 3 stations, the coast's alerts and the surf forecast.
-        #expect(await http.log.urls.count == 8 * 3 + 3 * 2 + 2)
+        #expect(await http.log.urls.count == BeachCatalog.all.count * 3 + 3 * 2 + 2)
     }
 }
 

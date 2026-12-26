@@ -12,6 +12,8 @@ public struct BeachRanking: Sendable {
     /// Only beaches with a good window left. Ordered by average score, then longer window,
     /// then the order the reports came in.
     public let picks: [Pick]
+    /// False when none of the beaches suit the activity, whatever the conditions.
+    public let hasSuitableBeaches: Bool
     /// False once it's dark, or nearly, everywhere.
     public let hasDaylightLeft: Bool
     /// True when the activity's essential data was missing for every beach.
@@ -25,7 +27,9 @@ public struct BeachRanking: Sendable {
     public let activeAlerts: [HazardAlert]
     public let hasHighRipCurrentRisk: Bool
 
-    public init(reports: [BeachReport], now: Date) {
+    /// Beaches that don't suit their report's activity are left out.
+    public init(reports allReports: [BeachReport], now: Date) {
+        let reports = allReports.filter { $0.beach.suits($0.activity) }
         var picks: [Pick] = []
         var hasDaylightLeft = false
         var isLimitedBySafety = false
@@ -48,9 +52,10 @@ public struct BeachRanking: Sendable {
             if lengthA != lengthB { return lengthA > lengthB }
             return lhs.offset < rhs.offset
         }.map(\.element)
+        self.hasSuitableBeaches = !reports.isEmpty
         self.hasDaylightLeft = hasDaylightLeft
         // Night hours are always scored, so a report with only those had nothing to go on by day.
-        self.isMissingData = !reports.contains { report in report.scores.contains { !$0.factors.contains(.dark) } }
+        self.isMissingData = !reports.isEmpty && !reports.contains { report in report.scores.contains { !$0.factors.contains(.dark) } }
         self.isLimitedBySafety = isLimitedBySafety
         self.alertsAreUnverified = reports.contains(where: \.alertsAreUnverified)
         var events: Set<String> = []

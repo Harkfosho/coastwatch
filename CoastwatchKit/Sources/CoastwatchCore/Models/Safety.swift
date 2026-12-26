@@ -100,11 +100,11 @@ public struct SurfZoneForecast: Codable, Hashable, Sendable {
 public struct SafetyOutlook: Hashable, Sendable {
     public let alerts: [HazardAlert]
     public let surfZone: SurfZoneForecast?
-    /// See `Beach.hasFrequentClosures`.
-    public let hasFrequentClosures: Bool
+    /// See `Beach.hasPoorWaterHistory`.
+    public let hasPoorWaterHistory: Bool
 
-    public init(alerts: [HazardAlert] = [], surfZone: SurfZoneForecast? = nil, hasFrequentClosures: Bool = false) {
-        self.hasFrequentClosures = hasFrequentClosures
+    public init(alerts: [HazardAlert] = [], surfZone: SurfZoneForecast? = nil, hasPoorWaterHistory: Bool = false) {
+        self.hasPoorWaterHistory = hasPoorWaterHistory
         self.alerts = alerts
         self.surfZone = surfZone
     }
@@ -120,8 +120,8 @@ public struct SafetyOutlook: Hashable, Sendable {
             .map { Self.limit(for: $0, activity: activity) }
         let ripLimit = Self.limit(for: surfZone?.ripCurrentRisk(onDayContaining: hour), activity: activity)
         // Just below "good", so the hour is never recommended.
-        let closureLimit = hasFrequentClosures && activity.involvesWaterContact ? 55 : 100
-        return min(ripLimit, closureLimit, alertLimits.min() ?? 100)
+        let waterLimit = hasPoorWaterHistory && activity.involvesWaterContact ? 55 : 100
+        return min(ripLimit, waterLimit, alertLimits.min() ?? 100)
     }
 
     private static func limit(for alert: HazardAlert, activity: BeachActivity) -> Int {

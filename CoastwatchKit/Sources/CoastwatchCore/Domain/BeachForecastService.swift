@@ -62,7 +62,7 @@ public struct BeachReport: Sendable {
         let scores = scorer.score(conditions, safety: SafetyOutlook(
             alerts: (try? alerts?.get().value) ?? [],
             surfZone: try? surfZone?.get().value,
-            hasFrequentClosures: alerts != nil && beach.hasFrequentClosures
+            hasPoorWaterHistory: alerts != nil && beach.hasPoorWaterHistory
         ))
         self.scores = scores
         self.bestWindow = scorer.bestWindow(in: scores)

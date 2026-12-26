@@ -67,6 +67,14 @@ final class BeachDetailViewModel {
     var showsActivities: Bool { showsScore && flags.isEnabled(.activityModes) }
     var activity: BeachActivity { showsActivities ? activities.activity : .walk }
 
+    /// Shown with the score, which only knows the conditions.
+    var unsuitableNote: LocalizedStringResource? {
+        guard showsActivities, !beach.suits(activity) else { return nil }
+        return activity == .tidePools
+            ? "No tide pools are listed at this beach."
+            : "This beach isn't a usual choice for this activity."
+    }
+
     func select(_ activity: BeachActivity) {
         activities.select(activity)
         if let report { state = .loaded(report.rescored(for: activity)) }
@@ -79,8 +87,8 @@ final class BeachDetailViewModel {
     var ripCurrentRisk: RipCurrentRisk? { report?.ripCurrentRisk(at: now) }
     var alertsAreUnverified: Bool { report?.alertsAreUnverified ?? false }
     /// Something to read before the score, so the card goes first.
-    var safetyComesFirst: Bool { !alerts.isEmpty || ripCurrentRisk == .high || alertsAreUnverified || warnsAboutClosures }
-    private var warnsAboutClosures: Bool { beach.hasFrequentClosures && activity.involvesWaterContact }
+    var safetyComesFirst: Bool { !alerts.isEmpty || ripCurrentRisk == .high || alertsAreUnverified || warnsAboutWater }
+    private var warnsAboutWater: Bool { beach.hasPoorWaterHistory && activity.involvesWaterContact }
 
     /// Tides are the core of the screen: without them (and with nothing else) show the error.
     private func apply(_ report: BeachReport) {

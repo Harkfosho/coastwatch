@@ -54,6 +54,8 @@ struct BestTodaySection: View {
                 Label("Couldn't compare beaches right now.", systemImage: "wifi.slash")
                 Button("Try Again") { Task { await viewModel.refresh() } }
             }
+        } else if !ranking.hasSuitableBeaches {
+            Label("None of these beaches suit this activity.", systemImage: "beach.umbrella")
         } else if !ranking.hasDaylightLeft {
             Label("No daylight left today. Check back in the morning.", systemImage: "moon.stars")
         } else if ranking.isLimitedBySafety {

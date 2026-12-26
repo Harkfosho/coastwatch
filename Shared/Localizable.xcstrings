@@ -323,6 +323,16 @@
         }
       }
     },
+    "At this beach": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En esta playa"
+          }
+        }
+      }
+    },
     "Beach": {
       "localizations": {
         "es": {
@@ -385,6 +395,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Las puntuaciones de playa están desactivadas en Coastwatch."
+          }
+        }
+      }
+    },
+    "Beach wheelchairs to borrow": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sillas de ruedas de playa en préstamo"
           }
         }
       }
@@ -489,6 +509,16 @@
         }
       }
     },
+    "California Coastal Commission": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comisión Costera de California"
+          }
+        }
+      }
+    },
     "Calm waves": {
       "localizations": {
         "es": {
@@ -545,6 +575,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Borrar"
+          }
+        }
+      }
+    },
+    "Clear Filters": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitar filtros"
           }
         }
       }
@@ -789,6 +829,36 @@
         }
       }
     },
+    "Dog rules not confirmed. Check the signs.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reglas para perros sin confirmar. Consulta los letreros."
+          }
+        }
+      }
+    },
+    "Dogs allowed": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se permiten perros"
+          }
+        }
+      }
+    },
+    "Dogs allowed at the dog beach at the north end. Check the signs elsewhere.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se permiten perros en la playa para perros del extremo norte. En el resto, consulta los letreros."
+          }
+        }
+      }
+    },
     "E": {
       "localizations": {
         "es": {
@@ -919,12 +989,32 @@
         }
       }
     },
+    "Fee to park or enter": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se paga por estacionar o entrar"
+          }
+        }
+      }
+    },
     "Filter": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Filtrar"
+          }
+        }
+      }
+    },
+    "Filter beaches": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filtrar playas"
           }
         }
       }
@@ -1129,12 +1219,72 @@
         }
       }
     },
+    "Leashed dogs allowed in some areas. Check the signs.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se permiten perros con correa en algunas zonas. Consulta los letreros."
+          }
+        }
+      }
+    },
+    "Leashed dogs allowed, but not near the pier": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se permiten perros con correa, pero no cerca del muelle"
+          }
+        }
+      }
+    },
+    "Leashed dogs allowed, except from June 16 to Labor Day": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se permiten perros con correa, excepto del 16 de junio al Día del Trabajo (principios de septiembre)"
+          }
+        }
+      }
+    },
+    "Leashed dogs only, before 9 AM or after 4 PM (after 6 PM from April to October)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo perros con correa, antes de las 9 a. m. o después de las 4 p. m. (después de las 6 p. m. de abril a octubre)"
+          }
+        }
+      }
+    },
     "Life-threatening rip currents are likely. Ask a lifeguard before going in.": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Es probable que haya corrientes de resaca mortales. Consulta a un socorrista antes de entrar."
+          }
+        }
+      }
+    },
+    "Lifeguard hours and seasons vary. Rules can change, so check the signs. Data from the California Coastal Commission, cities and state parks.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los horarios y las temporadas de los salvavidas varían. Las reglas pueden cambiar, así que consulta los letreros. Datos de la Comisión Costera de California, las ciudades y los parques estatales."
+          }
+        }
+      }
+    },
+    "Lifeguards": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salvavidas"
           }
         }
       }
@@ -1537,6 +1687,16 @@
         }
       }
     },
+    "No Matching Beaches": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ninguna playa coincide"
+          }
+        }
+      }
+    },
     "No beach has a good window left for this activity today.": {
       "localizations": {
         "es": {
@@ -1553,6 +1713,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hoy ya no queda luz de día. Vuelve a mirar por la mañana."
+          }
+        }
+      }
+    },
+    "No dogs on the beach": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se permiten perros en la playa"
           }
         }
       }
@@ -1587,12 +1757,32 @@
         }
       }
     },
+    "No tide pools are listed at this beach.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No constan pozas de marea en esta playa."
+          }
+        }
+      }
+    },
     "No weather alerts for this beach.": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "No hay alertas meteorológicas para esta playa."
+          }
+        }
+      }
+    },
+    "None of these beaches suit this activity.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ninguna de estas playas es adecuada para esta actividad."
           }
         }
       }
@@ -1637,6 +1827,16 @@
         }
       }
     },
+    "Off": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desactivado"
+          }
+        }
+      }
+    },
     "Offline data": {
       "localizations": {
         "es": {
@@ -1667,12 +1867,32 @@
         }
       }
     },
+    "Often under a bacteria advisory. Check its status before going in the water.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suele tener avisos por bacterias. Consulta su estado antes de entrar al agua."
+          }
+        }
+      }
+    },
     "Oldest": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Más antiguo"
+          }
+        }
+      }
+    },
+    "On": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activado"
           }
         }
       }
@@ -1793,6 +2013,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Restablecer valores"
+          }
+        }
+      }
+    },
+    "Restrooms": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baños"
           }
         }
       }
@@ -2017,6 +2247,16 @@
         }
       }
     },
+    "Showers": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duchas"
+          }
+        }
+      }
+    },
     "Size": {
       "localizations": {
         "es": {
@@ -2033,6 +2273,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Oleaje pequeño"
+          }
+        }
+      }
+    },
+    "Some wheelchair access": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acceso parcial en silla de ruedas"
           }
         }
       }
@@ -2351,6 +2601,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ahora no hay predicción de marea para %@."
+          }
+        }
+      }
+    },
+    "This beach isn't a usual choice for this activity.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta playa no suele elegirse para esta actividad."
           }
         }
       }
