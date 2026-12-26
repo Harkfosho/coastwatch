@@ -100,8 +100,8 @@ struct BeachRankingTests {
         let services = CoastwatchServices(http: http, cache: InMemoryCacheStore(), clock: FixedDateProvider(Fixtures.referenceDate))
         let reports = await services.forecast.reports(for: BeachCatalog.all)
         #expect(reports.map(\.beach) == BeachCatalog.all)
-        // Per beach: marine, weather and alerts. Shared: hourly and hi/lo tides for 3 stations, and 1 surf forecast.
-        #expect(await http.log.urls.count == 8 * 3 + 3 * 2 + 1)
+        // Per beach: marine, weather and alerts. Shared: hourly and hi/lo tides for 3 stations, the coast's alerts and the surf forecast.
+        #expect(await http.log.urls.count == 8 * 3 + 3 * 2 + 2)
     }
 }
 

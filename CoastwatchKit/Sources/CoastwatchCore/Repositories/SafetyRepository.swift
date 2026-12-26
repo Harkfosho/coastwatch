@@ -1,7 +1,7 @@
 import Foundation
 
 public protocol SafetyRepository: Sendable {
-    /// Alerts covering a point, soonest first.
+    /// Alerts for the San Diego County coast and any others covering a beach, soonest first.
     func alerts(at coordinate: Coordinate, policy: RefreshPolicy) async throws -> Cached<[HazardAlert]>
     /// The surf zone forecast for the San Diego County coast.
     func surfZone(policy: RefreshPolicy) async throws -> Cached<SurfZoneForecast>
@@ -14,7 +14,7 @@ public struct NWSSafetyRepository: SafetyRepository {
     static let alertsURL = "https://api.weather.gov/alerts/active"
     static let surfZoneURL = "https://api.weather.gov/products/types/SRF/locations/SGX/latest"
     /// "San Diego County Coastal Areas".
-    static let surfZoneID = "CAZ043"
+    static let coastZoneID = "CAZ043"
 
     private let http: any HTTPClient
     private let loader: CachedLoader
@@ -25,10 +25,28 @@ public struct NWSSafetyRepository: SafetyRepository {
     }
 
     public func alerts(at coordinate: Coordinate, policy: RefreshPolicy) async throws -> Cached<[HazardAlert]> {
-        let http = self.http
+        // Both are needed. NWS puts many shoreline points in the ocean's zone, so asking by point
+        // alone misses advisories issued for the coast; asking by zone alone misses warnings drawn
+        // around a single storm. If either fails, so does the check.
         let point = String(format: "%.4f,%.4f", coordinate.latitude, coordinate.longitude)
-        return try await loader.load(key: "nws.alerts.\(point)", maxAge: Self.alertsMaxAge, policy: policy) {
-            let url = try URLComponents.url(Self.alertsURL, ["point": point])
+        async let coast = alerts(matching: "zone", Self.coastZoneID, policy: policy)
+        async let local = alerts(matching: "point", point, policy: policy)
+        let results = try await [coast, local]
+
+        var ids: Set<String> = []
+        return Cached(
+            value: results.flatMap(\.value)
+                .filter { ids.insert($0.id).inserted }
+                .sorted { ($0.start, $0.id) < ($1.start, $1.id) },
+            fetchedAt: results.map(\.fetchedAt).min() ?? .distantPast,
+            origin: results.map(\.origin).first { $0 == .staleCache } ?? results[0].origin
+        )
+    }
+
+    private func alerts(matching filter: String, _ value: String, policy: RefreshPolicy) async throws -> Cached<[HazardAlert]> {
+        let http = self.http
+        return try await loader.load(key: "nws.alerts.\(value)", maxAge: Self.alertsMaxAge, policy: policy) {
+            let url = try URLComponents.url(Self.alertsURL, [filter: value])
             return try Self.decodeAlerts(try await http.data(for: .get(url)))
         }
     }
@@ -84,10 +102,10 @@ public struct NWSSafetyRepository: SafetyRepository {
         }
         let response = try JSONDecoder().decode(Response.self, from: data)
         let issuedAt = try date(response.issuanceTime)
-        let periods = SurfZoneTextParser.periods(in: response.productText, zone: surfZoneID, issuedAt: issuedAt)
+        let periods = SurfZoneTextParser.periods(in: response.productText, zone: coastZoneID, issuedAt: issuedAt)
         guard !periods.isEmpty else {
             // An unreadable forecast must surface as an error, not as "no risk".
-            throw corrupted("No rip current risk for \(surfZoneID) in the surf zone forecast")
+            throw corrupted("No rip current risk for \(coastZoneID) in the surf zone forecast")
         }
         return SurfZoneForecast(issuedAt: issuedAt, periods: periods)
     }

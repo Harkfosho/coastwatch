@@ -11,12 +11,15 @@ struct SafetyRepositoryTests {
         NWSSafetyRepository(http: http, loader: CachedLoader(store: InMemoryCacheStore(), clock: clock))
     }
 
-    @Test("Alerts: asks for the beach's point and decodes a recorded High Surf Advisory")
+    @Test("Alerts: asks for the coast and the beach's point, and decodes a recorded High Surf Advisory")
     func alerts() async throws {
         let http = StubHTTPClient { _ in try Fixtures.data(named: "nws-alerts-high-surf") }
         let alerts = try await repository(http).alerts(at: BeachCatalog.defaultBeach.coordinate, policy: .returnCacheElseLoad).value
 
-        #expect(http.requestedURLs.first?.absoluteString == "https://api.weather.gov/alerts/active?point=32.8572,-117.2570")
+        #expect(Set(http.requestedURLs.map(\.absoluteString)) == [
+            "https://api.weather.gov/alerts/active?zone=CAZ043",
+            "https://api.weather.gov/alerts/active?point=32.8572,-117.2570",
+        ])
         #expect(alerts.map(\.event) == ["Coastal Flood Advisory", "High Surf Advisory"])
         let surf = try #require(alerts.last)
         #expect(surf.kind == .highSurf)
@@ -26,6 +29,29 @@ struct SafetyRepositoryTests {
         #expect(surf.end == pacific("2026-12-31 16:00"))
         #expect(surf.details.contains("minor coastal flooding expected due to tides"))
         #expect(surf.details.contains("\n\n"))
+    }
+
+    @Test("Alerts: a coastal advisory reaches a beach whose point NWS places in the ocean")
+    func coastalAlertsAtOceanPoints() async throws {
+        let http = StubHTTPClient { request in
+            // What NWS really returned for Windansea on 25 Dec 2026, during the advisory.
+            if request.url?.query()?.contains("point=") == true { return Data(#"{"features":[]}"#.utf8) }
+            return try Fixtures.data(named: "nws-alerts-high-surf")
+        }
+        let windansea = try #require(BeachCatalog.beach(id: "windansea"))
+        let alerts = try await repository(http).alerts(at: windansea.coordinate, policy: .returnCacheElseLoad).value
+        #expect(alerts.map(\.event) == ["Coastal Flood Advisory", "High Surf Advisory"])
+    }
+
+    @Test("Alerts: if either check fails, the whole check fails", arguments: ["zone=", "point="])
+    func partialFailure(failing: String) async {
+        let http = StubHTTPClient { request in
+            if request.url?.query()?.contains(failing) == true { throw URLError(.timedOut) }
+            return try Fixtures.data(named: "nws-alerts-high-surf")
+        }
+        await #expect(throws: (any Error).self) {
+            _ = try await repository(http).alerts(at: BeachCatalog.defaultBeach.coordinate, policy: .returnCacheElseLoad)
+        }
     }
 
     @Test("Alerts: test messages are ignored, and expiry stands in for a missing end")
