@@ -233,6 +233,16 @@
         }
       }
     },
+    "7-day outlook": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pronóstico de 7 días"
+          }
+        }
+      }
+    },
     "Activities": {
       "localizations": {
         "es": {
@@ -455,6 +465,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mejor playa hoy"
+          }
+        }
+      }
+    },
+    "Best day": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mejor día"
           }
         }
       }
@@ -1129,6 +1149,16 @@
         }
       }
     },
+    "High %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Máx. %@"
+          }
+        }
+      }
+    },
     "High Surf Advisory": {
       "localizations": {
         "es": {
@@ -1155,6 +1185,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "UV alto"
+          }
+        }
+      }
+    },
+    "High rip current risk": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riesgo alto de corrientes de resaca"
           }
         }
       }
@@ -1215,6 +1255,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ahora mismo es de noche."
+          }
+        }
+      }
+    },
+    "Later days are less certain.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El pronóstico es menos certero para los días más lejanos."
           }
         }
       }
@@ -1641,6 +1691,16 @@
         }
       }
     },
+    "Next 7 days": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Próximos 7 días"
+          }
+        }
+      }
+    },
     "Next Tide": {
       "localizations": {
         "es": {
@@ -1747,6 +1807,16 @@
         }
       }
     },
+    "No good window": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin un buen momento"
+          }
+        }
+      }
+    },
     "No great window left today.": {
       "localizations": {
         "es": {
@@ -1783,6 +1853,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ninguna de estas playas es adecuada para esta actividad."
+          }
+        }
+      }
+    },
+    "Not enough data": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datos insuficientes"
+          }
+        }
+      }
+    },
+    "Not recommended for safety": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No recomendado por seguridad"
           }
         }
       }
@@ -1967,6 +2057,16 @@
         }
       }
     },
+    "Possible rain runoff": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Posible escurrimiento por lluvia"
+          }
+        }
+      }
+    },
     "Previous beach": {
       "localizations": {
         "es": {
@@ -1983,6 +2083,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sismos"
+          }
+        }
+      }
+    },
+    "Rain %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lluvia %@"
+          }
+        }
+      }
+    },
+    "Rain washes bacteria into the ocean. San Diego County advises staying out of the water for 3 days after it.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La lluvia arrastra bacterias al mar. El condado de San Diego aconseja no entrar al agua durante los 3 días siguientes."
           }
         }
       }
@@ -2043,6 +2163,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Comunicado de corrientes de resaca"
+          }
+        }
+      }
+    },
+    "Rip current risk is only forecast a day or two ahead, and new alerts can be issued at any time.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El riesgo de corrientes de resaca solo se pronostica con uno o dos días de anticipación, y pueden emitirse nuevas alertas en cualquier momento."
           }
         }
       }
@@ -2575,6 +2705,16 @@
         }
       }
     },
+    "There isn't enough data to score the coming days.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay suficientes datos para calificar los próximos días."
+          }
+        }
+      }
+    },
     "There isn't enough data to score this activity right now.": {
       "localizations": {
         "es": {
@@ -2951,6 +3091,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Olas"
+          }
+        }
+      }
+    },
+    "Waves %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Olas %@"
           }
         }
       }

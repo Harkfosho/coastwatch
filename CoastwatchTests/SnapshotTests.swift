@@ -50,6 +50,32 @@ struct ScreenSnapshotTests {
         check(NavigationStack { BeachDetailView(viewModel: viewModel, favorites: environment.favorites) }, variant)
     }
 
+    /// A swim week on the recorded data, with a High Surf Advisory from the 8th to the 9th and rain on the 11th.
+    @Test("Week outlook", arguments: Variant.all)
+    func weekOutlook(_ variant: Variant) async throws {
+        try SnapshotConfig.requirePinnedDevice()
+        let base = await Fixtures.services().forecast.report(for: BeachCatalog.defaultBeach)
+        let advisory = HazardAlert(id: "surf", event: "High Surf Advisory", severity: "Minor",
+                                   start: pacific("2026-12-08 04:00"), end: pacific("2026-12-09 16:00"), details: "", instruction: nil)
+        let weather = try base.weather.get()
+        let rainy = WeatherForecast(hours: weather.value.hours.map { hour in
+            let isRainy = PacificTime.dayStamp(hour.time) == "20261211"
+            return WeatherHour(time: hour.time, airTemperatureCelsius: hour.airTemperatureCelsius, windSpeedKph: hour.windSpeedKph,
+                               uvIndex: hour.uvIndex, rainChancePercent: isRainy ? 70 : hour.rainChancePercent)
+        }, sunTimes: weather.value.sunTimes)
+        let report = BeachReport(
+            beach: base.beach, day: base.day, tides: base.tides, marine: base.marine,
+            weather: .success(Cached(value: rainy, fetchedAt: weather.fetchedAt, origin: weather.origin)),
+            alerts: .success(Cached(value: [advisory], fetchedAt: base.day, origin: .network)),
+            surfZone: base.surfZone, activity: .swim
+        )
+        let days = report.weekOutlook()
+        check(ScrollView {
+            WeekOutlookCard(days: days, bestDay: days.best, showsSafety: true, alertsAreUnverified: false)
+                .padding()
+        }.background(Color(.systemGroupedBackground)), variant)
+    }
+
     @Test("Quakes", arguments: Variant.all)
     func quakes(_ variant: Variant) async throws {
         try SnapshotConfig.requirePinnedDevice()

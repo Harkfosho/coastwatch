@@ -195,6 +195,30 @@ struct BeachDetailViewModelTests {
         #expect(ActivityStore.stored(in: defaults) == .surf)
     }
 
+    @Test("The week outlook follows the activity without a request, and marks no best day for an unsuitable one")
+    func weekOutlook() async {
+        let http = CountingFixtureClient()
+        let viewModel = makeViewModel(http: http)
+        #expect(viewModel.weekOutlook.isEmpty)
+        await viewModel.loadIfNeeded()
+        #expect(viewModel.showsWeekOutlook)
+        let walking = viewModel.weekOutlook
+        #expect(walking.count == 7)
+        #expect(viewModel.bestOutlookDay != nil)
+
+        let requests = http.requestCount
+        viewModel.select(.surf)
+        #expect(viewModel.weekOutlook != walking)
+        viewModel.select(.tidePools) // La Jolla Shores has none.
+        #expect(viewModel.bestOutlookDay == nil)
+        #expect(http.requestCount == requests)
+    }
+
+    @Test("The week outlook hides with its own flag or the score's", arguments: [FeatureFlag.weekOutlook, .beachWindowScore])
+    func weekOutlookFlag(_ flag: FeatureFlag) {
+        #expect(!makeViewModel(http: FixtureHTTPClient(), flags: makeFlags([flag: false])).showsWeekOutlook)
+    }
+
     @Test("A best window that has already ended isn't recommended")
     func finishedWindow() async throws {
         func viewModel(at time: String) async -> BeachDetailViewModel {

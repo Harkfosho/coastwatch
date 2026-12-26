@@ -20,6 +20,18 @@ enum Format {
             .formatted(.measurement(width: .abbreviated, usage: .asProvided, numberFormatStyle: .number.precision(.fractionLength(1))))
     }
 
+    /// "2.9–3.6 ft", or one height when both ends round to the same number.
+    static func heightRange(_ meters: ClosedRange<Double>) -> String {
+        let low = displayHeight(meters.lowerBound).formatted(.number.precision(.fractionLength(1)))
+        let high = displayHeight(meters.upperBound).formatted(.number.precision(.fractionLength(1)))
+        return low == high ? height(meters.upperBound) : "\(low)–\(height(meters.upperBound))"
+    }
+
+    /// "40%" for 40.
+    static func percent(_ value: Double) -> String {
+        (value / 100).formatted(.percent.precision(.fractionLength(0)))
+    }
+
     static func temperature(_ celsius: Double) -> String {
         Measurement(value: celsius, unit: UnitTemperature.celsius)
             .formatted(.measurement(width: .narrow, usage: .weather, numberFormatStyle: .number.precision(.fractionLength(0))))
@@ -65,6 +77,13 @@ enum Format {
 
     static func dayAndTime(_ date: Date) -> String {
         var style = Date.FormatStyle(date: .abbreviated, time: .shortened)
+        style.timeZone = PacificTime.timeZone
+        return date.formatted(style)
+    }
+
+    /// "Mon, Dec 7"
+    static func weekdayAndDate(_ date: Date) -> String {
+        var style = Date.FormatStyle.dateTime.weekday(.abbreviated).month(.abbreviated).day()
         style.timeZone = PacificTime.timeZone
         return date.formatted(style)
     }

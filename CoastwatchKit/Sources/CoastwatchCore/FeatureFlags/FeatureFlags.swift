@@ -21,6 +21,8 @@ public enum FeatureFlag: String, CaseIterable, Codable, Sendable {
     case activityModes
     /// The "Best today" ranking on the Beaches screen, which loads every beach.
     case bestBeachToday
+    /// The "Next 7 days" card on the beach screen.
+    case weekOutlook
 
     /// Used when the flag source does not mention the flag.
     public var fallbackValue: Bool { true }

@@ -16,12 +16,14 @@ public struct HourlyConditions: Hashable, Sendable {
     public let swellPeriodSeconds: Double?
     public let swellDirectionDegrees: Double?
     public let uvIndex: Double?
+    /// Shown, but not scored.
+    public let rainChancePercent: Double?
 
     public init(time: Date, tideHeightMeters: Double?, waveHeightMeters: Double?, wavePeriodSeconds: Double?,
                 windSpeedKph: Double?, airTemperatureCelsius: Double?, waterTemperatureCelsius: Double?, isDaylight: Bool,
                 waveDirectionDegrees: Double? = nil, swellHeightMeters: Double? = nil,
                 swellPeriodSeconds: Double? = nil, swellDirectionDegrees: Double? = nil,
-                uvIndex: Double? = nil) {
+                uvIndex: Double? = nil, rainChancePercent: Double? = nil) {
         self.time = time
         self.tideHeightMeters = tideHeightMeters
         self.waveHeightMeters = waveHeightMeters
@@ -35,6 +37,7 @@ public struct HourlyConditions: Hashable, Sendable {
         self.swellPeriodSeconds = swellPeriodSeconds
         self.swellDirectionDegrees = swellDirectionDegrees
         self.uvIndex = uvIndex
+        self.rainChancePercent = rainChancePercent
     }
 }
 

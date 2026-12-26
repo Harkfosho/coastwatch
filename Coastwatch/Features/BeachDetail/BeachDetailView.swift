@@ -77,6 +77,11 @@ struct BeachDetailView: View {
                     sunTimes: viewModel.report?.sunTimes,
                     isUnavailable: viewModel.conditionsUnavailable
                 )
+                if viewModel.showsWeekOutlook {
+                    WeekOutlookCard(days: viewModel.weekOutlook, bestDay: viewModel.bestOutlookDay,
+                                    showsSafety: viewModel.showsSafety,
+                                    alertsAreUnverified: viewModel.alertsAreUnverified)
+                }
                 AmenitiesCard(beach: viewModel.beach)
                 footer
             }

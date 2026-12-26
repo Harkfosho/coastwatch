@@ -6,7 +6,11 @@ import Observation
 @Observable
 final class BeachDetailViewModel {
     let beach: Beach
-    private(set) var state: LoadState<BeachReport> = .idle
+    private(set) var state: LoadState<BeachReport> = .idle {
+        // Scoring a week takes work, so do it once per report and not on every redraw.
+        didSet { weekOutlook = report?.weekOutlook() ?? [] }
+    }
+    private(set) var weekOutlook: [DayOutlook] = []
     /// The time under the user's finger on the tide chart.
     var selectedTime: Date?
     private(set) var isTrackingLowTide = false
@@ -79,6 +83,12 @@ final class BeachDetailViewModel {
         activities.select(activity)
         if let report { state = .loaded(report.rescored(for: activity)) }
     }
+
+    // MARK: - Week outlook
+
+    var showsWeekOutlook: Bool { showsScore && flags.isEnabled(.weekOutlook) }
+    /// No day is the best one for an activity this beach doesn't suit.
+    var bestOutlookDay: DayOutlook? { beach.suits(activity) ? weekOutlook.best : nil }
 
     // MARK: - Safety
 

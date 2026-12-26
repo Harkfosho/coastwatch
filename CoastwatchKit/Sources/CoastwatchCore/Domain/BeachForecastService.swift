@@ -54,7 +54,8 @@ public struct BeachReport: Sendable {
                 swellHeightMeters: sea?.swellHeightMeters,
                 swellPeriodSeconds: sea?.swellPeriodSeconds,
                 swellDirectionDegrees: sea?.swellDirectionDegrees,
-                uvIndex: air?.uvIndex
+                uvIndex: air?.uvIndex,
+                rainChancePercent: air?.rainChancePercent
             )
         }
         self.conditions = conditions

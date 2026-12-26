@@ -1,7 +1,7 @@
 import Foundation
 
 public protocol TideRepository: Sendable {
-    /// Hourly heights and highs/lows for the Pacific day containing `day` and the day after.
+    /// Hourly heights and highs/lows for the Pacific day containing `day` and the seven after it.
     func tides(for station: TideStation, startingOn day: Date, policy: RefreshPolicy) async throws -> Cached<TideForecast>
 }
 
@@ -21,11 +21,11 @@ public struct NOAATideRepository: TideRepository {
 
     public func tides(for station: TideStation, startingOn day: Date, policy: RefreshPolicy) async throws -> Cached<TideForecast> {
         let begin = PacificTime.dayStamp(day)
-        let tomorrow = PacificTime.calendar.date(byAdding: .day, value: 1, to: day) ?? day
-        let end = PacificTime.dayStamp(tomorrow)
+        let lastDay = PacificTime.calendar.date(byAdding: .day, value: PacificTime.forecastDays - 1, to: day) ?? day
+        let end = PacificTime.dayStamp(lastDay)
         let http = self.http
 
-        return try await loader.load(key: "tides.\(station.id).\(begin)", maxAge: Self.maxAge, policy: policy) {
+        return try await loader.load(key: "tides.week.\(station.id).\(begin)", maxAge: Self.maxAge, policy: policy) {
             async let hourly = Self.fetchPredictions(http: http, station: station, begin: begin, end: end, interval: "h")
             async let extremes = Self.fetchPredictions(http: http, station: station, begin: begin, end: end, interval: "hilo")
             return try await Self.makeForecast(stationID: station.id, hourly: hourly, extremes: extremes)

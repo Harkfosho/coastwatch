@@ -22,6 +22,16 @@ final class CoastwatchUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Conditions now"].exists)
     }
 
+    func testBeachDetailShowsTheNextSevenDays() {
+        launch()
+        openBeach("la-jolla-shores")
+
+        let days = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'outlook.'"))
+        XCTAssertTrue(element("outlook.20261207").waitForExistence(timeout: 10))
+        XCTAssertTrue(element("outlook.20261213").exists)
+        XCTAssertEqual(days.count, 7)
+    }
+
     func testFavoritingMovesBeachIntoFavoritesSection() {
         launch()
         XCTAssertFalse(app.staticTexts["Favorites"].exists)

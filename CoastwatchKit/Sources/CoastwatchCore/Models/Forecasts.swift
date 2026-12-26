@@ -26,7 +26,7 @@ public struct TideExtreme: Codable, Hashable, Sendable {
     }
 }
 
-/// Hourly tide heights plus the day's highs and lows, covering today and tomorrow.
+/// Hourly tide heights plus the day's highs and lows, covering today and the next seven days.
 public struct TideForecast: Codable, Hashable, Sendable {
     public let stationID: String
     public let points: [TidePoint]
@@ -120,9 +120,13 @@ public struct WeatherHour: Codable, Hashable, Sendable {
     public let windSpeedKph: Double?
     /// Added in 1.1. Optional so cache entries written without it still decode.
     public let uvIndex: Double?
+    /// 0–100. Added in 1.1, like `uvIndex`.
+    public let rainChancePercent: Double?
 
-    public init(time: Date, airTemperatureCelsius: Double?, windSpeedKph: Double?, uvIndex: Double? = nil) {
+    public init(time: Date, airTemperatureCelsius: Double?, windSpeedKph: Double?, uvIndex: Double? = nil,
+                rainChancePercent: Double? = nil) {
         self.uvIndex = uvIndex
+        self.rainChancePercent = rainChancePercent
         self.time = time
         self.airTemperatureCelsius = airTemperatureCelsius
         self.windSpeedKph = windSpeedKph

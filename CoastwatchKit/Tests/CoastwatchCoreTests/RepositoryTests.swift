@@ -11,7 +11,7 @@ struct RepositoryTests {
         CachedLoader(store: store, clock: clock)
     }
 
-    @Test("NOAA: requests hourly and hi/lo predictions for today and tomorrow, in metric")
+    @Test("NOAA: requests hourly and hi/lo predictions for today and the next seven days, in metric")
     func noaaRequests() async throws {
         let http = StubHTTPClient { request in
             let interval = URLComponents(url: request.url!, resolvingAgainstBaseURL: false)?
@@ -28,14 +28,14 @@ struct RepositoryTests {
             let dict = Dictionary(uniqueKeysWithValues: items.map { ($0.name, $0.value ?? "") })
             #expect(dict["station"] == "9410230")
             #expect(dict["begin_date"] == "20261206")
-            #expect(dict["end_date"] == "20261207")
+            #expect(dict["end_date"] == "20261213")
             #expect(dict["units"] == "metric")
             #expect(dict["time_zone"] == "lst_ldt")
         }
         #expect(Set(queries.compactMap { $0.first { $0.name == "interval" }?.value }) == ["h", "hilo"])
 
         let forecast = result.value
-        #expect(forecast.points.count == 48)
+        #expect(forecast.points.count == 192)
         #expect(forecast.points.first?.time == pacific("2026-12-06 00:00"))
         #expect(forecast.extremes.first == TideExtreme(time: pacific("2026-12-06 00:21"), heightMeters: 0.613, kind: .low))
         #expect(forecast.extremes.contains { $0.kind == .high })
@@ -71,7 +71,7 @@ struct RepositoryTests {
 
         let forecast = try await repository.marine(at: BeachCatalog.defaultBeach.coordinate, day: clock.now(), policy: .returnCacheElseLoad).value
 
-        #expect(forecast.hours.count == 48)
+        #expect(forecast.hours.count == 192)
         let first = try #require(forecast.hours.first)
         #expect(first.time == pacific("2026-12-06 00:00"))
         #expect(first.waveHeightMeters == 1.28)
@@ -82,7 +82,7 @@ struct RepositoryTests {
 
         let query = URLComponents(url: http.requestedURLs[0], resolvingAgainstBaseURL: false)!.queryItems!
         #expect(query.contains(URLQueryItem(name: "timezone", value: "America/Los_Angeles")))
-        #expect(query.contains(URLQueryItem(name: "forecast_days", value: "2")))
+        #expect(query.contains(URLQueryItem(name: "forecast_days", value: "8")))
     }
 
     @Test("Open-Meteo marine: a response without swell arrays still decodes")
@@ -120,11 +120,13 @@ struct RepositoryTests {
 
         let forecast = try await repository.weather(at: BeachCatalog.defaultBeach.coordinate, day: clock.now(), policy: .returnCacheElseLoad).value
 
-        #expect(forecast.hours.count == 48)
+        #expect(forecast.hours.count == 192)
         let sun = try #require(forecast.sunTimes(onDayContaining: clock.now()))
         #expect(sun.sunrise == pacific("2026-12-06 06:37"))
         #expect(sun.sunset == pacific("2026-12-06 16:42"))
         #expect(forecast.hours.allSatisfy { $0.windSpeedKph != nil })
+        #expect(forecast.hours.allSatisfy { $0.rainChancePercent != nil })
+        #expect(forecast.sunTimes.count == 8)
     }
 
     @Test("USGS: decodes GeoJSON newest first and builds the regional query")

@@ -181,6 +181,7 @@ extension FeatureFlag {
         case .safetyAlerts: "Safety alerts"
         case .activityModes: "Activities"
         case .bestBeachToday: "Best beach today"
+        case .weekOutlook: "7-day outlook"
         }
     }
 }
