@@ -3,6 +3,8 @@ import Foundation
 public protocol TideRepository: Sendable {
     /// Hourly heights and highs/lows for the Pacific day containing `day` and the seven after it.
     func tides(for station: TideStation, startingOn day: Date, policy: RefreshPolicy) async throws -> Cached<TideForecast>
+    /// Highs and lows only, for `days` Pacific days from the one containing `day`.
+    func extremes(for station: TideStation, startingOn day: Date, days: Int, policy: RefreshPolicy) async throws -> Cached<[TideExtreme]>
 }
 
 /// NOAA CO-OPS tide predictions. Predictions are astronomical and never change,
@@ -29,6 +31,18 @@ public struct NOAATideRepository: TideRepository {
             async let hourly = Self.fetchPredictions(http: http, station: station, begin: begin, end: end, interval: "h")
             async let extremes = Self.fetchPredictions(http: http, station: station, begin: begin, end: end, interval: "hilo")
             return try await Self.makeForecast(stationID: station.id, hourly: hourly, extremes: extremes)
+        }
+    }
+
+    public func extremes(for station: TideStation, startingOn day: Date, days: Int, policy: RefreshPolicy) async throws -> Cached<[TideExtreme]> {
+        let begin = PacificTime.dayStamp(day)
+        let lastDay = PacificTime.calendar.date(byAdding: .day, value: days - 1, to: day) ?? day
+        let end = PacificTime.dayStamp(lastDay)
+        let http = self.http
+
+        // No date in the key, so an earlier download still covers most of the range offline.
+        return try await loader.load(key: "tides.extremes.\(days).\(station.id)", maxAge: Self.maxAge, policy: policy) {
+            try await Self.makeExtremes(Self.fetchPredictions(http: http, station: station, begin: begin, end: end, interval: "hilo"))
         }
     }
 
@@ -64,14 +78,17 @@ public struct NOAATideRepository: TideRepository {
         let points = try hourly.map { prediction in
             TidePoint(time: try prediction.date(), heightMeters: try prediction.height())
         }
-        let turns = try extremes.map { prediction in
+        return TideForecast(stationID: stationID, points: points, extremes: try makeExtremes(extremes))
+    }
+
+    static func makeExtremes(_ predictions: [NOAAResponse.Prediction]) throws -> [TideExtreme] {
+        try predictions.map { prediction in
             TideExtreme(
                 time: try prediction.date(),
                 heightMeters: try prediction.height(),
                 kind: prediction.type?.uppercased() == "H" ? .high : .low
             )
         }
-        return TideForecast(stationID: stationID, points: points, extremes: turns)
     }
 }
 

@@ -58,15 +58,20 @@ public struct DayOutlook: Hashable, Identifiable, Sendable {
 extension BeachReport {
     /// The seven days after the report's day, scored like today from data already loaded.
     public func weekOutlook() -> [DayOutlook] {
-        let calendar = PacificTime.calendar
-        let today = calendar.startOfDay(for: day)
-        let reports = (0..<PacificTime.forecastDays)
-            .compactMap { calendar.date(byAdding: .day, value: $0, to: today) }
-            .map { BeachReport(beach: beach, day: $0, tides: tides, marine: marine, weather: weather,
-                               alerts: alerts, surfZone: surfZone, activity: activity) }
+        let reports = forecastDays(for: activity)
         return reports.indices.dropFirst().map { index in
             DayOutlook(reports[index], followsRain: reports[max(0, index - 3)..<index].contains(where: \.isRainLikely))
         }
+    }
+
+    /// A report for each day the forecast covers, today first, without another request.
+    func forecastDays(for activity: BeachActivity) -> [BeachReport] {
+        let calendar = PacificTime.calendar
+        let today = calendar.startOfDay(for: day)
+        return (0..<PacificTime.forecastDays)
+            .compactMap { calendar.date(byAdding: .day, value: $0, to: today) }
+            .map { BeachReport(beach: beach, day: $0, tides: tides, marine: marine, weather: weather,
+                               alerts: alerts, surfZone: surfZone, activity: activity) }
     }
 
     /// At any hour, day or night.

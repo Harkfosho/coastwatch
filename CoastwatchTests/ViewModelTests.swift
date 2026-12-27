@@ -589,17 +589,20 @@ struct QuakeAlertCheckerTests {
 @Suite("LowTideAlertChecker")
 struct LowTideAlertCheckerTests {
     private func makeChecker(enabled: Bool = true, threshold: Double = -0.15, flags: [FeatureFlag: Bool] = [:],
-                             http: any HTTPClient = FixtureHTTPClient())
+                             http: any HTTPClient = FixtureHTTPClient(), reminders: [TidePoolReminder] = [])
         -> (LowTideAlertChecker, RecordingNotifications) {
         let defaults = freshDefaults()
         let preferences = LowTideAlertPreferences(defaults: defaults)
         preferences.settings = LowTideAlertSettings(isEnabled: enabled, thresholdMeters: threshold, beachID: "la-jolla-shores")
         let services = CoastwatchServices(http: http, cache: InMemoryCacheStore(), clock: FixedDateProvider(Fixtures.referenceDate))
         let notifications = RecordingNotifications()
+        let resolver = FeatureFlagResolver(source: StaticFeatureFlagSource(flags), defaults: defaults)
+        let store = TidePoolReminderStore(defaults: defaults)
+        store.reminders = reminders
         let checker = LowTideAlertChecker(
             tides: services.tides, weather: services.weather, preferences: preferences,
-            flags: FeatureFlagResolver(source: StaticFeatureFlagSource(flags), defaults: defaults),
-            notifications: notifications, clock: services.clock
+            flags: resolver, notifications: notifications, clock: services.clock,
+            reminders: TidePoolReminders(store: store, flags: resolver, notifications: notifications, clock: services.clock)
         )
         return (checker, notifications)
     }
@@ -617,6 +620,14 @@ struct LowTideAlertCheckerTests {
         #expect(await checker.check().isEmpty)
         #expect(notifications.postedIDs.count == 1)
         #expect(LowTideAlertChecker.title(for: alert).contains(alert.beach.name))
+    }
+
+    @Test("A low with a tide pool reminder isn't announced again, unless the planner is off")
+    func skipsReminded() async {
+        let low = TideExtreme(time: pacific("2026-12-06 14:04"), heightMeters: -0.151, kind: .low)
+        let reminder = TidePoolReminder(beachID: "la-jolla-shores", low: low)
+        #expect(await makeChecker(reminders: [reminder]).0.check().isEmpty)
+        #expect(await makeChecker(flags: [.tidePoolPlanner: false], reminders: [reminder]).0.check().count == 1)
     }
 
     @Test("A stricter threshold, disabled settings or the flag off post nothing")

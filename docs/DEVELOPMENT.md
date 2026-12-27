@@ -25,10 +25,10 @@ swift test --package-path CoastwatchKit    # core logic only, on macOS
 
 | Suite | Covers | Tests |
 | --- | --- | --- |
-| `CoastwatchCoreTests` | Caching and offline fallback, the disk store, request building and parsing for each API (including NOAA errors returned with HTTP 200 and responses without swell data), scoring for each activity, weather alerts and rip current parsing, safety limits, the beach ranking, the week outlook, daylight-saving changes, quake and low-tide alert rules, the beach switcher, and bundled and remote feature flags | 100 |
-| `CoastwatchTests` | The four view models, the low-tide countdown, both alert checkers, the background refresh and its remote kill switch, and deep links, all using protocol fakes with no network | 50 |
-| `ScreenSnapshotTests` (in `CoastwatchTests`) | Beaches, Beach detail, the week outlook, Quakes and Settings in light and dark mode, at the default and the largest Dynamic Type size: 20 reference images | 5 |
-| `CoastwatchUITests` | Beach detail, the week outlook, choosing an activity, filtering, favorites, sorting by distance, the quakes flow, feature flags, and the Spanish UI | 11 |
+| `CoastwatchCoreTests` | Caching and offline fallback, the disk store, request building and parsing for each API (including NOAA errors returned with HTTP 200 and responses without swell data), scoring for each activity, weather alerts and rip current parsing, safety limits, the beach ranking, the week outlook, the tide pool planner and its sun times, daylight-saving changes, quake and low-tide alert rules, the beach switcher, and bundled and remote feature flags | 112 |
+| `CoastwatchTests` | The five view models, the low-tide countdown, both alert checkers, tide pool reminders, the background refresh and its remote kill switch, and deep links, all using protocol fakes with no network | 63 |
+| `ScreenSnapshotTests` (in `CoastwatchTests`) | Beaches, Beach detail, the week outlook, the tide pool planner, Quakes and Settings in light and dark mode, at the default and the largest Dynamic Type size: 24 reference images | 6 |
+| `CoastwatchUITests` | Beach detail, the week outlook, choosing an activity, filtering, favorites, sorting by distance, the tide pool planner, the quakes flow, feature flags, and the Spanish UI | 13 |
 
 The unit and snapshot tests use Swift Testing and the UI tests use XCTest. Snapshot references in `SnapshotReferences/` are recorded on iPhone 18 Pro Max and compared with 98% perceptual precision; on any other simulator the snapshot tests stop with a message naming the right one. Recording reports every snapshot as a failure ("Record mode is on") even when the write succeeds—review the changed PNGs before committing. `scripts/test.sh` also checks that `Config/flags.json` lists the same flags as the bundled defaults. GitHub Actions runs the full suite on every push and pull request.
 

@@ -1,6 +1,6 @@
 # Coastwatch Privacy Policy
 
-Last updated: 25 December 2026
+Last updated: 26 December 2026
 
 Coastwatch does not collect, store or share personal information. It has no accounts, no analytics, no advertising and no tracking, and it contains no third-party SDKs.
 
@@ -10,7 +10,7 @@ If you choose to allow it, Coastwatch uses your device's location (While Using t
 
 ## What stays on your device
 
-Your favorite beaches, chosen beach and activity, alert settings and downloaded forecasts are stored on your device (including in an App Group so the widgets and Siri can use them). Quake and low-tide alerts are local notifications scheduled on your device. Coastwatch does not use a push-notification server.
+Your favorite beaches, chosen beach and activity, alert settings, tide pool reminders and downloaded forecasts are stored on your device (including in an App Group so the widgets and Siri can use them). Quake and low-tide alerts and tide pool reminders are local notifications scheduled on your device. Coastwatch does not use a push-notification server.
 
 ## Network requests
 

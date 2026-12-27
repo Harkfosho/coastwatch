@@ -66,6 +66,28 @@ final class CoastwatchUITests: XCTestCase {
         XCTAssertEqual(rows.count, 3)
     }
 
+    func testTidePoolPlannerSetsAReminder() {
+        launch()
+        let planner = app.buttons["tidePoolPlanner"]
+        scrollTo(planner)
+        planner.tap()
+        XCTAssertTrue(app.navigationBars["Tide pool planner"].waitForExistence(timeout: 5))
+        XCTAssertTrue(element("plannerBeach").exists)
+
+        let bell = app.buttons["plannerReminder.20261221"]
+        for _ in 0..<8 where !(bell.exists && bell.isHittable) { app.swipeUp() }
+        XCTAssertTrue(bell.label.hasPrefix("Remind me the day before"))
+        bell.tap()
+        let isSet = NSPredicate(format: "label BEGINSWITH 'Remove the reminder'")
+        wait(for: [expectation(for: isSet, evaluatedWith: bell)], timeout: 5)
+    }
+
+    func testTidePoolPlannerHiddenWhenFlagIsOff() {
+        launch(["-flag.tidePoolPlanner", "NO"])
+        XCTAssertTrue(app.buttons["bestBeach.1"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["tidePoolPlanner"].exists)
+    }
+
     func testQuakesListOpensDetail() {
         launch()
         app.tabBars.buttons["Quakes"].tap()

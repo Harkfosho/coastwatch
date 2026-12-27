@@ -88,6 +88,13 @@ enum Format {
         return date.formatted(style)
     }
 
+    /// "January 2027"
+    static func month(_ date: Date) -> String {
+        var style = Date.FormatStyle.dateTime.month(.wide).year()
+        style.timeZone = PacificTime.timeZone
+        return date.formatted(style)
+    }
+
     /// "2 hr. ago", measured from the injected clock rather than the wall clock.
     static func relative(_ date: Date, to now: Date) -> String {
         let formatter = RelativeDateTimeFormatter()

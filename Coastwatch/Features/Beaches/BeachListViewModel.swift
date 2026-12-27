@@ -46,6 +46,10 @@ final class BeachListViewModel {
     var showsBestToday: Bool {
         isRankingEnabled && searchText.trimmingCharacters(in: .whitespaces).isEmpty && !visibleBeaches.isEmpty
     }
+    /// Hidden while searching, like the ranking.
+    var showsTidePoolPlanner: Bool {
+        flags.isEnabled(.tidePoolPlanner) && searchText.trimmingCharacters(in: .whitespaces).isEmpty
+    }
     var showsActivities: Bool { flags.isEnabled(.activityModes) }
     var activity: BeachActivity { showsActivities ? activities.activity : .walk }
 

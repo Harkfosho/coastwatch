@@ -76,6 +76,17 @@ struct ScreenSnapshotTests {
         }.background(Color(.systemGroupedBackground)), variant)
     }
 
+    @Test("Tide pool planner", arguments: Variant.all)
+    func tidePoolPlanner(_ variant: Variant) async throws {
+        try SnapshotConfig.requirePinnedDevice()
+        let environment = AppEnvironment.uiTesting()
+        let viewModel = TidePoolPlannerViewModel(service: environment.services.forecast, tides: environment.services.tides,
+                                                 flags: environment.flags, favorites: environment.favorites,
+                                                 reminders: environment.tidePoolReminders, clock: environment.services.clock)
+        await viewModel.load()
+        check(NavigationStack { TidePoolPlannerView(viewModel: viewModel) }, variant)
+    }
+
     @Test("Quakes", arguments: Variant.all)
     func quakes(_ variant: Variant) async throws {
         try SnapshotConfig.requirePinnedDevice()

@@ -153,3 +153,35 @@ public struct LowTideAlertPreferences: Sendable {
         defaults.set(Array(merged), forKey: Self.notifiedKey)
     }
 }
+
+/// The tide pool reminders the user has set, soonest first.
+public struct TidePoolReminderStore: Sendable {
+    private static let key = "tidePoolReminders"
+    private static let logger = Logger(subsystem: "app.coastwatch", category: "storage")
+
+    // UserDefaults is documented as thread-safe but not marked Sendable.
+    nonisolated(unsafe) private let defaults: UserDefaults
+
+    public init(defaults: UserDefaults) {
+        self.defaults = defaults
+    }
+
+    public var reminders: [TidePoolReminder] {
+        get {
+            guard let data = defaults.data(forKey: Self.key) else { return [] }
+            do {
+                return try JSONDecoder().decode([TidePoolReminder].self, from: data)
+            } catch {
+                Self.logger.error("Saved tide pool reminders are unreadable: \(error.localizedDescription, privacy: .public)")
+                return []
+            }
+        }
+        nonmutating set {
+            do {
+                defaults.set(try JSONEncoder().encode(newValue.sorted { $0.low.time < $1.low.time }), forKey: Self.key)
+            } catch {
+                Self.logger.error("Could not save tide pool reminders: \(error.localizedDescription, privacy: .public)")
+            }
+        }
+    }
+}

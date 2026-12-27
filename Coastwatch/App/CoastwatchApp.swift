@@ -22,6 +22,7 @@ struct CoastwatchApp: App {
             case .active:
                 Task {
                     await environment.refreshRemoteFlags()
+                    await environment.tidePoolReminders.sync()
                     await environment.liveActivities?.endFinished(now: environment.services.clock.now())
                 }
             case .background: Task { await refresh.scheduleNextCheck() }

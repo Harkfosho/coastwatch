@@ -15,6 +15,23 @@ struct BeachListView: View {
                 }
             }
             if viewModel.showsBestToday { BestTodaySection(viewModel: viewModel) }
+            if viewModel.showsTidePoolPlanner {
+                Section {
+                    NavigationLink(value: TidePoolPlannerRoute()) {
+                        Label {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Tide pool planner").font(.headline)
+                                Text("The best low tides for the next 90 days")
+                                    .font(.subheadline)
+                                    .foregroundStyle(.secondary)
+                            }
+                        } icon: {
+                            Image(systemName: "fish")
+                        }
+                    }
+                    .accessibilityIdentifier("tidePoolPlanner")
+                }
+            }
             if !viewModel.favoriteBeaches.isEmpty {
                 Section("Favorites") {
                     ForEach(viewModel.favoriteBeaches) { row(for: $0) }

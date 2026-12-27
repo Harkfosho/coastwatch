@@ -69,6 +69,17 @@ final class RecordingNotifications: NotificationPosting {
     func post(identifier: String, title: String, body: String, deepLink: DeepLink) async throws {
         posted.withLock { $0.append((identifier, deepLink)) }
     }
+
+    private let pending = Mutex<[String: Date]>([:])
+    var scheduled: [String: Date] { pending.withLock { $0 } }
+
+    func schedule(identifier: String, title: String, body: String, deepLink: DeepLink, at date: Date) async throws {
+        pending.withLock { $0[identifier] = date }
+    }
+    func scheduledIdentifiers() async -> [String] { pending.withLock { Array($0.keys) } }
+    func cancelScheduled(_ identifiers: [String]) async {
+        pending.withLock { pending in identifiers.forEach { pending[$0] = nil } }
+    }
 }
 
 final class RecordingScheduler: BackgroundScheduling {
@@ -115,13 +126,16 @@ func makeFlags(_ values: [FeatureFlag: Bool] = [:], defaults: UserDefaults = fre
 /// Quake checks use a stub repository; low-tide checks read the recorded fixtures.
 func makeAlertRefresh(quakes: [Quake], quakePreferences: QuakeAlertPreferences, lowTidePreferences: LowTideAlertPreferences,
                       flags: FeatureFlagResolver, notifications: any NotificationPosting,
-                      scheduler: any BackgroundScheduling) -> AlertRefresh {
+                      scheduler: any BackgroundScheduling,
+                      reminderStore: TidePoolReminderStore = TidePoolReminderStore(defaults: freshDefaults())) -> AlertRefresh {
     let services = Fixtures.services()
+    let reminders = TidePoolReminders(store: reminderStore, flags: flags, notifications: notifications, clock: services.clock)
     return AlertRefresh(
         quakes: QuakeAlertChecker(quakes: StubQuakeRepository(quakes), preferences: quakePreferences, flags: flags,
                                   notifications: notifications, clock: services.clock),
         lowTides: LowTideAlertChecker(tides: services.tides, weather: services.weather, preferences: lowTidePreferences,
-                                      flags: flags, notifications: notifications, clock: services.clock),
+                                      flags: flags, notifications: notifications, clock: services.clock, reminders: reminders),
+        reminders: reminders,
         scheduler: scheduler,
         clock: services.clock
     )

@@ -13,15 +13,18 @@ struct AlertRefresh: Sendable {
 
     let quakes: QuakeAlertChecker
     let lowTides: LowTideAlertChecker
+    /// iOS delivers these by itself; the refresh is how a remote pause reaches them.
+    let reminders: TidePoolReminders
     let scheduler: any BackgroundScheduling
     let clock: any DateProviding
     /// Refreshed first, so a kill switch flipped since the last launch takes effect.
     var remoteFlags: RemoteFeatureFlagFetcher?
 
-    var isActive: Bool { quakes.isActive || lowTides.isActive }
+    var isActive: Bool { quakes.isActive || lowTides.isActive || !reminders.activeIDs.isEmpty }
 
     func run() async {
         await remoteFlags?.refresh()
+        await reminders.sync()
         async let quakeAlerts = quakes.check()
         async let lowTideAlerts = lowTides.check()
         _ = await (quakeAlerts, lowTideAlerts)

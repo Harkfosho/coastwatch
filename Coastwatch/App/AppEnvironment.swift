@@ -16,6 +16,7 @@ final class AppEnvironment {
     let notifications: any NotificationPosting
     let alertPreferences: QuakeAlertPreferences
     let lowTidePreferences: LowTideAlertPreferences
+    let tidePoolReminders: TidePoolReminders
     let alertRefresh: AlertRefresh
     /// Nil in tests, previews and UI-test runs, which never touch the network.
     let remoteFlags: RemoteFeatureFlagFetcher?
@@ -41,6 +42,8 @@ final class AppEnvironment {
         self.notifications = notifications
         self.alertPreferences = QuakeAlertPreferences(defaults: defaults)
         self.lowTidePreferences = LowTideAlertPreferences(defaults: defaults)
+        self.tidePoolReminders = TidePoolReminders(
+            store: TidePoolReminderStore(defaults: defaults), flags: resolver, notifications: notifications, clock: services.clock)
         self.alertRefresh = AlertRefresh(
             quakes: QuakeAlertChecker(
                 quakes: services.quakes,
@@ -55,8 +58,10 @@ final class AppEnvironment {
                 preferences: lowTidePreferences,
                 flags: resolver,
                 notifications: notifications,
-                clock: services.clock
+                clock: services.clock,
+                reminders: tidePoolReminders
             ),
+            reminders: tidePoolReminders,
             scheduler: scheduler,
             clock: services.clock,
             remoteFlags: remoteFlags

@@ -9,7 +9,7 @@ enum AppTab: Hashable {
 struct RootView: View {
     let environment: AppEnvironment
     @State private var selectedTab: AppTab = .beaches
-    @State private var beachPath: [Beach] = []
+    @State private var beachPath = NavigationPath()
     @State private var beachList: BeachListViewModel
     @State private var quakes: QuakesViewModel
     @State private var settings: SettingsViewModel
@@ -45,6 +45,12 @@ struct RootView: View {
                                 favorites: environment.favorites
                             )
                         }
+                        .navigationDestination(for: TidePoolPlannerRoute.self) { _ in
+                            TidePoolPlannerView(viewModel: TidePoolPlannerViewModel(
+                                service: environment.services.forecast, tides: environment.services.tides,
+                                flags: environment.flags, favorites: environment.favorites,
+                                reminders: environment.tidePoolReminders, clock: environment.services.clock))
+                        }
                 }
             }
             .accessibilityIdentifier("tab.beaches")
@@ -74,7 +80,7 @@ struct RootView: View {
         case .beach(let id):
             guard let beach = BeachCatalog.beach(id: id) else { return }
             selectedTab = .beaches
-            beachPath = [beach]
+            beachPath = NavigationPath([beach])
         case .quakes where environment.flags.isEnabled(.quakesTab):
             selectedTab = .quakes
         default:

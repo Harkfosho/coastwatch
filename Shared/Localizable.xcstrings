@@ -429,6 +429,16 @@
         }
       }
     },
+    "Before you go": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antes de ir"
+          }
+        }
+      }
+    },
     "Best": {
       "localizations": {
         "es": {
@@ -525,6 +535,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Olas grandes"
+          }
+        }
+      }
+    },
+    "Big waves can come in even at low tide. Never turn your back on the ocean.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pueden llegar olas grandes incluso con marea baja. Nunca le des la espalda al mar."
           }
         }
       }
@@ -709,6 +729,16 @@
         }
       }
     },
+    "Conditions not known yet": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Condiciones aún desconocidas"
+          }
+        }
+      }
+    },
     "Conditions now": {
       "localizations": {
         "es": {
@@ -769,6 +799,16 @@
         }
       }
     },
+    "Couldn't set the reminder": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo crear el recordatorio"
+          }
+        }
+      }
+    },
     "Count Down to Low Tide": {
       "localizations": {
         "es": {
@@ -795,6 +835,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Datos: Programa de Riesgos Sísmicos del USGS."
+          }
+        }
+      }
+    },
+    "Daylight low tides low enough to uncover the pools, for the next 90 days.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mareas bajas de día que dejan las pozas al descubierto, en los próximos 90 días."
           }
         }
       }
@@ -1075,6 +1125,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Recibe un aviso hasta con un día de antelación cuando una marea por debajo de esta altura caiga entre el amanecer y el atardecer. Ideal para pozas de marea."
+          }
+        }
+      }
+    },
+    "Go about an hour before low tide, and head back as the water rises.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ve más o menos una hora antes de la marea baja y regresa cuando suba el agua."
           }
         }
       }
@@ -1399,6 +1459,16 @@
         }
       }
     },
+    "Loading tides…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cargando mareas…"
+          }
+        }
+      }
+    },
     "Location": {
       "localizations": {
         "es": {
@@ -1425,6 +1495,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Oleaje de periodo largo"
+          }
+        }
+      }
+    },
+    "Look, don't take. State rules protect tide pool wildlife.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mira, pero no te lleves nada. Las normas estatales protegen la fauna de las pozas."
           }
         }
       }
@@ -1465,6 +1545,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Marea baja en %@"
+          }
+        }
+      }
+    },
+    "Low tide is %@ at %@. Check waves, weather and alerts before you go.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La marea baja es de %1$@ a las %2$@. Consulta las olas, el tiempo y las alertas antes de ir."
           }
         }
       }
@@ -1827,6 +1917,16 @@
         }
       }
     },
+    "No low tide uncovers the pools in daylight.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ninguna marea baja deja las pozas al descubierto de día."
+          }
+        }
+      }
+    },
     "No tide pools are listed at this beach.": {
       "localizations": {
         "es": {
@@ -1917,6 +2017,16 @@
         }
       }
     },
+    "OK": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        }
+      }
+    },
     "Off": {
       "localizations": {
         "es": {
@@ -1983,6 +2093,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Activado"
+          }
+        }
+      }
+    },
+    "Only the tide is known this far ahead. Check waves, weather and rip current risk closer to the day.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con tanta anticipación solo se conoce la marea. Consulta las olas, el tiempo y el riesgo de corrientes de resaca cuando se acerque el día."
           }
         }
       }
@@ -2107,6 +2227,16 @@
         }
       }
     },
+    "Remind me the day before %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recordarme el día antes del %@"
+          }
+        }
+      }
+    },
     "Remove %@ from favorites": {
       "localizations": {
         "es": {
@@ -2123,6 +2253,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Quitar de favoritos"
+          }
+        }
+      }
+    },
+    "Remove the reminder for %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitar el recordatorio del %@"
           }
         }
       }
@@ -2193,6 +2333,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Riesgo de corrientes de resaca hoy: no disponible"
+          }
+        }
+      }
+    },
+    "Rocks are slippery. Wear closed shoes with good grip.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las rocas son resbalosas. Usa zapatos cerrados con buen agarre."
           }
         }
       }
@@ -2527,6 +2677,16 @@
         }
       }
     },
+    "Sunset is at %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El sol se pone a las %@"
+          }
+        }
+      }
+    },
     "Surf": {
       "localizations": {
         "es": {
@@ -2603,6 +2763,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Te dice la próxima marea alta o baja en una playa de San Diego."
+          }
+        }
+      }
+    },
+    "The best low tides for the next 90 days": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las mejores mareas bajas de los próximos 90 días"
           }
         }
       }
@@ -2755,6 +2925,16 @@
         }
       }
     },
+    "This low tide is less than a day away.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Falta menos de un día para esta marea baja."
+          }
+        }
+      }
+    },
     "Tide": {
       "localizations": {
         "es": {
@@ -2795,12 +2975,32 @@
         }
       }
     },
+    "Tide pool planner": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Planificador de pozas de marea"
+          }
+        }
+      }
+    },
     "Tide pools": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Pozas de marea"
+          }
+        }
+      }
+    },
+    "Tide pools tomorrow at %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pozas de marea mañana en %@"
           }
         }
       }
@@ -2985,6 +3185,16 @@
         }
       }
     },
+    "Very low tide": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marea muy baja"
+          }
+        }
+      }
+    },
     "View on USGS": {
       "localizations": {
         "es": {
@@ -3085,6 +3295,16 @@
         }
       }
     },
+    "Wave forecast unavailable": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pronóstico de olas no disponible"
+          }
+        }
+      }
+    },
     "Waves": {
       "localizations": {
         "es": {
@@ -3141,6 +3361,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sin conexión"
+          }
+        }
+      }
+    },
+    "You've reached the limit of %lld reminders. Remove one to add another.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Llegaste al límite de %lld recordatorios. Quita uno para añadir otro."
           }
         }
       }
