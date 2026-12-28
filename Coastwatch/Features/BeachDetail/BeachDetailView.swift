@@ -64,6 +64,7 @@ struct BeachDetailView: View {
                         currentScore: viewModel.currentScore,
                         bestWindow: viewModel.bestWindow,
                         daylightScores: viewModel.daylightScores,
+                        hasDaylightLeft: viewModel.hasDaylightLeft,
                         now: viewModel.now
                     )
                 }

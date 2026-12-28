@@ -219,19 +219,29 @@ struct BeachDetailViewModelTests {
         #expect(!makeViewModel(http: FixtureHTTPClient(), flags: makeFlags([flag: false])).showsWeekOutlook)
     }
 
+    private func loadedViewModel(at time: String) async -> BeachDetailViewModel {
+        let clock = FixedDateProvider(pacific(time))
+        let services = CoastwatchServices(http: FixtureHTTPClient(), cache: InMemoryCacheStore(), clock: clock)
+        let viewModel = BeachDetailViewModel(beach: BeachCatalog.defaultBeach, service: services.forecast, flags: makeFlags(),
+                                             activities: ActivityStore(defaults: freshDefaults()), clock: clock)
+        await viewModel.loadIfNeeded()
+        return viewModel
+    }
+
+    @Test("After dark the day is over, but before sunrise it isn't", arguments: [
+        ("2026-12-06 05:00", true), ("2026-12-06 12:00", true), ("2026-12-06 18:00", false), ("2026-12-06 23:30", false),
+    ])
+    func daylightLeft(time: String, expected: Bool) async {
+        let viewModel = await loadedViewModel(at: time)
+        #expect(!viewModel.daylightScores.isEmpty)
+        #expect(viewModel.hasDaylightLeft == expected)
+    }
+
     @Test("A best window that has already ended isn't recommended")
     func finishedWindow() async throws {
-        func viewModel(at time: String) async -> BeachDetailViewModel {
-            let clock = FixedDateProvider(pacific(time))
-            let services = CoastwatchServices(http: FixtureHTTPClient(), cache: InMemoryCacheStore(), clock: clock)
-            let viewModel = BeachDetailViewModel(beach: BeachCatalog.defaultBeach, service: services.forecast, flags: makeFlags(),
-                                                 activities: ActivityStore(defaults: freshDefaults()), clock: clock)
-            await viewModel.loadIfNeeded()
-            return viewModel
-        }
-        let morning = try #require(await viewModel(at: "2026-12-06 06:00").bestWindow)
+        let morning = try #require(await loadedViewModel(at: "2026-12-06 06:00").bestWindow)
         #expect(morning.end > pacific("2026-12-06 12:00"))
-        #expect(await viewModel(at: "2026-12-06 18:00").bestWindow == nil)
+        #expect(await loadedViewModel(at: "2026-12-06 18:00").bestWindow == nil)
     }
 
     @Test("With the activities flag off, a saved choice is ignored")

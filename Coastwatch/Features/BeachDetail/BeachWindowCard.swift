@@ -7,6 +7,7 @@ struct BeachWindowCard: View {
     let currentScore: HourScore?
     let bestWindow: BeachWindow?
     let daylightScores: [HourScore]
+    let hasDaylightLeft: Bool
     let now: Date
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -84,6 +85,10 @@ struct BeachWindowCard: View {
             } else if daylightScores.isEmpty {
                 Text("There isn't enough data to score this activity right now.")
                     .font(.body.weight(.medium))
+            } else if !hasDaylightLeft {
+                Text("No daylight left today. Check back in the morning.")
+                    .font(.body.weight(.medium))
+                    .accessibilityIdentifier("bestWindow")
             } else {
                 Text("No great window left today.")
                     .font(.body.weight(.medium))
