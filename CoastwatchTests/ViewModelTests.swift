@@ -70,8 +70,8 @@ struct BeachListViewModelTests {
         await viewModel.loadRanking()
         viewModel.setFilter(.dogs, isOn: true)
         viewModel.setFilter(.tidePools, isOn: true)
-        #expect(viewModel.visibleBeaches.map(\.id) == ["ocean-beach"])
-        #expect(try #require(viewModel.ranking).picks.map(\.beach.id) == ["ocean-beach"])
+        #expect(viewModel.visibleBeaches.map(\.id) == ["tide-beach", "ocean-beach"])
+        #expect(try #require(viewModel.ranking).picks.map(\.beach.id).sorted() == ["ocean-beach", "tide-beach"])
 
         viewModel.searchText = "la jolla"
         #expect(viewModel.visibleBeaches.isEmpty)

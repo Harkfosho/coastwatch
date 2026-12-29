@@ -10,5 +10,6 @@
   "bestBeachToday": true,
   "weekOutlook": true,
   "tidePoolPlanner": true,
+  "planSharing": true,
   "alertsKillSwitch": false
 }

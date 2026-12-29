@@ -9,5 +9,6 @@
   "activityModes": true,
   "bestBeachToday": true,
   "weekOutlook": true,
-  "tidePoolPlanner": true
+  "tidePoolPlanner": true,
+  "planSharing": true
 }

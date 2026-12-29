@@ -88,6 +88,42 @@ final class CoastwatchUITests: XCTestCase {
         XCTAssertFalse(app.buttons["tidePoolPlanner"].exists)
     }
 
+    func testSharingAPlanOpensTheShareSheet() {
+        launch()
+        openBeach("la-jolla-shores")
+        let share = app.buttons["sharePlanButton"]
+        XCTAssertTrue(share.waitForExistence(timeout: 10))
+        share.tap()
+        XCTAssertTrue(element("planCard").waitForExistence(timeout: 5))
+        XCTAssertTrue(element("planCard").label.contains("La Jolla Shores"))
+        app.buttons["planDay"].tap()
+        app.buttons["Tue, Dec 8"].firstMatch.tap()
+        let changed = NSPredicate(format: "label CONTAINS 'Tue, Dec 8'")
+        wait(for: [expectation(for: changed, evaluatedWith: element("planCard"))], timeout: 5)
+        app.buttons["shareCardButton"].tap()
+        XCTAssertTrue(app.otherElements["ActivityListView"].waitForExistence(timeout: 15))
+    }
+
+    func testPlannerSharesALowTide() {
+        launch()
+        let planner = app.buttons["tidePoolPlanner"]
+        scrollTo(planner)
+        planner.tap()
+        let share = app.buttons["plannerShare.20261221"]
+        XCTAssertTrue(element("plannerBeach").waitForExistence(timeout: 5))
+        for _ in 0..<8 where !(share.exists && share.isHittable) { app.swipeUp() }
+        share.tap()
+        XCTAssertTrue(element("planCard").waitForExistence(timeout: 5))
+        XCTAssertTrue(element("planCard").label.contains("Only the tide is known this far ahead."))
+    }
+
+    func testSharingHiddenWhenFlagIsOff() {
+        launch(["-flag.planSharing", "NO"])
+        openBeach("la-jolla-shores")
+        XCTAssertTrue(element("nextTide").waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["sharePlanButton"].exists)
+    }
+
     func testQuakesListOpensDetail() {
         launch()
         app.tabBars.buttons["Quakes"].tap()

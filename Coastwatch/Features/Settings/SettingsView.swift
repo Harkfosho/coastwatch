@@ -183,6 +183,7 @@ extension FeatureFlag {
         case .bestBeachToday: "Best beach today"
         case .weekOutlook: "7-day outlook"
         case .tidePoolPlanner: "Tide pool planner"
+        case .planSharing: "Plan sharing"
         }
     }
 }

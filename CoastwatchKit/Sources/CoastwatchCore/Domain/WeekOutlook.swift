@@ -58,9 +58,14 @@ public struct DayOutlook: Hashable, Identifiable, Sendable {
 extension BeachReport {
     /// The seven days after the report's day, scored like today from data already loaded.
     public func weekOutlook() -> [DayOutlook] {
+        forecastDaysWithRain(for: activity).dropFirst().map { DayOutlook($0.report, followsRain: $0.followsRain) }
+    }
+
+    /// The forecast days, today first, each with whether rain is likely in the three days before it.
+    func forecastDaysWithRain(for activity: BeachActivity) -> [(report: BeachReport, followsRain: Bool)] {
         let reports = forecastDays(for: activity)
-        return reports.indices.dropFirst().map { index in
-            DayOutlook(reports[index], followsRain: reports[max(0, index - 3)..<index].contains(where: \.isRainLikely))
+        return reports.indices.map { index in
+            (reports[index], reports[max(0, index - 3)..<index].contains(where: \.isRainLikely))
         }
     }
 

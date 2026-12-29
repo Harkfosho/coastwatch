@@ -10,7 +10,7 @@ struct WeekOutlookCard: View {
     let alertsAreUnverified: Bool
 
     /// Below this, a chance of rain isn't worth the space.
-    static let shownRainChance = 20.0
+    nonisolated static let shownRainChance = 20.0
 
     var body: some View {
         Card(title: "Next 7 days", systemImage: "calendar") {

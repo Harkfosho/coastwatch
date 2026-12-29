@@ -3,6 +3,7 @@ import SwiftUI
 
 struct BeachDetailView: View {
     @State private var viewModel: BeachDetailViewModel
+    @State private var planChoice: PlanChoice?
     let favorites: FavoritesStore
 
     init(viewModel: BeachDetailViewModel, favorites: FavoritesStore) {
@@ -31,6 +32,16 @@ struct BeachDetailView: View {
         }
         .navigationTitle(viewModel.beach.name)
         .toolbar {
+            if viewModel.showsSharing {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        planChoice = PlanChoice(plans: viewModel.plansToShare())
+                    } label: {
+                        Label("Share a plan", systemImage: "square.and.arrow.up")
+                    }
+                    .accessibilityIdentifier("sharePlanButton")
+                }
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
                     favorites.toggle(viewModel.beach)
@@ -43,6 +54,7 @@ struct BeachDetailView: View {
                 .accessibilityIdentifier("detailFavoriteButton")
             }
         }
+        .sheet(item: $planChoice) { SharePlanSheet(plans: $0.plans) }
         .task { await viewModel.loadIfNeeded() }
     }
 

@@ -90,6 +90,16 @@ final class BeachDetailViewModel {
     /// No day is the best one for an activity this beach doesn't suit.
     var bestOutlookDay: DayOutlook? { beach.suits(activity) ? weekOutlook.best : nil }
 
+    // MARK: - Sharing
+
+    var showsSharing: Bool { showsScore && flags.isEnabled(.planSharing) && report != nil }
+
+    /// Today's best window and, with the week outlook on, one for each coming day that has one.
+    func plansToShare() -> [BeachPlan] {
+        let plans = report?.plans(now: now) ?? []
+        return showsWeekOutlook ? plans : plans.filter { PacificTime.calendar.isDate($0.start, inSameDayAs: now) }
+    }
+
     // MARK: - Safety
 
     var showsSafety: Bool { flags.isEnabled(.safetyAlerts) }

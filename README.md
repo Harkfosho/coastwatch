@@ -19,6 +19,7 @@ Coastwatch pulls NOAA tides, Open-Meteo waves and weather, and USGS earthquakes 
 - **Best beach today.** Ranks every beach for your activity and the daylight still left, with the reasons.
 - **Next 7 days.** The best time each day for your activity, with waves, temperature, chance of rain, any alerts already issued and the best day marked.
 - **Tide pool planner.** Daylight low tides for the next 90 days at each tide pool beach, with safety notes and a reminder the day before.
+- **Plan sharing.** Send friends a beach and a time as a card with the forecast and any warnings. They don't need the app.
 - **20 beaches, Oceanside to Imperial Beach.** Filter by dogs, restrooms, showers, lifeguards, wheelchair access or tide pools. The ranking follows the filters.
 - **Five activities.** Score a beach for walking, swimming, surfing, tide pools or a family day. Surfers and swimmers want opposite waves, so each has its own ranges.
 - **Safety first.** National Weather Service alerts and rip current risk appear on the beach screen and limit the score, so a dangerous hour is never the "best window" for swimming.

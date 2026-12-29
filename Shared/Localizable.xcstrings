@@ -649,6 +649,16 @@
         }
       }
     },
+    "Close": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerrar"
+          }
+        }
+      }
+    },
     "Coastal Flood Advisory": {
       "localizations": {
         "es": {
@@ -835,6 +845,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Datos: Programa de Riesgos Sísmicos del USGS."
+          }
+        }
+      }
+    },
+    "Day": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Día"
           }
         }
       }
@@ -1109,6 +1129,16 @@
         }
       }
     },
+    "Forecast from %@. It can change, so check again before you go.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pronóstico del %@. Puede cambiar, así que consúltalo de nuevo antes de ir."
+          }
+        }
+      }
+    },
     "From San Diego": {
       "localizations": {
         "es": {
@@ -1349,6 +1379,16 @@
         }
       }
     },
+    "Leashed dogs allowed, but only north of the stairs": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se permiten perros con correa, pero solo al norte de las escaleras"
+          }
+        }
+      }
+    },
     "Leashed dogs allowed, except from June 16 to Labor Day": {
       "localizations": {
         "es": {
@@ -1555,6 +1595,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "La marea baja es de %1$@ a las %2$@. Consulta las olas, el tiempo y las alertas antes de ir."
+          }
+        }
+      }
+    },
+    "Low tide: %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marea baja: %@"
+          }
+        }
+      }
+    },
+    "Low tide: %@ (%@)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marea baja: %1$@ (%2$@)"
           }
         }
       }
@@ -1997,6 +2057,16 @@
         }
       }
     },
+    "Nothing to share yet": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no hay nada que compartir"
+          }
+        }
+      }
+    },
     "Notifications are turned off for Coastwatch. Allow them in the Settings app to get alerts.": {
       "localizations": {
         "es": {
@@ -2153,6 +2223,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Elige qué playa muestra el widget."
+          }
+        }
+      }
+    },
+    "Plan sharing": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartir planes"
           }
         }
       }
@@ -2317,6 +2397,16 @@
         }
       }
     },
+    "Rip current risk isn't known yet.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no se conoce el riesgo de corrientes de resaca."
+          }
+        }
+      }
+    },
     "Rip current risk today: %@": {
       "localizations": {
         "es": {
@@ -2333,6 +2423,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Riesgo de corrientes de resaca hoy: no disponible"
+          }
+        }
+      }
+    },
+    "Rip current risk: %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riesgo de corrientes de resaca: %@"
           }
         }
       }
@@ -2523,6 +2623,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ajustes"
+          }
+        }
+      }
+    },
+    "Share": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartir"
+          }
+        }
+      }
+    },
+    "Share a plan": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartir un plan"
+          }
+        }
+      }
+    },
+    "Share a plan for %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartir un plan para el %@"
           }
         }
       }
@@ -2823,6 +2953,16 @@
         }
       }
     },
+    "The forecast can change, so check again before you go.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El pronóstico puede cambiar, así que consúltalo de nuevo antes de ir."
+          }
+        }
+      }
+    },
     "The next high or low tide and the beach score.": {
       "localizations": {
         "es": {
@@ -2895,6 +3035,16 @@
         }
       }
     },
+    "There's no good window for this activity in the days ahead.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay un buen momento para esta actividad en los próximos días."
+          }
+        }
+      }
+    },
     "There's no great window left at %@ today.": {
       "localizations": {
         "es": {
@@ -2941,6 +3091,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Marea"
+          }
+        }
+      }
+    },
+    "Tide %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marea %@"
           }
         }
       }
@@ -3341,6 +3501,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Viento"
+          }
+        }
+      }
+    },
+    "Wind up to %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Viento de hasta %@"
           }
         }
       }

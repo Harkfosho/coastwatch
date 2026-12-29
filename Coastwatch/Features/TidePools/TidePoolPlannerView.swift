@@ -7,6 +7,7 @@ struct TidePoolPlannerRoute: Hashable {}
 /// The coming three months of daylight low tides at one tide pool beach, with reminders.
 struct TidePoolPlannerView: View {
     @State private var viewModel: TidePoolPlannerViewModel
+    @State private var planChoice: PlanChoice?
     @Environment(\.scenePhase) private var scenePhase
 
     init(viewModel: TidePoolPlannerViewModel) {
@@ -46,6 +47,7 @@ struct TidePoolPlannerView: View {
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { Task { await viewModel.load() } }
         }
+        .sheet(item: $planChoice) { SharePlanSheet(plans: $0.plans) }
         .alert("Couldn't set the reminder", isPresented: Binding(
             get: { viewModel.reminderProblem != nil },
             set: { if !$0 { viewModel.reminderProblem = nil } }
@@ -115,8 +117,11 @@ struct TidePoolPlannerView: View {
     }
 
     private func row(for time: TidePoolTime) -> some View {
-        TidePoolTimeRow(time: time, hasReminder: viewModel.hasReminder(time), canRemind: viewModel.canRemind(time)) {
+        TidePoolTimeRow(time: time, hasReminder: viewModel.hasReminder(time), canRemind: viewModel.canRemind(time),
+                        canShare: viewModel.showsSharing) {
             Task { await viewModel.toggleReminder(time) }
+        } share: {
+            planChoice = PlanChoice(plans: [viewModel.planToShare(time)])
         }
     }
 }
@@ -125,7 +130,9 @@ private struct TidePoolTimeRow: View {
     let time: TidePoolTime
     let hasReminder: Bool
     let canRemind: Bool
+    let canShare: Bool
     let toggleReminder: () -> Void
+    let share: () -> Void
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -139,7 +146,10 @@ private struct TidePoolTimeRow: View {
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("plannerTime.\(PacificTime.dayStamp(time.low.time))")
             if let score = time.conditions?.score { scoreLabel(score) }
-            if canRemind { reminderButton }
+            HStack(spacing: 0) {
+                if canRemind { reminderButton }
+                if canShare { shareButton }
+            }
         }
         .accessibilityElement(children: .contain)
     }
@@ -194,6 +204,18 @@ private struct TidePoolTimeRow: View {
         .foregroundStyle(rating.color)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("\(score) out of 100, \(Text(rating.label))"))
+    }
+
+    private var shareButton: some View {
+        Button(action: share) {
+            Image(systemName: "square.and.arrow.up")
+                .imageScale(.large)
+                .frame(minWidth: 44, minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.borderless)
+        .accessibilityLabel(Text("Share a plan for \(Format.weekdayAndDate(time.low.time))"))
+        .accessibilityIdentifier("plannerShare.\(PacificTime.dayStamp(time.low.time))")
     }
 
     private var reminderButton: some View {

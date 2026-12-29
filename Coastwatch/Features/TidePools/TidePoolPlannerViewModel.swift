@@ -11,6 +11,8 @@ final class TidePoolPlannerViewModel {
         /// Later lows, by month.
         let later: [Month]
         let alertsAreUnverified: Bool
+        /// When the oldest part of the beach forecast was downloaded.
+        let forecastTime: Date?
     }
 
     struct Month: Identifiable {
@@ -73,13 +75,14 @@ final class TidePoolPlannerViewModel {
         switch result {
         case .success(let extremes):
             state = .loaded(Self.plan(TidePoolPlanner().times(at: beach, extremes: extremes, report: loadedReport, now: now),
-                                      alertsAreUnverified: loadedReport.alertsAreUnverified))
+                                      alertsAreUnverified: loadedReport.alertsAreUnverified,
+                                      forecastTime: loadedReport.oldestFetch))
         case .failure(let failure):
             state = .failed(failure)
         }
     }
 
-    private static func plan(_ times: [TidePoolTime], alertsAreUnverified: Bool) -> Plan {
+    private static func plan(_ times: [TidePoolTime], alertsAreUnverified: Bool, forecastTime: Date?) -> Plan {
         var months: [Month] = []
         for time in times where time.conditions == nil {
             if let last = months.last, PacificTime.calendar.isDate(last.id, equalTo: time.low.time, toGranularity: .month) {
@@ -88,7 +91,17 @@ final class TidePoolPlannerViewModel {
                 months.append(Month(id: time.low.time, times: [time]))
             }
         }
-        return Plan(soon: times.filter { $0.conditions != nil }, later: months, alertsAreUnverified: alertsAreUnverified)
+        return Plan(soon: times.filter { $0.conditions != nil }, later: months, alertsAreUnverified: alertsAreUnverified,
+                    forecastTime: forecastTime)
+    }
+
+    // MARK: - Sharing
+
+    var showsSharing: Bool { flags.isEnabled(.planSharing) }
+
+    func planToShare(_ time: TidePoolTime) -> BeachPlan {
+        BeachPlan(time, forecastTime: state.value?.forecastTime, includesSafety: showsSafety,
+                  alertsAreUnverified: state.value?.alertsAreUnverified ?? true)
     }
 
     // MARK: - Reminders
