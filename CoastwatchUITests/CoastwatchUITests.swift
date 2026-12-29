@@ -75,7 +75,7 @@ final class CoastwatchUITests: XCTestCase {
         XCTAssertTrue(element("plannerBeach").exists)
 
         let bell = app.buttons["plannerReminder.20261221"]
-        for _ in 0..<8 where !(bell.exists && bell.isHittable) { app.swipeUp() }
+        swipeUp(to: bell)
         XCTAssertTrue(bell.label.hasPrefix("Remind me the day before"))
         bell.tap()
         let isSet = NSPredicate(format: "label BEGINSWITH 'Remove the reminder'")
@@ -111,7 +111,7 @@ final class CoastwatchUITests: XCTestCase {
         planner.tap()
         let share = app.buttons["plannerShare.20261221"]
         XCTAssertTrue(element("plannerBeach").waitForExistence(timeout: 5))
-        for _ in 0..<8 where !(share.exists && share.isHittable) { app.swipeUp() }
+        swipeUp(to: share)
         share.tap()
         XCTAssertTrue(element("planCard").waitForExistence(timeout: 5))
         XCTAssertTrue(element("planCard").label.contains("Only the tide is known this far ahead."))
@@ -209,7 +209,16 @@ final class CoastwatchUITests: XCTestCase {
         XCTAssertTrue(app.collectionViews.firstMatch.waitForExistence(timeout: 5))
         // Wait for the ranking, which moves the rows below it when it arrives.
         _ = app.buttons["bestBeach.1"].waitForExistence(timeout: 5)
-        for _ in 0..<8 where !(target.exists && target.isHittable) { app.swipeUp() }
+        swipeUp(to: target)
+    }
+
+    /// Stops checking once the target can be tapped: on a slow machine each check can take
+    /// over ten seconds, and repeating them gives the accessibility queries more chances to fail.
+    private func swipeUp(to target: XCUIElement) {
+        for _ in 0..<8 {
+            if target.exists && target.isHittable { return }
+            app.swipeUp()
+        }
     }
 
     /// Turns a switch off and confirms it changed. Like a row tap, a switch tap that lands while
