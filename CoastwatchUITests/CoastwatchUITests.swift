@@ -66,6 +66,64 @@ final class CoastwatchUITests: XCTestCase {
         XCTAssertEqual(rows.count, 3)
     }
 
+    func testTidePoolPlannerSetsAReminder() {
+        launch()
+        let planner = app.buttons["tidePoolPlanner"]
+        scrollTo(planner)
+        planner.tap()
+        XCTAssertTrue(app.navigationBars["Tide pool planner"].waitForExistence(timeout: 5))
+        XCTAssertTrue(element("plannerBeach").exists)
+
+        let bell = app.buttons["plannerReminder.20261221"]
+        swipeUp(to: bell)
+        XCTAssertTrue(bell.label.hasPrefix("Remind me the day before"))
+        bell.tap()
+        let isSet = NSPredicate(format: "label BEGINSWITH 'Remove the reminder'")
+        wait(for: [expectation(for: isSet, evaluatedWith: bell)], timeout: 5)
+    }
+
+    func testTidePoolPlannerHiddenWhenFlagIsOff() {
+        launch(["-flag.tidePoolPlanner", "NO"])
+        XCTAssertTrue(app.buttons["bestBeach.1"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["tidePoolPlanner"].exists)
+    }
+
+    func testSharingAPlanOpensTheShareSheet() {
+        launch()
+        openBeach("la-jolla-shores")
+        let share = app.buttons["sharePlanButton"]
+        XCTAssertTrue(share.waitForExistence(timeout: 10))
+        share.tap()
+        XCTAssertTrue(element("planCard").waitForExistence(timeout: 5))
+        XCTAssertTrue(element("planCard").label.contains("La Jolla Shores"))
+        app.buttons["planDay"].tap()
+        app.buttons["Tue, Dec 8"].firstMatch.tap()
+        let changed = NSPredicate(format: "label CONTAINS 'Tue, Dec 8'")
+        wait(for: [expectation(for: changed, evaluatedWith: element("planCard"))], timeout: 5)
+        app.buttons["shareCardButton"].tap()
+        XCTAssertTrue(app.otherElements["ActivityListView"].waitForExistence(timeout: 15))
+    }
+
+    func testPlannerSharesALowTide() {
+        launch()
+        let planner = app.buttons["tidePoolPlanner"]
+        scrollTo(planner)
+        planner.tap()
+        let share = app.buttons["plannerShare.20261221"]
+        XCTAssertTrue(element("plannerBeach").waitForExistence(timeout: 5))
+        swipeUp(to: share)
+        share.tap()
+        XCTAssertTrue(element("planCard").waitForExistence(timeout: 5))
+        XCTAssertTrue(element("planCard").label.contains("Only the tide is known this far ahead."))
+    }
+
+    func testSharingHiddenWhenFlagIsOff() {
+        launch(["-flag.planSharing", "NO"])
+        openBeach("la-jolla-shores")
+        XCTAssertTrue(element("nextTide").waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["sharePlanButton"].exists)
+    }
+
     func testQuakesListOpensDetail() {
         launch()
         app.tabBars.buttons["Quakes"].tap()
@@ -151,7 +209,16 @@ final class CoastwatchUITests: XCTestCase {
         XCTAssertTrue(app.collectionViews.firstMatch.waitForExistence(timeout: 5))
         // Wait for the ranking, which moves the rows below it when it arrives.
         _ = app.buttons["bestBeach.1"].waitForExistence(timeout: 5)
-        for _ in 0..<8 where !(target.exists && target.isHittable) { app.swipeUp() }
+        swipeUp(to: target)
+    }
+
+    /// Stops checking once the target can be tapped: on a slow machine each check can take
+    /// over ten seconds, and repeating them gives the accessibility queries more chances to fail.
+    private func swipeUp(to target: XCUIElement) {
+        for _ in 0..<8 {
+            if target.exists && target.isHittable { return }
+            app.swipeUp()
+        }
     }
 
     /// Turns a switch off and confirms it changed. Like a row tap, a switch tap that lands while

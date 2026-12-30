@@ -90,6 +90,16 @@ final class BeachDetailViewModel {
     /// No day is the best one for an activity this beach doesn't suit.
     var bestOutlookDay: DayOutlook? { beach.suits(activity) ? weekOutlook.best : nil }
 
+    // MARK: - Sharing
+
+    var showsSharing: Bool { showsScore && flags.isEnabled(.planSharing) && report != nil }
+
+    /// Today's best window and, with the week outlook on, one for each coming day that has one.
+    func plansToShare() -> [BeachPlan] {
+        let plans = report?.plans(now: now) ?? []
+        return showsWeekOutlook ? plans : plans.filter { PacificTime.calendar.isDate($0.start, inSameDayAs: now) }
+    }
+
     // MARK: - Safety
 
     var showsSafety: Bool { flags.isEnabled(.safetyAlerts) }
@@ -127,6 +137,10 @@ final class BeachDetailViewModel {
         return BeachWindowScorer(activity: report.activity).bestWindow(in: report.scores, notBefore: now)
     }
     var daylightScores: [HourScore] { report?.scores.filter { !$0.factors.contains(.dark) } ?? [] }
+    /// False once it's dark, or nearly. Read from the conditions because hours without enough data have no score.
+    var hasDaylightLeft: Bool {
+        report?.conditions.contains { $0.isDaylight && $0.time.addingTimeInterval(3_600) > now } ?? false
+    }
     var conditionsUnavailable: Bool {
         guard let report else { return false }
         return (try? report.marine.get()) == nil && (try? report.weather.get()) == nil

@@ -23,6 +23,10 @@ public enum FeatureFlag: String, CaseIterable, Codable, Sendable {
     case bestBeachToday
     /// The "Next 7 days" card on the beach screen.
     case weekOutlook
+    /// The tide pool planner and its reminders.
+    case tidePoolPlanner
+    /// Sharing a beach, a time and its forecast as a card.
+    case planSharing
 
     /// Used when the flag source does not mention the flag.
     public var fallbackValue: Bool { true }

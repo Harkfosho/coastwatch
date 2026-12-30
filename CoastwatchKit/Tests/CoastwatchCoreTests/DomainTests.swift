@@ -356,7 +356,9 @@ struct BeachCatalogTests {
     func dogs() throws {
         #expect(try #require(BeachCatalog.beach(id: "del-mar")).has(.dogs))
         #expect(!(try #require(BeachCatalog.beach(id: "torrey-pines")).has(.dogs)))
-        #expect(!(try #require(BeachCatalog.beach(id: "moonlight")).has(.dogs))) // Unconfirmed.
+        #expect(!(try #require(BeachCatalog.beach(id: "moonlight")).has(.dogs)))
+        #expect(!(try #require(BeachCatalog.beach(id: "swamis")).has(.dogs)))
+        #expect(try #require(BeachCatalog.beach(id: "tide-beach")).amenities.dogs == .leashedNorthOfStairs)
     }
 
     @Test("Every beach has a unique ID and the favourite fallback is La Jolla Shores")

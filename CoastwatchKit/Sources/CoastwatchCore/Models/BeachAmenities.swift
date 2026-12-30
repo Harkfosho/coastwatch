@@ -44,6 +44,8 @@ public enum DogRule: String, CaseIterable, Codable, Hashable, Sendable {
     case leashedOutsideSummer
     /// Imperial Beach: leashed, but not between Imperial Beach Boulevard and Palm Avenue.
     case leashedAwayFromPier
+    /// Tide Beach: leashed, from the stairs north to Cardiff.
+    case leashedNorthOfStairs
 
     public var allowsDogs: Bool { self != .notAllowed }
 }

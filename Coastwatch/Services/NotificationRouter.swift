@@ -15,14 +15,18 @@ final class NotificationRouter: NSObject, UNUserNotificationCenterDelegate, Send
         [.banner, .sound]
     }
 
-    func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
+    /// Not the `async` form: that finishes on a background thread, and iOS crashes the app unless it's the main one.
+    func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
+                                withCompletionHandler completionHandler: @escaping () -> Void) {
+        defer { completionHandler() }
         let userInfo = response.notification.request.content.userInfo
         guard let text = userInfo[Self.deepLinkKey] as? String,
               let url = URL(string: text), DeepLink(url: url) != nil else {
             Self.logger.notice("Notification \(response.notification.request.identifier, privacy: .public) has no deep link")
             return
         }
-        await Self.open(url)
+        // iOS calls this on the main thread.
+        MainActor.assumeIsolated { Self.open(url) }
     }
 
     @MainActor

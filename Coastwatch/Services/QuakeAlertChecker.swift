@@ -9,6 +9,10 @@ protocol NotificationPosting: Sendable {
     func requestAuthorization() async -> Bool
     /// `deepLink` opens when the notification is tapped.
     func post(identifier: String, title: String, body: String, deepLink: DeepLink) async throws
+    /// Delivered by iOS at `date`, even if the app never runs again before then.
+    func schedule(identifier: String, title: String, body: String, deepLink: DeepLink, at date: Date) async throws
+    func scheduledIdentifiers() async -> [String]
+    func cancelScheduled(_ identifiers: [String]) async
 }
 
 protocol BackgroundScheduling: Sendable {
@@ -84,12 +88,31 @@ struct UserNotificationPoster: NotificationPosting {
     }
 
     func post(identifier: String, title: String, body: String, deepLink: DeepLink) async throws {
+        try await add(identifier: identifier, title: title, body: body, deepLink: deepLink, trigger: nil)
+    }
+
+    func schedule(identifier: String, title: String, body: String, deepLink: DeepLink, at date: Date) async throws {
+        // Naming the time zone keeps the reminder on time if the user travels.
+        let components = PacificTime.calendar.dateComponents([.calendar, .timeZone, .year, .month, .day, .hour, .minute], from: date)
+        try await add(identifier: identifier, title: title, body: body, deepLink: deepLink,
+                      trigger: UNCalendarNotificationTrigger(dateMatching: components, repeats: false))
+    }
+
+    func scheduledIdentifiers() async -> [String] {
+        await UNUserNotificationCenter.current().pendingNotificationRequests().map(\.identifier)
+    }
+
+    func cancelScheduled(_ identifiers: [String]) async {
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: identifiers)
+    }
+
+    private func add(identifier: String, title: String, body: String, deepLink: DeepLink, trigger: UNNotificationTrigger?) async throws {
         let content = UNMutableNotificationContent()
         content.title = title
         content.body = body
         content.sound = .default
         content.userInfo = [NotificationRouter.deepLinkKey: deepLink.url.absoluteString]
-        try await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: identifier, content: content, trigger: nil))
+        try await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: identifier, content: content, trigger: trigger))
     }
 }
 
@@ -104,6 +127,9 @@ struct BGTaskBackgroundScheduler: BackgroundScheduling {
 struct NoopNotificationPoster: NotificationPosting {
     func requestAuthorization() async -> Bool { true }
     func post(identifier: String, title: String, body: String, deepLink: DeepLink) async throws {}
+    func schedule(identifier: String, title: String, body: String, deepLink: DeepLink, at date: Date) async throws {}
+    func scheduledIdentifiers() async -> [String] { [] }
+    func cancelScheduled(_ identifiers: [String]) async {}
 }
 
 struct NoopBackgroundScheduler: BackgroundScheduling {

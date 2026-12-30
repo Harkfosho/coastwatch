@@ -65,6 +65,7 @@ extension DogRule {
         case .leashedInSomeAreas: "Leashed dogs allowed in some areas. Check the signs."
         case .leashedOutsideSummer: "Leashed dogs allowed, except from June 16 to Labor Day"
         case .leashedAwayFromPier: "Leashed dogs allowed, but not near the pier"
+        case .leashedNorthOfStairs: "Leashed dogs allowed, but only north of the stairs"
         }
     }
 }

@@ -3,6 +3,7 @@ import Foundation
 
 /// Serves API responses recorded on 6 Dec 2026, so tests, previews and UI tests never hit the network.
 /// Days after 7 Dec, and the chance of rain, were fetched on 26 Dec 2026 for the same dates.
+/// `noaa-hilo-90-days` was fetched that day too, for 6 Dec 2026 to 5 Mar 2027.
 /// The two National Weather Service responses for that day are hand-written in the recorded format;
 /// `nws-alerts-high-surf` and `nws-surf-zone-high` are real, recorded on 25 Dec 2026 during a High Surf Advisory.
 public struct FixtureHTTPClient: HTTPClient {
@@ -29,7 +30,8 @@ public struct FixtureHTTPClient: HTTPClient {
         let query = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
         switch url.host() {
         case "api.tidesandcurrents.noaa.gov":
-            return query.first { $0.name == "interval" }?.value == "hilo" ? "noaa-hilo" : "noaa-hourly"
+            guard query.first(where: { $0.name == "interval" })?.value == "hilo" else { return "noaa-hourly" }
+            return dayCount(query) > 8 ? "noaa-hilo-90-days" : "noaa-hilo"
         case "marine-api.open-meteo.com":
             return "open-meteo-marine"
         case "api.open-meteo.com":
@@ -42,6 +44,18 @@ public struct FixtureHTTPClient: HTTPClient {
             throw FixtureError.noFixture(url.absoluteString)
         }
     }
+
+    /// Days in a NOAA request, counting both ends.
+    private static func dayCount(_ query: [URLQueryItem]) -> Int {
+        let dates = ["begin_date", "end_date"].compactMap { name in
+            query.first { $0.name == name }?.value.flatMap { try? Date($0, strategy: dayStamp) }
+        }
+        guard dates.count == 2 else { return 0 }
+        return Int((dates[1].timeIntervalSince(dates[0]) / 86_400).rounded()) + 1
+    }
+
+    private static let dayStamp = Date.ParseStrategy(
+        format: "\(year: .defaultDigits)\(month: .twoDigits)\(day: .twoDigits)", timeZone: .gmt)
 }
 
 public actor RequestLog {

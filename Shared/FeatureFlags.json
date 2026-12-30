@@ -8,5 +8,7 @@
   "safetyAlerts": true,
   "activityModes": true,
   "bestBeachToday": true,
-  "weekOutlook": true
+  "weekOutlook": true,
+  "tidePoolPlanner": true,
+  "planSharing": true
 }

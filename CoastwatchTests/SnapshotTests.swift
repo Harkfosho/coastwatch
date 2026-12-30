@@ -76,6 +76,32 @@ struct ScreenSnapshotTests {
         }.background(Color(.systemGroupedBackground)), variant)
     }
 
+    @Test("Tide pool planner", arguments: Variant.all)
+    func tidePoolPlanner(_ variant: Variant) async throws {
+        try SnapshotConfig.requirePinnedDevice()
+        let environment = AppEnvironment.uiTesting()
+        let viewModel = TidePoolPlannerViewModel(service: environment.services.forecast, tides: environment.services.tides,
+                                                 flags: environment.flags, favorites: environment.favorites,
+                                                 reminders: environment.tidePoolReminders, clock: environment.services.clock)
+        await viewModel.load()
+        check(NavigationStack { TidePoolPlannerView(viewModel: viewModel) }, variant)
+    }
+
+    /// A walk on the recorded data, with an old copy of a High Surf Advisory.
+    @Test("Shared plan", arguments: Variant.all)
+    func sharedPlan(_ variant: Variant) async throws {
+        try SnapshotConfig.requirePinnedDevice()
+        let environment = AppEnvironment.uiTesting()
+        let service = environment.services.forecast
+        let report = await service.report(for: BeachCatalog.defaultBeach, activity: .walk)
+        let advisory = HazardAlert(id: "surf", event: "High Surf Advisory", severity: "Minor",
+                                   start: Fixtures.referenceDate, end: nil, details: "", instruction: nil)
+        let warned = BeachReport(beach: report.beach, day: report.day, tides: report.tides, marine: report.marine, weather: report.weather,
+                                 alerts: .success(Cached(value: [advisory], fetchedAt: report.day, origin: .staleCache)),
+                                 surfZone: report.surfZone)
+        check(SharePlanSheet(plans: warned.plans(now: Fixtures.referenceDate)), variant)
+    }
+
     @Test("Quakes", arguments: Variant.all)
     func quakes(_ variant: Variant) async throws {
         try SnapshotConfig.requirePinnedDevice()

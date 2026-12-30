@@ -13,6 +13,7 @@ struct LowTideAlertChecker: Sendable {
     let flags: FeatureFlagResolver
     let notifications: any NotificationPosting
     let clock: any DateProviding
+    let reminders: TidePoolReminders
     var evaluator = LowTideAlertEvaluator()
 
     var isActive: Bool {
@@ -35,7 +36,7 @@ struct LowTideAlertChecker: Sendable {
                 tides: tideResult.value,
                 sunTimes: weatherResult.value.sunTimes,
                 settings: settings,
-                alreadyNotified: preferences.notifiedIDs,
+                alreadyNotified: preferences.notifiedIDs.union(reminders.activeIDs),
                 now: now
             )
             var posted: [LowTideAlert] = []
